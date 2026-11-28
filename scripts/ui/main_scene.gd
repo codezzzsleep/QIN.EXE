@@ -133,6 +133,7 @@ var _pop_attack: Button
 var _crt_status: Label
 var _turn_hint := ""
 var _btn_end_turn: Button
+var _end_turn_guide: Panel
 var _midgame_foreshadow_done: bool = false
 var _midgame_foreshadow_timer: float = 0.0
 var _lbl_act: Label
@@ -159,6 +160,8 @@ var _act_banner_title: Label
 var _act_banner_sub: Label
 var _guide_bar: PanelContainer
 var _guide_lbl: Label
+var _guide_step: int = 0
+var _guide_region := ""
 var _banner_tween: Tween
 var _cutin_tween: Tween
 var _cutin_bar: PanelContainer
@@ -599,6 +602,14 @@ func _build_stage_and_ui() -> void:
 	_btn_end_turn = _button(crt_cmds, "结束本回合  ⏭", func(): _play_sfx("chime"); _cancel_aim(); _result(core.end_turn()), GOLD)
 	_btn_end_turn.custom_minimum_size.y = 38
 	_btn_end_turn.add_theme_color_override("font_color", GOLD)
+	_end_turn_guide = Panel.new()
+	_end_turn_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var guide_border := _flat_style(Color.TRANSPARENT, GOLD, 7, 0)
+	guide_border.set_border_width_all(2)
+	_end_turn_guide.add_theme_stylebox_override("panel", guide_border)
+	_btn_end_turn.add_child(_end_turn_guide)
+	_end_turn_guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_end_turn_guide.hide()
 
 	# 9. 左上极简青铜状态牌 + 实时 Buff 徽章条 + 右上工具胶囊
 	var top_plaque := PanelContainer.new()
@@ -690,10 +701,10 @@ func _build_stage_and_ui() -> void:
 	_act_banner_sub = _label(abv, "", 12, CYAN)
 	_act_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# 11b. 首回合 3 步轻引导浮条（不遮挡操作，完成或点击跳过后自动隐藏）
+	# 11b. 首回合 4 步轻引导浮条（不遮挡操作，完成或点击跳过后自动隐藏）
 	_guide_bar = PanelContainer.new()
 	_guide_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_guide_bar.offset_left = -280; _guide_bar.offset_top = 144; _guide_bar.offset_right = 280; _guide_bar.offset_bottom = 182
+	_guide_bar.offset_left = -360; _guide_bar.offset_top = 144; _guide_bar.offset_right = 360; _guide_bar.offset_bottom = 182
 	_guide_bar.add_theme_stylebox_override("panel", _flat_style(Color(0.05, 0.08, 0.10, 0.92), GOLD, 10, 6))
 	_guide_bar.visible = false
 	add_child(_guide_bar)
@@ -960,7 +971,18 @@ func _build_stage_and_ui() -> void:
 		13, Color("#e2ecec"))
 	r_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	r_txt.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_button(r_box, "明白了，继续推演", _toggle_rules, GOLD)
+	var r_btns := HBoxContainer.new()
+	r_btns.add_theme_constant_override("separation", 10)
+	r_box.add_child(r_btns)
+	var r_ok := _button(r_btns, "明白了，继续推演", _toggle_rules, GOLD)
+	r_ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var r_tut := _button(r_btns, "重新开局并重播引导", func():
+		_meta_save["tutorial_done"] = false
+		_save_meta_save()
+		_toggle_rules()
+		_restart(false)
+	, CYAN)
+	r_tut.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	_log_panel = _make_modal(Vector2(650, 450))
 	var l_box := VBoxContainer.new()
@@ -1465,6 +1487,7 @@ func _process(delta: float) -> void:
 			_update_turn_hint(_latest)
 	if _btn_end_turn != null and not _latest.is_empty():
 		var turn_done := int(_latest.get("actions_left", 1)) <= 0 and (int(_latest.attack_left) <= 0 or bool(_latest.education_turn)) and not _modal_shade.visible and not _title_curtain.visible
+		_end_turn_guide.visible = _guide_step == 4 and _guide_bar.visible and not _modal_shade.visible and not _title_curtain.visible
 		if turn_done:
 			var glow := 1.08 + 0.18 * (0.5 + 0.5 * sin(_anim_time * 6.5))
 			_btn_end_turn.modulate = Color(glow, glow * 0.96, glow * 0.78, 1.0)
@@ -1783,6 +1806,28 @@ func _draw_stage_fx() -> void:
 		var r_now: float = lerpf(8.0, float(pu["max_r"]), 1.0 - pow(1.0 - t, 2.0))
 		var alpha: float = (1.0 - t) * 0.85
 		_stage_fx.draw_arc(pu["pos"], r_now, 0.0, TAU, 32, Color(pu["col"], alpha), 3.0 * (1.0 - t) + 1.0, true)
+
+	# 4a3. 新手指引动态金色指向箭头与目标高亮框（直观告诉新玩家“点哪里”）
+	if _guide_step in [1, 2, 3] and _guide_bar.visible and not _modal_shade.visible and not _title_curtain.visible:
+		var bob_y := sin(_anim_time * 7.5) * 7.0
+		var vp_g := get_viewport_rect().size
+		var pos: Vector2
+		var caption: String
+		if _guide_region != "" and (_guide_step == 2 or _pending_cheat_slot >= 0):
+			var target := _uv_to_stage(UV_REGIONS[_guide_region])
+			var radius := 26.0 + 5.0 * sin(_anim_time * 7.0)
+			_stage_fx.draw_arc(target, radius, 0.0, TAU, 32, GOLD, 2.8, true)
+			pos = target + Vector2(0, -radius - 12.0 + bob_y)
+			caption = "▼ 点击战区使用手牌" if _pending_cheat_slot >= 0 else "▼ 选择战区，或双击进攻"
+		else:
+			var above_hand := Vector2(vp_g.x * 0.5, vp_g.y - 252.0 + bob_y)
+			pos = _stage_fx.get_global_transform().affine_inverse() * above_hand
+			caption = "▼ 选择标有「免费」的手牌" if _guide_step == 1 else "▼ 可继续出牌"
+		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		var rect := Rect2(pos + Vector2(-width * 0.5 - 8, -19), Vector2(width + 16, 25))
+		_stage_fx.draw_rect(rect, Color(0.10, 0.07, 0.02, 0.94))
+		_stage_fx.draw_rect(rect, GOLD, false, 2.0)
+		_stage_fx.draw_string(font, pos + Vector2(-width * 0.5, 0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 
 	# 4b. 命中爆散火花粒子
 	for sp in _sparks:
@@ -2368,16 +2413,32 @@ func _update_first_turn_guide(snap: Dictionary) -> void:
 		return
 	if bool(_meta_save.get("tutorial_done", false)) or _title_curtain.visible or int(snap.get("turn", 1)) > 1:
 		_guide_bar.visible = false
+		_guide_step = 0
 		return
-	if bool(snap.free_hook_available) and int(snap.actions_left) > 0:
-		_guide_lbl.text = "💡 新手引导 1/3：召唤一位免费名臣，或把无人机拖到敌方战区。"
-		_guide_bar.visible = true
-	elif int(snap.attack_left) > 0 and not bool(snap.education_turn):
-		_guide_lbl.text = "💡 新手引导 2/3：点击地图上的敌方战区，再点「常规进攻」。"
-		_guide_bar.visible = true
+	_guide_region = ""
+	var region_name := ""
+	for region in snap.regions:
+		if UV_REGIONS.has(region.id) and core.can_attack_region(region.id):
+			_guide_region = region.id
+			region_name = region.name
+			break
+	var free_cards := []
+	for card in snap.terminal_cards:
+		if not card.bought and (card.kind == "advisor" or card.data.id == "drone"):
+			free_cards.append(card.data.name)
+	if bool(snap.free_hook_available) and int(snap.actions_left) > 0 and not free_cards.is_empty():
+		_guide_step = 1
+		_guide_lbl.text = "引导 1/4 · 统一六洲，民心归零即败。首次使用%s免民心。" % "或".join(free_cards)
+	elif int(snap.attack_left) > 0 and not bool(snap.education_turn) and _guide_region != "":
+		_guide_step = 2
+		_guide_lbl.text = "引导 2/4 · 点击【%s】，再点「常规进攻」。这次进攻不耗行动点。" % region_name
+	elif int(snap.actions_left) > 0:
+		_guide_step = 3
+		_guide_lbl.text = "引导 3/4 · 还剩 %d 点行动，可继续出牌，也可提前结束本回合。" % int(snap.actions_left)
 	else:
-		_guide_lbl.text = "💡 新手引导 3/3：点击右下角【结束本回合】，进入下一回合。"
-		_guide_bar.visible = true
+		_guide_step = 4
+		_guide_lbl.text = "引导 4/4 · 行动和常规进攻已用完，点击右下角「结束本回合」。"
+	_guide_bar.show()
 
 
 func _refresh_buff_pills(snap: Dictionary) -> void:
