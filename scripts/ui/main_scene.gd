@@ -20,7 +20,7 @@ const UV_CAULDRON := Vector2(0.102, 0.455)
 const UV_TORCH_L := Vector2(0.118, 0.165)
 const UV_TORCH_R := Vector2(0.878, 0.165)
 const UV_EMPEROR := Vector2(0.500, 0.275)
-const UV_CRT := Vector2(0.865, 0.545)
+const UV_CRT := Vector2(0.850, 0.440)
 const UV_XIANYANG := Vector2(0.655, 0.618)
 const UV_ADVISORS: Array[Vector2] = [Vector2(0.305, 0.345), Vector2(0.695, 0.345)]
 const UV_REGIONS := {
@@ -163,10 +163,14 @@ var _guide_lbl: Label
 var _guide_step: int = 0
 var _story_curtain: Control
 var _story_img: TextureRect
+var _story_video: VideoStreamPlayer
 var _story_kicker: Label
 var _story_title: Label
 var _story_body: Label
-var _story_next_btn: Button
+var _story_choice_box: HBoxContainer
+var _story_pips: Array[Button] = []
+var _story_echo: Label
+var _story_bgm_db: float
 var _story_idx: int = 0
 var _story_tween: Tween
 var _edict_tween: Tween
@@ -1183,26 +1187,51 @@ func _build_stage_and_ui() -> void:
 	st_v.add_theme_constant_override("separation", 10)
 	st_panel.add_child(st_v)
 	var st_top := HBoxContainer.new()
+	st_top.add_theme_constant_override("separation", 8)
 	st_v.add_child(st_top)
-	_story_kicker = _label(st_top, "前情提要  ·  1 / 3", 12, CYAN)
-	_story_kicker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_story_kicker = _label(st_top, "前情提要", 12, CYAN)
+	var p_names := ["① 天降终端", "② 民心博弈", "③ 名臣齐聚"]
+	for pi in range(p_names.size()):
+		var pb := _button(st_top, p_names[pi], func(): _play_sfx("click"); _story_echo.hide(); _story_idx = pi; _render_story_slide(), GOLD)
+		_story_pips.append(pb)
+	var sp_fill := Control.new()
+	sp_fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	st_top.add_child(sp_fill)
 	_button(st_top, "跳过短剧 ⏭", _close_story_intro, MUTED)
 	var st_frame := PanelContainer.new()
 	st_frame.add_theme_stylebox_override("panel", _flat_style(Color(0.02, 0.03, 0.04, 1.0), GOLD, 3, 4))
 	st_v.add_child(st_frame)
+	var st_media := Control.new()
+	st_media.custom_minimum_size = Vector2(740, 330)
+	st_media.clip_contents = true
+	st_frame.add_child(st_media)
 	_story_img = TextureRect.new()
-	_story_img.custom_minimum_size = Vector2(740, 330)
+	_story_img.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_story_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_story_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	st_frame.add_child(_story_img)
+	st_media.add_child(_story_img)
+	_story_video = VideoStreamPlayer.new()
+	_story_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_story_video.expand = true
+	_story_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_story_video.hide()
+	_story_video.finished.connect(func():
+		_story_video.hide()
+	)
+	st_media.add_child(_story_video)
 	_story_title = _label(st_v, "", 20, GOLD)
 	_story_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_story_body = _label(st_v, "", 14, Color("#e4f0f2"))
 	_story_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_story_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_story_next_btn = _button(st_v, "下一幕 ▶", _advance_story_intro, GOLD)
-	_story_next_btn.custom_minimum_size = Vector2(200, 38)
+	_story_echo = _label(st_v, "", 12, CYAN)
+	_story_echo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_story_echo.hide()
+	_story_choice_box = HBoxContainer.new()
+	_story_choice_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_story_choice_box.add_theme_constant_override("separation", 14)
+	st_v.add_child(_story_choice_box)
 
 	# 15. 敲秦始皇展开的「始皇帝大诏书」（含擦掉「奉天承运」历史冷知识搞笑演出）
 	_edict_panel = _make_modal(Vector2(660, 360))
@@ -1545,7 +1574,7 @@ func _layout_dynamic_elements() -> void:
 	var r := _get_bg_rect()
 	_bg_rect.position = r.position
 	_bg_rect.size = r.size
-	_crt_status.position = _uv_to_stage(Vector2(0.818, 0.485))
+	_crt_status.position = _uv_to_stage(Vector2(0.798, 0.375))
 	_crt_status.size = Vector2(138, 68)
 	_layout_hand_cards()
 
@@ -2147,9 +2176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			_close_story_intro()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("ui_accept"):
-			_advance_story_intro()
-			get_viewport().set_input_as_handled()
+
 		return
 	if _title_curtain.visible:
 		if event.is_action_pressed("ui_accept"):
@@ -3884,21 +3911,34 @@ func _draw_star_graph() -> void:
 const STORY_SLIDES := [
 	{
 		"img": "res://assets/story/intro_01.jpg",
-		"kicker": "前情提要  ·  第一幕（1 / 3）",
-		"title": "公元前 221 年 · 咸阳宫天降 2076 终端",
-		"body": "咸阳宫深夜，一道来自 2076 年的时空裂隙撕开穹顶，一台赛博推演终端坠落在始皇帝案前。\n你被封为大秦国师，立下十二回合赌约：平定六洲，成则万世留名，败则斩首。",
+		"video": "res://assets/video/intro_01.ogv",
+		"kicker": "第一幕（1 / 3）",
+		"title": "公元前 221 年 · 咸阳宫天降 2076 量子全息终端",
+		"body": "咸阳宫深夜，时空裂隙撕开穹顶，一座 2076 悬浮量子全息终端伴随青金光环降临在始皇帝案前。\n始皇凝视着你：「天降异器，国师敢接此十二回合一统六洲之约否？」",
+		"choices": [
+			{"label": "⚡ 伸手触碰 2076 量子终端（进入第二幕）", "echo": "青色数据流涌入掌心，咸阳沙盘已接入 2076 推演系统！", "col": "cyan"},
+		],
 	},
 	{
 		"img": "res://assets/story/intro_02.jpg",
-		"kicker": "前情提要  ·  第二幕（2 / 3）",
-		"title": "军火降维平推，但每一发都在燃烧民心",
-		"body": "终端里的无人机蜂群、卫星重炮威力无穷，但【民心既是你的血条，也是你的货币】。\n穷兵黩武会引发大泽乡起义，唯有在「征伐」与「杂交水稻/义务教育等民生」间走钢丝，方能守住大秦。",
+		"video": "res://assets/video/intro_02.ogv",
+		"kicker": "第二幕（2 / 3）",
+		"title": "军火降维平推，但每一发都在燃烧万民之心",
+		"body": "无人机蜂群与卫星重炮能撕碎强敌，但【民心既是你的血条，也是你的货币】——民心归零即刻起义败北。\n终端发来校准提问：若前线告急而民心将倾，你更信哪一条治国铁律？",
+		"choices": [
+			{"label": "⚔ 雷霆军工：先破敌再安民", "echo": "终端校准：铁血破局倾向。切记——民心跌破 40 将响起大泽乡警报！", "col": "gold"},
+			{"label": "🏮 守民为本：保万家灯火长明", "echo": "终端校准：仁政守望倾向。切记——始皇耐心仅有十二回合！", "col": "cyan"},
+		],
 	},
 	{
 		"img": "res://assets/story/intro_03.jpg",
-		"kicker": "前情提要  ·  第三幕（3 / 3）",
-		"title": "跨时空名臣齐聚 · 守万民之心，望千年未来",
-		"body": "十八位跨越千年的历史名臣化作全息虚影听你调遣，十四组羁绊蓄势待发。\n只是小心右侧那台 2076 终端——当你以为一统六洲大功告成时，它或许另有打算。国师，请入座。",
+		"video": "res://assets/video/intro_03.ogv",
+		"kicker": "第三幕（3 / 3）",
+		"title": "十八位跨时空名臣齐聚 · 守万民之心，望千年未来",
+		"body": "诸葛亮、武则天、花木兰、汤和、班昭等十八位历史名臣化作全息虚影听你调遣，十四组羁绊蓄势待发。\n只是小心右侧那座 2076 全息终端——当你以为大功告成时，它或许另有打算。",
+		"choices": [
+			{"label": "👑 正式入座咸阳 · 开启首回合推演", "echo": "", "col": "gold"},
+		],
 	},
 ]
 
@@ -3913,7 +3953,10 @@ func _open_story_intro(enter_game_after: bool) -> void:
 	_title_curtain.hide()
 	_story_curtain.show()
 	_sync_modal_shade()
-	_story_next_btn.grab_focus()
+	_story_echo.hide()
+	if _bgm_player != null:
+		_story_bgm_db = _bgm_player.volume_db
+		_bgm_player.volume_db = -26.0
 	_render_story_slide()
 
 
@@ -3922,23 +3965,49 @@ func _render_story_slide() -> void:
 	_story_kicker.text = sl["kicker"]
 	_story_title.text = sl["title"]
 	_story_body.text = sl["body"]
-	_story_next_btn.text = "下一幕 ▶"
-	if _story_idx == STORY_SLIDES.size() - 1:
-		_story_next_btn.text = "⚔ 正式入座咸阳" if _story_enter_after else "返回主屏"
-	if ResourceLoader.exists(sl["img"]):
-		_story_img.texture = load(sl["img"])
+	for i in range(_story_pips.size()):
+		_story_pips[i].modulate = GOLD if i == _story_idx else MUTED
+	for button in _story_choice_box.get_children():
+		_story_choice_box.remove_child(button)
+		button.queue_free()
+	for choice in sl.choices:
+		var caption: String = choice.label
+		if _story_idx == STORY_SLIDES.size() - 1 and not _story_enter_after:
+			caption = "返回主屏"
+		var button := _button(_story_choice_box, caption, _choose_story_option.bind(str(choice.echo)), CYAN if choice.col == "cyan" else GOLD)
+		button.custom_minimum_size = Vector2(240, 38)
+	_story_choice_box.get_child(0).grab_focus()
+	if _story_tween:
+		_story_tween.kill()
+	_story_video.stop()
+	_story_video.hide()
+	_story_img.texture = load(sl.img)
+	_story_img.show()
+	_story_img.modulate.a = 1.0
+	_story_img.scale = Vector2.ONE
+	if ResourceLoader.exists(sl.video):
+		var video := load(sl.video) as VideoStream
+		if video != null:
+			_story_video.stream = video
+			_story_video.volume = 0.0 if _audio_muted else 1.0
+			_story_video.play()
+			if _story_video.is_playing():
+				_story_video.show()
+				return
 	_story_img.modulate.a = 0.0
 	_story_img.scale = Vector2(1.04, 1.04)
 	_story_img.pivot_offset = _story_img.size * 0.5
-	if _story_tween:
-		_story_tween.kill()
 	_story_tween = _story_img.create_tween()
 	_story_tween.tween_property(_story_img, "modulate:a", 1.0, 0.35)
 	_story_tween.parallel().tween_property(_story_img, "scale", Vector2.ONE, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
-func _advance_story_intro() -> void:
-	_play_sfx("click")
+func _choose_story_option(echo_text: String) -> void:
+	_play_sfx("chime")
+	if not echo_text.is_empty():
+		_story_echo.text = "✦ " + echo_text
+		_story_echo.show()
+		_lbl_ticker.text = _story_echo.text
 	if _story_idx < STORY_SLIDES.size() - 1:
 		_story_idx += 1
 		_render_story_slide()
@@ -3949,7 +4018,12 @@ func _advance_story_intro() -> void:
 func _close_story_intro() -> void:
 	_play_sfx("chime")
 	_story_curtain.hide()
-	_story_tween.kill()
+	if _bgm_player != null:
+		_bgm_player.volume_db = _story_bgm_db
+	_story_video.stop()
+	_story_video.hide()
+	if _story_tween:
+		_story_tween.kill()
 	_title_curtain.show()
 	_sync_modal_shade()
 	if not _meta_save.get("story_seen", false) and (_story_enter_after or _story_idx == STORY_SLIDES.size() - 1):
