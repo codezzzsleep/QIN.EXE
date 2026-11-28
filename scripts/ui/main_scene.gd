@@ -161,6 +161,20 @@ var _act_banner_sub: Label
 var _guide_bar: PanelContainer
 var _guide_lbl: Label
 var _guide_step: int = 0
+var _story_curtain: Control
+var _story_img: TextureRect
+var _story_kicker: Label
+var _story_title: Label
+var _story_body: Label
+var _story_next_btn: Button
+var _story_idx: int = 0
+var _story_tween: Tween
+var _edict_tween: Tween
+var _edict_panel: PanelContainer
+var _edict_header: Label
+var _edict_gag_badge: Label
+var _edict_body: Label
+var _edict_trivia: Label
 var _guide_region := ""
 var _banner_tween: Tween
 var _cutin_tween: Tween
@@ -318,7 +332,7 @@ func _setup_audio() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_bgm_player = AudioStreamPlayer.new()
-	_bgm_player.volume_db = -14.0
+	_bgm_player.volume_db = -6.5
 	add_child(_bgm_player)
 	if ResourceLoader.exists("res://assets/audio/bgm_ambient.wav"):
 		_bgm_ambient_stream = load("res://assets/audio/bgm_ambient.wav")
@@ -703,12 +717,14 @@ func _build_stage_and_ui() -> void:
 
 	# 11b. 首回合 4 步轻引导浮条（不遮挡操作，完成或点击跳过后自动隐藏）
 	_guide_bar = PanelContainer.new()
+	_guide_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_guide_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_guide_bar.offset_left = -360; _guide_bar.offset_top = 144; _guide_bar.offset_right = 360; _guide_bar.offset_bottom = 182
 	_guide_bar.add_theme_stylebox_override("panel", _flat_style(Color(0.05, 0.08, 0.10, 0.92), GOLD, 10, 6))
 	_guide_bar.visible = false
 	add_child(_guide_bar)
 	var gh := HBoxContainer.new()
+	gh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gh.add_theme_constant_override("separation", 10)
 	_guide_bar.add_child(gh)
 	_guide_lbl = _label(gh, "", 13, GOLD)
@@ -1120,7 +1136,7 @@ func _build_stage_and_ui() -> void:
 	_title_curtain.add_child(shade)
 	var tbox := PanelContainer.new()
 	tbox.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	tbox.offset_left = -315; tbox.offset_top = -195; tbox.offset_right = 315; tbox.offset_bottom = 195
+	tbox.offset_left = -362; tbox.offset_top = -195; tbox.offset_right = 362; tbox.offset_bottom = 195
 	tbox.add_theme_stylebox_override("panel", _plaque_style(64, 48))
 	_title_curtain.add_child(tbox)
 	var tv := VBoxContainer.new()
@@ -1142,16 +1158,81 @@ func _build_stage_and_ui() -> void:
 	b_start.custom_minimum_size = Vector2(160, 44)
 	b_start.add_theme_font_size_override("font_size", 17)
 	b_start.add_theme_color_override("font_color", GOLD)
-	var b_codex := _button(tbtns, "📖 卡牌图鉴", func(): _play_sfx("click"); _enter_game(); _toggle_codex(), GOLD)
+	var b_codex := _button(tbtns, "📖 卡牌图鉴", func(): _play_sfx("click"); _enter_game(false); _toggle_codex(), GOLD)
 	b_codex.custom_minimum_size = Vector2(132, 44)
-	var b_rules := _button(tbtns, "📜 推演简则", func(): _play_sfx("click"); _enter_game(); _toggle_rules(), CYAN)
-	b_rules.custom_minimum_size = Vector2(132, 44)
+	var b_story := _button(tbtns, "🎬 开场短剧", func(): _play_sfx("click"); _open_story_intro(false), CYAN)
+	b_story.custom_minimum_size = Vector2(132, 44)
+	var b_rules := _button(tbtns, "📜 推演简则", func(): _play_sfx("click"); _enter_game(false); _toggle_rules(), CYAN)
+	b_rules.custom_minimum_size = Vector2(124, 44)
+
+	# 14. 《造梦西游》式 3 格连环画开场故事短剧
+	_story_curtain = Control.new()
+	_story_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_story_curtain.hide()
+	_modal_layer.add_child(_story_curtain)
+	var st_bg := ColorRect.new()
+	st_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	st_bg.color = Color(0.01, 0.014, 0.02, 0.92)
+	_story_curtain.add_child(st_bg)
+	var st_panel := PanelContainer.new()
+	st_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	st_panel.offset_left = -430; st_panel.offset_top = -290; st_panel.offset_right = 430; st_panel.offset_bottom = 290
+	st_panel.add_theme_stylebox_override("panel", _plaque_style(52, 40))
+	_story_curtain.add_child(st_panel)
+	var st_v := VBoxContainer.new()
+	st_v.add_theme_constant_override("separation", 10)
+	st_panel.add_child(st_v)
+	var st_top := HBoxContainer.new()
+	st_v.add_child(st_top)
+	_story_kicker = _label(st_top, "前情提要  ·  1 / 3", 12, CYAN)
+	_story_kicker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(st_top, "跳过短剧 ⏭", _close_story_intro, MUTED)
+	var st_frame := PanelContainer.new()
+	st_frame.add_theme_stylebox_override("panel", _flat_style(Color(0.02, 0.03, 0.04, 1.0), GOLD, 3, 4))
+	st_v.add_child(st_frame)
+	_story_img = TextureRect.new()
+	_story_img.custom_minimum_size = Vector2(740, 330)
+	_story_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_story_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	st_frame.add_child(_story_img)
+	_story_title = _label(st_v, "", 20, GOLD)
+	_story_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_story_body = _label(st_v, "", 14, Color("#e4f0f2"))
+	_story_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_story_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_story_next_btn = _button(st_v, "下一幕 ▶", _advance_story_intro, GOLD)
+	_story_next_btn.custom_minimum_size = Vector2(200, 38)
+
+	# 15. 敲秦始皇展开的「始皇帝大诏书」（含擦掉「奉天承运」历史冷知识搞笑演出）
+	_edict_panel = _make_modal(Vector2(660, 360))
+	var ed_v := VBoxContainer.new()
+	ed_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	ed_v.add_theme_constant_override("separation", 10)
+	_edict_panel.add_child(ed_v)
+	var ed_sub := _label(ed_v, "══ 咸 阳 宫 御 旨 ══", 12, Color("#d4b46a"))
+	ed_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_edict_header = _label(ed_v, "奉天承运，皇帝诏曰——", 28, GOLD)
+	_edict_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_edict_gag_badge = _label(ed_v, "", 13, CRIMSON)
+	_edict_gag_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_edict_body = _label(ed_v, "", 16, Color("#f2efe6"))
+	_edict_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_edict_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_edict_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_edict_trivia = _label(ed_v, "", 12, CYAN)
+	_edict_trivia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_edict_trivia.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(ed_v, "领旨退下", _close_edict_scroll, GOLD)
 
 	_layout_dynamic_elements()
 
 
-func _enter_game() -> void:
+func _enter_game(play_intro: bool = true) -> void:
 	if not _title_curtain.visible:
+		return
+	if play_intro and not bool(_meta_save.get("story_seen", false)):
+		_open_story_intro(true)
 		return
 	_play_sfx("chime")
 	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -2025,24 +2106,12 @@ func _interact_tabletop_prop(prop: String) -> void:
 		_screen_flash(Color("#ff9c3b"), 0.14, 0.24)
 		_lbl_ticker.text = "🔥 炉火映出鼎内青铜铭文：「统六合之岁，乃终端初代秘钥——【02??】」"
 	elif prop == "emperor":
-		_play_sfx("event")
-		_emperor_glare_timer = 2.6
+		_emperor_glare_timer = 3.0
 		_shake_strength = maxf(_shake_strength, 6.5)
 		var ep := _uv_to_stage(UV_EMPEROR)
 		var urgent := int(_latest.get("patience", 12)) <= 3 or bool(_latest.get("paradox_phase", false))
-		_spawn_sparks(ep, CRIMSON if urgent else GOLD, 20, 160.0, 40.0)
-		var emp_lines := [
-			"「国师，朕给你的十二回合，可不是让你在殿上观火的。」",
-			"「六合之内，皇帝之土。何处未染玄黑，便向何处亮剑！」",
-			"「朕于前二二一年一统天下……若汝能破终端【⌘ 密令】，便赐汝破壁之权！」",
-		]
-		if bool(_latest.get("paradox_phase", false)):
-			emp_lines = ["「2076 终端竟敢反噬大秦？国师，给朕轰碎它！」"]
-		elif int(_latest.get("morale", 60)) < 40:
-			emp_lines = ["「民心已动摇！速行民生安抚，否则大泽乡之火将焚尽咸阳！」"]
-		var pick: String = emp_lines[randi() % emp_lines.size()]
-		_spawn_float_text(ep + Vector2(0, 32), "👑 始皇凝视", CRIMSON if urgent else GOLD)
-		_lbl_ticker.text = "【秦始皇】%s" % pick
+		_spawn_sparks(ep, CRIMSON if urgent else GOLD, 22, 170.0, 40.0)
+		_open_emperor_edict()
 	elif prop == "crt":
 		_crt_glitch_timer = 0.45
 		var crt_p := _uv_to_stage(UV_CRT)
@@ -2074,6 +2143,14 @@ func _interact_tabletop_prop(prop: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _story_curtain != null and _story_curtain.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_close_story_intro()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_accept"):
+			_advance_story_intro()
+			get_viewport().set_input_as_handled()
+		return
 	if _title_curtain.visible:
 		if event.is_action_pressed("ui_accept"):
 			_enter_game()
@@ -2105,6 +2182,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _crt_modal != null and _crt_modal.visible and event.is_action_pressed("ui_cancel"):
 		_crt_modal.hide(); _sync_modal_shade()
+		get_viewport().set_input_as_handled()
+		return
+	if _edict_panel != null and _edict_panel.visible and event.is_action_pressed("ui_cancel"):
+		_close_edict_scroll()
 		get_viewport().set_input_as_handled()
 		return
 	if _forge_panel != null and _forge_panel.visible and event.is_action_pressed("ui_cancel"):
@@ -2241,6 +2322,8 @@ func _sync_modal_shade() -> void:
 		or _codex_panel.visible
 		or (_crt_modal != null and _crt_modal.visible)
 		or (_forge_panel != null and _forge_panel.visible)
+		or (_edict_panel != null and _edict_panel.visible)
+		or (_story_curtain != null and _story_curtain.visible)
 		or _hidden_panel.visible
 		or _debate_panel.visible
 		or _pact_panel.visible
@@ -2318,6 +2401,7 @@ func _on_state_changed(snap: Dictionary) -> void:
 	# 声音作为玩法信息源：第三幕切换紧张战鼓；民心 < 40 时起义喧哗随 (40 - 民心) 线性放大
 	if _bgm_player != null and not _audio_muted:
 		var want_bgm: AudioStream = _bgm_act3_stream if (_prev_act >= 3 and _bgm_act3_stream != null) else _bgm_ambient_stream
+		_bgm_player.volume_db = -6.5 if want_bgm == _bgm_ambient_stream else -14.0
 		if want_bgm != null and _bgm_player.stream != want_bgm:
 			_bgm_player.stream = want_bgm
 			_bgm_player.play()
@@ -3795,3 +3879,131 @@ func _draw_star_graph() -> void:
 		var n_alpha := 0.62 if dim else 1.0
 		_codex_star_canvas.draw_string(font, npos + Vector2(1, 1), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0, 0, 0, n_alpha))
 		_codex_star_canvas.draw_string(font, npos, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(GOLD if (is_focus or is_dep) else (CYAN if is_partner else Color("#ecf4f5")), n_alpha))
+
+
+const STORY_SLIDES := [
+	{
+		"img": "res://assets/story/intro_01.jpg",
+		"kicker": "前情提要  ·  第一幕（1 / 3）",
+		"title": "公元前 221 年 · 咸阳宫天降 2076 终端",
+		"body": "咸阳宫深夜，一道来自 2076 年的时空裂隙撕开穹顶，一台赛博推演终端坠落在始皇帝案前。\n你被封为大秦国师，立下十二回合赌约：平定六洲，成则万世留名，败则斩首。",
+	},
+	{
+		"img": "res://assets/story/intro_02.jpg",
+		"kicker": "前情提要  ·  第二幕（2 / 3）",
+		"title": "军火降维平推，但每一发都在燃烧民心",
+		"body": "终端里的无人机蜂群、卫星重炮威力无穷，但【民心既是你的血条，也是你的货币】。\n穷兵黩武会引发大泽乡起义，唯有在「征伐」与「杂交水稻/义务教育等民生」间走钢丝，方能守住大秦。",
+	},
+	{
+		"img": "res://assets/story/intro_03.jpg",
+		"kicker": "前情提要  ·  第三幕（3 / 3）",
+		"title": "跨时空名臣齐聚 · 守万民之心，望千年未来",
+		"body": "十八位跨越千年的历史名臣化作全息虚影听你调遣，十四组羁绊蓄势待发。\n只是小心右侧那台 2076 终端——当你以为一统六洲大功告成时，它或许另有打算。国师，请入座。",
+	},
+]
+
+var _story_enter_after: bool = false
+
+
+func _open_story_intro(enter_game_after: bool) -> void:
+	if _story_curtain == null:
+		return
+	_story_enter_after = enter_game_after
+	_story_idx = 0
+	_title_curtain.hide()
+	_story_curtain.show()
+	_sync_modal_shade()
+	_story_next_btn.grab_focus()
+	_render_story_slide()
+
+
+func _render_story_slide() -> void:
+	var sl: Dictionary = STORY_SLIDES[_story_idx]
+	_story_kicker.text = sl["kicker"]
+	_story_title.text = sl["title"]
+	_story_body.text = sl["body"]
+	_story_next_btn.text = "下一幕 ▶"
+	if _story_idx == STORY_SLIDES.size() - 1:
+		_story_next_btn.text = "⚔ 正式入座咸阳" if _story_enter_after else "返回主屏"
+	if ResourceLoader.exists(sl["img"]):
+		_story_img.texture = load(sl["img"])
+	_story_img.modulate.a = 0.0
+	_story_img.scale = Vector2(1.04, 1.04)
+	_story_img.pivot_offset = _story_img.size * 0.5
+	if _story_tween:
+		_story_tween.kill()
+	_story_tween = _story_img.create_tween()
+	_story_tween.tween_property(_story_img, "modulate:a", 1.0, 0.35)
+	_story_tween.parallel().tween_property(_story_img, "scale", Vector2.ONE, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _advance_story_intro() -> void:
+	_play_sfx("click")
+	if _story_idx < STORY_SLIDES.size() - 1:
+		_story_idx += 1
+		_render_story_slide()
+	else:
+		_close_story_intro()
+
+
+func _close_story_intro() -> void:
+	_play_sfx("chime")
+	_story_curtain.hide()
+	_story_tween.kill()
+	_title_curtain.show()
+	_sync_modal_shade()
+	if not _meta_save.get("story_seen", false) and (_story_enter_after or _story_idx == STORY_SLIDES.size() - 1):
+		_meta_save["story_seen"] = true
+		_save_meta_save()
+	if _story_enter_after:
+		_enter_game(false)
+
+
+func _open_emperor_edict() -> void:
+	if _edict_panel == null or _edict_panel.visible:
+		return
+	_play_sfx("chime")
+	_popover.hide()
+	_edict_header.text = "奉天承运，皇帝诏曰——"
+	_edict_header.modulate = GOLD
+	_edict_gag_badge.text = ""
+	_edict_body.text = "「国师，接旨……」"
+	_edict_trivia.text = ""
+	_edict_panel.show()
+	_sync_modal_shade()
+	_edict_panel.pivot_offset = _edict_panel.size * 0.5
+	_edict_panel.scale = Vector2(0.08, 0.96)
+	_edict_tween = _edict_panel.create_tween()
+	_edict_tween.tween_property(_edict_panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_edict_tween.tween_interval(0.75)
+	_edict_tween.tween_callback(func():
+		if not _edict_panel.visible:
+			return
+		_play_sfx("event")
+		_shake_strength = maxf(_shake_strength, 8.0)
+		_edict_gag_badge.text = "🖌 史官急忙冲出来把「奉天承运」擦掉了！！"
+		_edict_header.text = "【始皇帝制曰】"
+		_edict_header.modulate = Color("#ffd97d")
+		var emp_lines := [
+			"「朕乃三皇五帝之后，与天齐尊，不奉天承运！六合之内，何处未染玄黑，便向何处亮剑！」",
+			"「国师，朕给你的十二回合，可不是让你在咸阳殿上观火的——速以名臣羁绊破敌！」",
+			"「朕于前二二一年一统天下……若汝能破右上角【⌘ 密令】，便赐汝破壁之权！」",
+		]
+		if bool(_latest.get("paradox_phase", false)):
+			emp_lines = ["「2076 终端竟敢反噬大秦？朕不奉天承运，更不奉未来机器！国师，给朕轰碎它！」"]
+		elif int(_latest.get("morale", 60)) < 40:
+			emp_lines = ["「民心已动摇！速行民生安抚，否则大泽乡之火将焚尽咸阳！」"]
+		var pick: String = emp_lines[randi() % emp_lines.size()]
+		_edict_body.text = pick
+		_edict_trivia.text = "📚 历史冷知识：「奉天承运，皇帝诏曰」始于明太祖朱元璋；秦始皇自认德兼三皇、功过五帝，秦朝诏书从不称奉天承运，只称「制曰 / 诏曰」！"
+		_lbl_ticker.text = "【始皇帝制曰】%s" % pick
+	)
+
+
+func _close_edict_scroll() -> void:
+	if _edict_panel == null or not _edict_panel.visible:
+		return
+	_play_sfx("click")
+	_edict_tween.kill()
+	_edict_panel.hide()
+	_sync_modal_shade()
