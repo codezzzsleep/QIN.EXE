@@ -15,3 +15,4 @@
 | 2026-11-27 | Gemini + 图像生成工具 | 全 12 张跨时空外挂专属卡面与藏经阁图鉴 | `assets/cheats/*.jpg`, `data/game_data.json`, `scripts/ui/main_scene.gd` | 为全部 12 张外挂制作专属 320×320 卡面插画（全 21 张卡一卡一图），并新增「藏经阁 · 全卡牌图鉴 (C)」浏览面板 |
 | 2026-11-27 | Gemini + 图像生成工具 | 七大文明建筑实景地标与聚焦勘察 | `assets/landmarks/*.jpg`, `data/game_data.json`, `scripts/ui/main_scene.gd` | 为大秦咸阳与全球 6 大洲制作 16:9 写实暗黑建筑全景图，实现沙盘微缩地标剪影、点击平滑镜头推近与实景战区勘察牌 |
 | 2026-11-27 | Gemini + 图像生成工具 | v3.0 终极完整版（隐藏关/事件全实景 CG + 6 项终局成就） | `assets/hidden/*.jpg`, `assets/events/*.jpg`, `data/game_data.json`, `scripts/ui/main_scene.gd` | 补齐 3 大隐藏关发现 CG 与 4 则突发事件情境 CG（全游戏零纯文字弹窗），藏经阁新增「九州舆图」页签，终局档案新增 6 项荣誉勋章评定 |
+| 2026-11-28 | Codex | Web 导出与浏览器字体适配 | `export_presets.cfg`, `run_web.sh`, `scripts/ui/main_scene.gd`, `assets/fonts/*`, `README.md` | 增加单线程 Web 导出和本地启动脚本，随包提供 Noto 中文、表情及符号字体（SIL OFL 1.1，见各字体许可证），修复跨 CanvasLayer 的弹窗字体继承；经 Chromium 浏览器验证，待团队复核。 |

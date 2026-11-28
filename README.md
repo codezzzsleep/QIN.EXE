@@ -15,6 +15,24 @@
 * 或使用 **Godot 4.2+** 打开 `project.godot` 按 `F5` 运行。
 * **操作快捷键**：`1 / 2 / 3` 选用手牌 · `R` 刷新终端 · `L` 查看机要战录 · `H` 推演简则 · `Esc` 取消瞄准/关闭弹窗；点击沙盘发光点弹出就地进攻牌，双击快速出兵。
 
+## 浏览器试玩（本地 Web 版）
+
+使用 **Godot 4.3+**（已验证 4.5.1），在编辑器的 **编辑器 → 管理导出模板** 中安装与引擎版本一致的官方导出模板。
+
+Linux / macOS 安装 Python 3 后，在项目目录运行：
+
+```bash
+./run_web.sh
+```
+
+脚本会导入资源、导出到 `export/web/` 并启动本地服务，浏览器访问 **http://localhost:8060/** 即可试玩。引擎不在 `PATH` 时可用 `GODOT_EXE=/path/to/godot ./run_web.sh` 指定；`PORT` 可更换端口。默认仅监听本机，接入 HTTPS 反向代理时可按需设置 `BIND`。
+
+Windows 也可在 **项目 → 导出 → Web** 导出 `export/web/index.html`，随后运行 `py -m http.server 8060 --directory export/web` 并访问同一地址。Web 版使用单线程模板，无需配置跨源隔离响应头。请通过 HTTP 服务打开，不能直接双击 HTML 文件；首次加载后点击游戏画面以启用声音。
+
+部署到公网时需要 HTTPS；Godot 会拒绝通过普通 HTTP 公网地址启动。`localhost` 的本地 HTTP 试玩不受此限制。
+
+Web 版已打包 Noto 中文与符号字体，来源和 OFL 许可证见 [assets/fonts/README.md](assets/fonts/README.md)。
+
 ## 一键导出 Windows 参赛发行版
 
 工程已内置 `export_presets.cfg`（`Windows Desktop x86_64`，单文件内嵌 PCK，已自动排除 `tests/` 与 `docs/`）：
