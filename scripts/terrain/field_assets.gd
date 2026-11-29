@@ -4,6 +4,16 @@ extends RefCounted
 static var cache: Dictionary={}
 static var solid: StandardMaterial3D
 static var parts: Array=[]
+static var grain: ImageTexture
+
+static func grain_texture() -> ImageTexture:
+	if grain!=null:return grain
+	var pixels:=Image.create(128,128,false,Image.FORMAT_RGB8)
+	var rng:=RandomNumberGenerator.new();rng.seed=731
+	for y in range(128):
+		for x in range(128):
+			var value:=rng.randf_range(.83,1.0);pixels.set_pixel(x,y,Color(value,value,value))
+	grain=ImageTexture.create_from_image(pixels);return grain
 
 static func material() -> StandardMaterial3D:
 	if solid==null:

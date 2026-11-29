@@ -21,6 +21,13 @@ func run() -> void:
  var ground: Array=b.terrain.mesh.surface_get_arrays(0)
  check(ground[Mesh.ARRAY_NORMAL][(10*84+10)*6].y>.5 and b.height_at(-.6,-3.4)>2.5,"ground faces the camera and the mountain pass has real relief")
  check(a.wagon_bodies.multimesh.visible_instance_count==3 and a.sacks.multimesh.visible_instance_count==12 and a.escort["bodies"].multimesh.visible_instance_count==12,"visible carts, sacks and formation start from actual supplies and strength")
+ var escort_root: Node3D=a.escort["root"]
+ var all_grounded:=true
+ for index in range(12):
+  var local: Vector3=a.escort["bodies"].multimesh.get_instance_transform(index).origin
+  var at: Vector3=escort_root.to_global(local)
+  if absf(at.x)>11.8 or absf(at.z)>7.2:all_grounded=false
+ check(all_grounded,"all initial formation feet remain on the terrain slab")
  game.mission_action("move","goal")
  check(game.mission.state["turn"]==0 and not a.moving(),"invalid direct movement neither animates nor spends a turn")
  game.mission_action("move","fork")
@@ -74,6 +81,9 @@ func run() -> void:
   var m:=ExpeditionMission.new();m.start(game.play_data["chapters"][id],"gold",["builders","guard"])
   var region:=TerrainBoard.new();view.add_child(region);region.build(m.definition,m.state);region.set_process(false)
   check(region.definition["id"]==id and region.actors.seafaring()==(id=="americas") and (id!="americas" or region.actors.wheels.multimesh.visible_instance_count==0),"region retains its own terrain and transport model: "+id)
+  if id=="americas":
+   var dock:=region.node_position("start")
+   check(region.height_at(dock.x,dock.z)<-.1 and absf(region.actors.convoy.position.y+.2)<.01,"overseas convoy docks at sea level beside its island, with buildings left ashore")
   region.queue_free();await process_frame
  view.queue_free();game.show_title();game.queue_free();await create_timer(1.0).timeout
  print("Physical logistics acceptance: %d passed, %d failed" % [passed,failed]);quit(0 if failed==0 else 1)

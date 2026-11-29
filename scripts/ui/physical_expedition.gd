@@ -17,6 +17,7 @@ var label_leaders: Control
 var frame_total:=0.0
 var frame_count:=0
 var max_frame:=0.0
+var frame_clock:=0
 var result_shown:=false
 var was_moving:=false
 var fluid_quality:=false
@@ -32,7 +33,7 @@ func ensure_field() -> void:
  field=TerrainBoard.new();field.name="PhysicalLogistics";field_view.add_child(field);field.build(mission.definition,mission.state)
  field_key=key;selected_unit="convoy";dragged_unit="";result_shown=false;was_moving=false
  fluid_quality=bool(journey.get("fluid_terrain",OS.has_feature("web")));apply_quality()
- frame_total=0;frame_count=0;max_frame=0
+ frame_total=0;frame_count=0;max_frame=0;frame_clock=0
 
 func field_point(point: Vector2) -> Vector2:return point*pixel_ratio
 func canvas_point(point: Vector2) -> Vector2:return BOARD_RECT.position+point/pixel_ratio
@@ -100,7 +101,7 @@ func project_labels() -> void:
   if not is_instance_valid(b) or not play_layer.is_ancestor_of(b):continue
   var id: String=b.get_meta("action_id","")
   if not id.begins_with("node:"):continue
-  var key:=id.get_slice(":",1);var p:=map_point(key)+Vector2(-108,-65) if key=="start" else map_point(key)+Vector2(-57,-73)
+  var key:=id.get_slice(":",1);var p:=map_point(key)+Vector2(-108,-90) if key=="start" else map_point(key)+Vector2(-57,-73)
   b.visible=BOARD_RECT.grow(-9).has_point(p+Vector2(57,15))
   if not b.visible:continue
   p.x=clampf(p.x,BOARD_RECT.position.x+10,BOARD_RECT.end.x-124)
@@ -230,12 +231,17 @@ func _process(delta: float) -> void:
  field_view.render_target_update_mode=SubViewport.UPDATE_ALWAYS if visible_field else SubViewport.UPDATE_DISABLED
  field.paused=not visible_field or explicit_pause();field.reduced_motion=preference_panel.reduced_motion
  if visible_field:
-  frame_total+=delta;frame_count+=1;max_frame=maxf(max_frame,delta)
+  var now:=Time.get_ticks_usec()
+  if frame_clock>0:
+   var seconds:=float(now-frame_clock)/1000000.0
+   frame_total+=seconds;frame_count+=1;max_frame=maxf(max_frame,seconds)
+  frame_clock=now
   projection_age+=delta
   if projection_age>.1:projection_age=0;project_labels();refresh_command_buttons()
   if was_moving and not field.actors.moving():
    was_moving=false;refresh_command_buttons()
    if mission.state["status"]!="playing":show_arrival_result()
+ else:frame_clock=0
 
 func trace() -> void:
  super.trace()

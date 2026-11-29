@@ -23,6 +23,9 @@ var visible_preparations: Dictionary={}
 var selected_node:="fork"
 var world_seed:=731
 var terrain_draws:=0
+var static_models: Dictionary={}
+var static_blocks: Array=[]
+var static_ready:=false
 const WIDTH:=24.0
 const DEPTH:=15.0
 var sand:=Color("#aaa083")
@@ -43,9 +46,8 @@ func build(config: Dictionary,value: Dictionary) -> void:
 	world_env.environment=env;add_child(world_env)
 	var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-63,-37,0);sun.light_color=Color("#fff0d5");sun.light_energy=.82
 	sun.shadow_enabled=true;sun.directional_shadow_max_distance=48;sun.shadow_bias=.04;sun.shadow_normal_bias=1.0;add_child(sun);sunlight=sun
-	var fill:=DirectionalLight3D.new();fill.rotation_degrees=Vector3(-30,135,0);fill.light_color=Color("#a8c0c3");fill.light_energy=.18;add_child(fill)
 	camera=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=zoom;camera.far=90;camera.near=.1;add_child(camera);camera.current=true;update_camera()
-	wooden_base();create_ground();create_water();create_paths();create_sites();scatter_nature()
+	wooden_base();create_ground();create_water();create_paths();create_sites();scatter_nature();flush_static()
 	actors=LogisticsActors.new();actors.name="SuppliesAndArmy";add_child(actors);actors.build(self,definition,state)
 	update_routes()
 
@@ -58,7 +60,7 @@ func height_at(x: float,z: float) -> float:
 		var islands:=0.0
 		for site in definition["nodes"]:
 			var p: Array=site["pos"];var px: float=(p[0]-.5)*20;var pz: float=(p[1]-.5)*11.5
-			islands=maxf(islands,exp(-pow((x-px)/2.6,2)-pow((z-pz)/2.3,2))*1.05)
+			islands=maxf(islands,exp(-pow((x-px)/1.65,2)-pow((z-pz)/1.5,2))*1.05)
 		return islands-.66+hills*.25
 	return .12+ridges+hills-channel-edge
 
@@ -67,13 +69,14 @@ func river_x(z: float) -> float:
 
 func surface_height(x: float,z: float) -> float:
 	var point:=Vector3(x,0,z)
-	if definition.get("id","")=="americas":return -.13
+	if definition.get("id","")=="americas":return -.2
 	return maxf(height_at(x,z)+.035,.4 if over_bridge(point) else -.27)
 
 func node_position(id: String) -> Vector3:
 	for site in definition.get("nodes",[]):
 		if site["id"]!=id:continue
 		var p: Array=site["pos"];var x: float=(float(p[0])-.5)*20;var z: float=(float(p[1])-.5)*11.5
+		if definition.get("id","")=="americas":return Vector3(x,-.2,z+2.6)
 		var y:=height_at(x,z)
 		if site["terrain"]=="bridge":y=.38
 		return Vector3(x,y+.02,z)
@@ -102,7 +105,7 @@ func create_ground() -> void:
 				if p.y>1.8:color=color.darkened(.08)
 				if definition["id"]=="steppe" and p.y>.6:color=Color("#d3d8c9")
 				if definition["id"] in ["monsoon","europe","americas"]:color=color.lerp(green,clampf(sin(p.x*.65)*.25+.35,0,.6))
-				st.set_color(color);st.add_vertex(p)
+				st.set_color(color.srgb_to_linear());st.add_vertex(p)
 	# Close the cut terrain down to the wooden rim, including raised edges.
 	var corners: Array[Vector2]=[Vector2(-12,-7.5),Vector2(-12,7.5),Vector2(12,7.5),Vector2(12,-7.5)]
 	for side in range(4):
@@ -110,17 +113,27 @@ func create_ground() -> void:
 			var a:=corners[side].lerp(corners[(side+1)%4],i/48.0)
 			var b:=corners[side].lerp(corners[(side+1)%4],(i+1)/48.0)
 			var vertices: Array[Vector3]=[Vector3(a.x,height_at(a.x,a.y),a.y),Vector3(b.x,height_at(b.x,b.y),b.y),Vector3(a.x,-.65,a.y),Vector3(b.x,-.65,b.y)]
-			for index in [0,1,2,1,3,2]:st.set_color(sand.darkened(.28));st.add_vertex(vertices[index])
+			for index in [0,1,2,1,3,2]:st.set_color(sand.darkened(.28).srgb_to_linear());st.add_vertex(vertices[index])
 	st.generate_normals();var mesh:=st.commit()
-	var detail:=ShaderMaterial.new();detail.shader=load("res://shaders/terrain_detail.gdshader");mesh.surface_set_material(0,detail)
+	var detail:=ShaderMaterial.new();detail.shader=load("res://shaders/terrain_detail.gdshader");detail.set_shader_parameter("grain_texture",FieldAssets.grain_texture());mesh.surface_set_material(0,detail)
 	terrain=MeshInstance3D.new();terrain.mesh=mesh;terrain.name="SculptedTerrain";add_child(terrain);terrain_draws+=1
 
 func plain_material(color: Color,roughness: float=.75,metallic: float=0) -> StandardMaterial3D:
 	var mat:=StandardMaterial3D.new();mat.albedo_color=color;mat.roughness=roughness;mat.metallic=metallic;return mat
-func block(at: Vector3,size: Vector3,color: Color,parent: Node3D=self) -> MeshInstance3D:
-	var node:=MeshInstance3D.new();var box:=BoxMesh.new();box.size=size;node.mesh=box;node.material_override=plain_material(color);node.position=at;parent.add_child(node);return node
-func instance(id: String,at: Vector3,scale_value: float=1,rotation_y: float=0) -> MeshInstance3D:
-	var item:=MeshInstance3D.new();item.mesh=FieldAssets.mesh(id);item.position=at;item.scale=Vector3.ONE*scale_value;item.rotation.y=rotation_y;add_child(item);return item
+func block(at: Vector3,size: Vector3,color: Color) -> void:
+	static_blocks.append([Transform3D(Basis().scaled(size),at),color.srgb_to_linear()])
+func instance(id: String,at: Vector3,scale_value: float=1,rotation_y: float=0) -> void:
+	var transform:=Transform3D(Basis(Vector3.UP,rotation_y).scaled(Vector3.ONE*scale_value),at)
+	if static_ready:batch(id,[transform]);return
+	static_models.get_or_add(id,[]).append(transform)
+func flush_static() -> void:
+	for id in static_models:batch(id,static_models[id])
+	static_models.clear()
+	var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.use_colors=true
+	var cube:=BoxMesh.new();cube.size=Vector3.ONE;mm.mesh=cube;mm.instance_count=static_blocks.size()
+	for i in range(static_blocks.size()):mm.set_instance_transform(i,static_blocks[i][0]);mm.set_instance_color(i,static_blocks[i][1])
+	var node:=MultiMeshInstance3D.new();node.name="BatchedTimberAndStone";node.multimesh=mm;node.material_override=FieldAssets.material();add_child(node)
+	static_blocks.clear();static_ready=true
 func batch(id: String,transforms: Array) -> MultiMeshInstance3D:
 	var item:=MultiMeshInstance3D.new();var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=FieldAssets.mesh(id);mm.instance_count=transforms.size()
 	for i in range(transforms.size()):mm.set_instance_transform(i,transforms[i])
@@ -150,18 +163,26 @@ func create_water() -> void:
 func create_paths() -> void:
 	var valid:=SurfaceTool.new();valid.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for edge in definition["edges"]:
-		var a:=node_position(edge[0]);var b:=node_position(edge[1]);var right:=Vector3(b.z-a.z,0,a.x-b.x).normalized()*.23
+		var sea: bool=definition["id"]=="americas"
+		var a:=node_position(edge[0]);var b:=node_position(edge[1]);var right:=Vector3(b.z-a.z,0,a.x-b.x).normalized()*(.04 if sea else .23)
 		for step in range(16):
 			var center: Vector3=a.lerp(b,(step+.5)/16)
-			if over_bridge(center) or height_at(center.x,center.z)<-.24:continue
+			if sea and step%3==0:continue
+			if not sea and (over_bridge(center) or height_at(center.x,center.z)<-.24):continue
 			var points: Array[Vector3]=[a.lerp(b,float(step)/16)-right,a.lerp(b,float(step)/16)+right,a.lerp(b,float(step+1)/16)-right,a.lerp(b,float(step+1)/16)+right]
 			for index in [0,1,2,1,3,2]:
-				var p: Vector3=points[index];p.y=surface_height(p.x,p.z)+.025;valid.set_color(Color("#b8a788").srgb_to_linear());valid.add_vertex(p)
+				var p: Vector3=points[index];p.y=-.11 if sea else surface_height(p.x,p.z)+.025;valid.set_color(Color("#81a7a2" if sea else "#b8a788").srgb_to_linear());valid.add_vertex(p)
 	valid.generate_normals();var roads:=MeshInstance3D.new();roads.mesh=valid.commit();roads.material_override=FieldAssets.material();roads.name="GroundedRoutes";add_child(roads)
 
 func create_sites() -> void:
 	for site in definition["nodes"]:
 		var id: String=site["id"];var p:=node_position(id)
+		var dock_position:=p
+		if definition["id"]=="americas":
+			p.z-=2.6;p.y=height_at(p.x,p.z)
+			for plank in range(12):block(Vector3(p.x,-.04,p.z+.65+plank*.15),Vector3(.85,.09,.13),Color("#8d7450"))
+			for x in [-.32,.32]:
+				for z in [.8,2.15]:block(Vector3(p.x+x,-.33,p.z+z),Vector3(.1,.7,.1),Color("#514b38"))
 		match site["terrain"]:
 			"bridge":create_bridge(p)
 			"market":
@@ -181,7 +202,7 @@ func create_sites() -> void:
 			instance("tower",p+Vector3(.6,0,-.6),.8)
 			block(p+Vector3(.6,.55,.1),Vector3(2.6,1.1,.3),Color("#8b8c79"))
 			instance("banner",p+Vector3(-.8,0,-.3),.9)
-		var marker:=MeshInstance3D.new();var torus:=TorusMesh.new();torus.inner_radius=.29;torus.outer_radius=.33;torus.rings=20;torus.ring_segments=6;marker.mesh=torus;marker.position=p+Vector3(0,.055,0)
+		var marker:=MeshInstance3D.new();var torus:=TorusMesh.new();torus.inner_radius=.29;torus.outer_radius=.33;torus.rings=20;torus.ring_segments=6;marker.mesh=torus;marker.position=dock_position+Vector3(0,.08,0)
 		marker.material_override=plain_material(Color("#d5bf7c"),.4,.35);add_child(marker);markers[id]=marker
 
 func create_bridge(p: Vector3) -> void:

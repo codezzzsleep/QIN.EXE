@@ -57,7 +57,7 @@ func build(owner_board,definition: Dictionary,value: Dictionary) -> void:
   pick_box(crews[id]["root"],id,Vector3(0,.8,.5),Vector3(1.9,1.9,2.2));i+=1
  selection_ring=MeshInstance3D.new();var ring:=TorusMesh.new();ring.inner_radius=.8;ring.outer_radius=.85;ring.rings=24;ring.ring_segments=6;selection_ring.mesh=ring
  var mat:=StandardMaterial3D.new();mat.albedo_color=Color("#d9bd7e");mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selection_ring.material_override=mat;add_child(selection_ring)
- route.append(board.node_position("start")+Vector3(-2.5,0,4.1))
+ route.append(board.node_position("start")+(Vector3(5.0,0,.7) if seafaring() else Vector3(-2.5,0,4.1)))
  for id in value["trail"]:route.append(board.node_position(id))
  from=board.node_position(value["node"]);to=from;convoy.position=from
  var ahead: Vector3=board.node_position("fork")-board.node_position("start") if route.size()<2 else route[-1]-route[-2]
@@ -118,7 +118,8 @@ func point_behind(distance: float) -> Transform3D:
  if distance>0:cursor-=toward.normalized()*distance
  cursor.y=board.surface_height(cursor.x,cursor.z)
  var angle:=atan2(-toward.x,-toward.z)
- return Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*SCALE),cursor)
+ if seafaring():cursor.x=clampf(cursor.x,-10.3,10.3);cursor.z=clampf(cursor.z,-5.8,5.8)
+ return Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*(.64 if seafaring() else SCALE)),cursor)
 
 func animate(delta: float,paused: bool) -> void:
  if not is_instance_valid(convoy):return
@@ -154,12 +155,16 @@ func animate(delta: float,paused: bool) -> void:
  pose_carts()
  var escort_root: Node3D=escort["root"]
  escort_root.position=convoy.position+convoy.basis*Vector3(-2.15,0,2.4);escort_root.position.y=.2 if seafaring() else board.surface_height(escort_root.position.x,escort_root.position.z)
+ if seafaring():escort_root.position=point_behind(2.8).origin+Vector3(0,.4,1.2)
+ escort_root.position.x=clampf(escort_root.position.x,-9.65,9.65);escort_root.position.z=clampf(escort_root.position.z,-5.0,5.0)
+ if not seafaring():escort_root.position.y=board.surface_height(escort_root.position.x,escort_root.position.z)
  escort_root.rotation.y=convoy.rotation.y
  pose_formation(escort,travel<1)
  for id in crews:
   var group: Dictionary=crews[id]
   if id!=dispatch or dispatch_age>=1:
    group["root"].position=convoy.position+convoy.basis*group["offset"]
+   if seafaring():group["root"].position=point_behind(1.2 if id==state["loadout"][0] else 4.1).origin+Vector3(0,.3,.9)
    group["root"].position.y=.2 if seafaring() else board.surface_height(group["root"].position.x,group["root"].position.z);group["root"].rotation.y=convoy.rotation.y
   pose_formation(group,travel<1 or id==dispatch and (dispatch_age<.4 or dispatch_age>.65 and dispatch_age<1))
  var focus: Node3D=convoy if selected=="convoy" or not crews.has(selected) else crews[selected]["root"]
