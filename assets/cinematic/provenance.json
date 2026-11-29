@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "generation": "still images only; no video requests",
+  "assets": [
+    {
+      "asset": "zhao_ming.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:34:06.231054+00:00",
+      "prompt": "A cinematic realistic painted portrait for a historical science fiction strategy game set in a fictional Qin dynasty, 221 BCE. A young ambitious Chinese frontier commander, Zhao Ming, about 28, strong angular face, black hair tied in a restrained Qin topknot, no crown, clean shaven, scar on eyebrow, controlled confidence hiding inexperience. Authentic dark charcoal Qin lamellar armor with dark bronze fasteners, no modern weapon, one hand holding a rolled military dispatch at waist level. Waist-up half-body composition, centered entire head and shoulders with space around the silhouette, three-quarter view looking toward the viewer as if addressing the emperor. Single character only. Pure solid pitch black background, no scene, no decorative frame. Warm low amber key light from viewer left, faint cool cyan rim on right, muted black bronze palette, realistic skin, fine fabric and armor texture, serious restrained cinematic art direction. No letters, no text, no captions, no watermark, no logos, no chairs, no glowing eyes, no second person. Portrait 3:4 aspect ratio.\n",
+      "request_identity": "3f471085-fb8e-4851-9db0-b0bd21028bf7",
+      "size": "768x1024",
+      "original_sha256": "04d688757277ad4f430bdb5382c731a3ef6ec99a6c806efbd63b097d61a83abc",
+      "integrated_sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8670,
+        "input_tokens": 4600,
+        "output_tokens": 4070,
+        "input_tokens_details": {
+          "text_tokens": 4600,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4070
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "meng_yi.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:43:59.679083+00:00",
+      "prompt": "Cinematic realistic historical science fiction game portrait set in a fictional Qin dynasty, 221 BCE. Waist-up half-body, single centered Chinese character, full head and shoulders with margin, 3:4 vertical. Looking toward viewer as if addressing an emperor. Pure pitch black background, no set, no chair, no frame. Warm low amber key light from viewer left, faint cool cyan rim on right, muted black bronze palette, realistic detailed textures, serious restrained art direction matching a young Qin commander portrait. No text, no letters, no symbols, no watermark, no logos, no second person. A loyal older Chinese civil-military minister Meng Yi about 58, weathered narrow face, grey short beard and moustache, hair in restrained topknot under plain dark ceremonial cap. Worn charcoal robes with subtle bronze fasteners and a practical leather belt, holding a bamboo medical-and-grain ledger in both hands at waist. Tired, humane, determined, not smiling. No crown, no magic, no glowing eyes.",
+      "request_identity": "9c57ed23-4c6e-4804-a2bb-2ca9caebc70b",
+      "size": "768x1024",
+      "original_sha256": "aa5bd1f59e009f633fc5ca77f11f4637b3ebfabc779ba2372fb9ae115c0f26da",
+      "integrated_sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7642,
+        "input_tokens": 3572,
+        "output_tokens": 4070,
+        "input_tokens_details": {
+          "text_tokens": 3572,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4070
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "yan_gao.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:44:11.375858+00:00",
+      "prompt": "Cinematic realistic historical science fiction game portrait set in a fictional Qin dynasty, 221 BCE. Waist-up half-body, single centered Chinese character, full head and shoulders with margin, 3:4 vertical. Looking toward viewer as if addressing an emperor. Pure pitch black background, no set, no chair, no frame. Warm low amber key light from viewer left, faint cool cyan rim on right, muted black bronze palette, realistic detailed textures, serious restrained art direction matching a young Qin commander portrait. No text, no letters, no symbols, no watermark, no logos, no second person. A court official Yan Gao about 45, elegant narrow eyes, controlled flattering half-smile and tense brows, neat thin moustache. Very dark Qin official robes, restrained tall black cloth headpiece, subtle bronze edging, holding an immaculate rolled dispatch with hidden untidy slips visible below it. Ambiguous human motives rather than a cartoon villain. No crown, no magic, no glowing eyes.",
+      "request_identity": "91038f2f-85c4-4911-84a3-17e313b32f25",
+      "size": "768x1024",
+      "original_sha256": "1439d6caf36003ce68f8bbbf385113875d049691e0aeb1b69044971095ac7e6e",
+      "integrated_sha256": "b96ec597e6167cdfc4d11001229f534119751f6ac3bc5ffe721a531802bcf7fe",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7565,
+        "input_tokens": 3495,
+        "output_tokens": 4070,
+        "input_tokens_details": {
+          "text_tokens": 3495,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4070
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "terminal.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:44:24.131318+00:00",
+      "prompt": "Cinematic realistic historical science fiction game portrait set in a fictional Qin dynasty, 221 BCE. Waist-up half-body, single centered Chinese character, full head and shoulders with margin, 3:4 vertical. Looking toward viewer as if addressing an emperor. Pure pitch black background, no set, no chair, no frame. Warm low amber key light from viewer left, faint cool cyan rim on right, muted black bronze palette, realistic detailed textures, serious restrained art direction matching a young Qin commander portrait. No text, no letters, no symbols, no watermark, no logos, no second person. The anthropomorphic interface of an AI from 2076: androgynous adult Chinese face with calm expression, rendered as fine translucent cyan holographic light, dark flowing geometric ceremonial garment made of light. Face and eyes natural and calm, not a robot skull. Thin holographic contour lines break near shoulders and lower body, soft luminous cyan and a small warm reflection from left. No weapons, no letters or digits, pure black background.",
+      "request_identity": "6939bfae-cd38-4863-b2b3-decdb07c51cb",
+      "size": "768x1024",
+      "original_sha256": "771740870561fb0b1f71812eee552f4391dd112debc7c735c073a05127910c57",
+      "integrated_sha256": "cf40274bb2e3486b7a19cf351cd73f2d3aafd19f0a567d6ffe7db8aba3129ad7",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7415,
+        "input_tokens": 3345,
+        "output_tokens": 4070,
+        "input_tokens_details": {
+          "text_tokens": 3345,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4070
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "palace.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:46:41.998215+00:00",
+      "prompt": "Cinematic realistic historical science fiction game background, 16:9 landscape, first person from the seat of Qin Shi Huang inside Xianyang palace at night. Deep black bronze columns, a low obsidian sand table at the lower foreground with faint golden river lines, warm bronze brazier on far left, a restrained cyan quantum core on far right. Large empty dark area at center for a standing waist-up character added later. No throne facing the viewer, no emperor, no human figures. Atmospheric depth, restrained warm amber and cool cyan edge light, historically inspired timber and bronze, richly textured but uncluttered. Bottom quarter stays dark for subtitles, no letters no captions no watermark no logos.",
+      "request_identity": "31d0998f-c099-44e3-bd3c-0cf026c52521",
+      "size": "1536x864",
+      "original_sha256": "c118d8ef3645ed5d4213a1985e01f1d755d1b527df74abf8961337eaaf86123a",
+      "integrated_sha256": "0d637b3c5969feb05ae107e5137c351a26577d14b561f3f1d1d58c7307655fed",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7414,
+        "input_tokens": 3334,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3334,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "edic_scroll.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:46:52.883827+00:00",
+      "prompt": "A practical game UI texture: ancient Chinese opened bamboo edict slip surface, landscape 16:9, dark warm brown bamboo strips with visible fine grain, subtle bronze bindings at both sides, a generous broad evenly dark central writing area. Flat front view, symmetrical, soft warm light, no environment, no perspective tilt, black surround. Restrained high quality realistic material, intended to display readable pale UI text on top later. No written text, no characters, no calligraphy, no stamps, no watermark, no logos.",
+      "request_identity": "ded0f55e-3516-4d7e-b0a3-8813855d88fe",
+      "size": "1536x864",
+      "original_sha256": "25e27ba18c9ee57ee4dfa4b1178828794a43ee4e5192abda150f05177da0bfc8",
+      "integrated_sha256": "0c67456756a908836e8599296f810132654dc96bc4d4e684d1596b0b9c956e90",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 6365,
+        "input_tokens": 2285,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 2285,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": null
+    },
+    {
+      "asset": "ending_terminal.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T04:44:38.172095+00:00",
+      "prompt": "Cinematic realistic historical science fiction concept art, 16:9 landscape. A vast Qin dynasty throne hall at night seen from the emperor seat side, dark carved dragon throne at center being overtaken by a towering cyan quantum lattice. An empty imperial robe resting on the throne suggests power survives but the human ruler is gone. An obsidian sand table in foreground, a tiny bronze brazier on left, luminous cyan geometric branches reach pillars without written symbols. Restrained black bronze and cold cyan palette, monumental, quiet and unsettling, realistic painted film keyframe, no people, no text, no watermark, no logo.",
+      "request_identity": "feeefaa7-7f1a-45b9-91bd-2f61e567dde0",
+      "size": "1536x864",
+      "original_sha256": "3203b13b855ebfbac2257f413242966a8065d38f87c98e3bb1da42d174ad3a46",
+      "integrated_sha256": "9303d2be1938ffdda8e9033a1c82340a5a75b8381b050bd1c544a4b026af8cb3",
+      "usage": null,
+      "review": "accepted; fictional cinematic historical depiction, not documentary reconstruction",
+      "recovery": "Recovered a complete download URL from the retained partial HTTP 200 response; no generation resubmitted."
+    }
+  ],
+  "imperial_seal.png": {
+    "source": "Code-drawn transparent raster with bundled NotoSansCJKsc-Regular.otf (OFL-1.1)",
+    "sha256": "18b42215d6a1441fac7441d4f2577b0f2f29dc3db3f8818e9dcef451454121d8"
+  }
+}

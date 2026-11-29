@@ -310,9 +310,15 @@ func _ready() -> void:
 
 func _build_theme() -> Theme:
 	var th := Theme.new()
-	var sf := SystemFont.new()
-	sf.font_names = PackedStringArray(["Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimHei", "Sans-Serif"])
-	th.default_font = sf
+	if OS.has_feature("web"):
+		# Browsers cannot access the desktop fonts used by SystemFont.
+		var web_font := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+		web_font.fallbacks = [preload("res://assets/fonts/NotoEmoji-Variable.ttf"), preload("res://assets/fonts/NotoSansSymbols2-Regular.ttf")]
+		th.default_font = web_font
+	else:
+		var sf := SystemFont.new()
+		sf.font_names = PackedStringArray(["Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimHei", "Sans-Serif"])
+		th.default_font = sf
 	th.default_font_size = 15
 	return th
 
@@ -744,6 +750,12 @@ func _build_stage_and_ui() -> void:
 	# Hand cards use local z_index for their fan and hover. Keep all dialogs above that canvas.
 	_modal_layer.layer = 1
 	add_child(_modal_layer)
+	if OS.has_feature("web"):
+		# CanvasLayer interrupts Control theme inheritance for its overlay roots.
+		_modal_layer.child_entered_tree.connect(func(node: Node):
+			if node is Control:
+				node.theme = theme
+		)
 	_modal_shade = ColorRect.new()
 	_modal_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_shade.color = Color(0.01, 0.015, 0.022, 0.78)
