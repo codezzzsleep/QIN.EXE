@@ -108,7 +108,9 @@ func present_beat() -> void:
 		directing=running;in_world_dialogue=true;mode="dialogue"
 		play_layer.show();hide_world_controls();scene_controls.hide()
 		show_conversation()
-	else:conversation.hide()
+	else:
+		conversation.hide()
+		auto_button=button(scene_controls,"continuous_auto","演出连播 · 开" if journey.get("autoplay",true) else "演出连播 · 关",Vector2(83,654),Vector2(237,39),toggle_autoplay)
 	var cue: Dictionary=sequence[sequence_index]
 	speech_length=voice.player.stream.get_length() if voice.player.stream!=null and voice.player.playing else 0.0
 	if remains_here:update_world_reaction(cue)
@@ -147,7 +149,7 @@ func show_conversation() -> void:
 
 func toggle_autoplay() -> void:
 	journey["autoplay"]=not journey.get("autoplay",true);save_journey()
-	if is_instance_valid(auto_button):auto_button.text="对白连播 · 开" if journey["autoplay"] else "对白连播 · 关"
+	if is_instance_valid(auto_button):auto_button.text="演出连播 · 开" if journey["autoplay"] else "演出连播 · 关"
 
 func next_beat() -> void:
 	if paused or not modal.is_empty():return
@@ -165,32 +167,33 @@ func draw_book() -> void:
 	var id: String=modal_payload
 	var proof: Dictionary=core.chapter()["evidence"][id]
 	var left_color:=Color("#d8c7a3");var ink:=Color("#392e22")
-	panel_at(modal_panel,Vector2(141,145),Vector2(1158,540),Color("#372e23"))
-	panel_at(modal_panel,Vector2(150,154),Vector2(555,522),left_color)
-	panel_at(modal_panel,Vector2(710,154),Vector2(580,522),Color("#cfbc96"))
-	text_at(modal_panel,"御前原件  /  "+str(proof["title"]),Vector2(184,181),Vector2(1090,55),31,ink)
-	text_at(modal_panel,proof["source"],Vector2(184,249),Vector2(470,67),18,Color("#6e573c"))
-	var original:=text_at(modal_panel,proof["text"],Vector2(184,333),Vector2(475,276),27,ink)
-	original.size=Vector2(475,276)
-	text_at(modal_panel,"朕亲自核对" if book_page==0 else "留在案上的批注",Vector2(750,263),Vector2(490,44),27,ink)
+	panel_at(modal_panel,Vector2(62,176),Vector2(904,512),Color("#372e23"))
+	panel_at(modal_panel,Vector2(70,184),Vector2(438,496),left_color)
+	panel_at(modal_panel,Vector2(513,184),Vector2(445,496),Color("#cfbc96"))
+	text_at(modal_panel,"御前原件  /  "+str(proof["title"]),Vector2(98,208),Vector2(820,52),27,ink)
+	var source_label:=text_at(modal_panel,proof["source"],Vector2(98,279),Vector2(375,65),17,Color("#6e573c"))
+	source_label.size=Vector2(375,65)
+	var original:=text_at(modal_panel,proof["text"],Vector2(98,363),Vector2(375,278),24,ink)
+	original.size=Vector2(375,278)
+	text_at(modal_panel,"朕亲自核对" if book_page==0 else "留在案上的批注",Vector2(545,280),Vector2(380,44),25,ink)
 	if core.chapter()["id"]=="west" and id=="receipt":
 		var values: Array=[["sent","发出",300],["received","实收",132],["needed","前营最低",210]]
 		for i in range(values.size()):
 			var key: String=values[i][0]
-			var b:=button(modal_panel,"book_mark:"+key,("✓ " if book_marks.has(key) else "○ ")+str(values[i][1])+"    %d石" % values[i][2],Vector2(750,334+i*69),Vector2(490,55),func():book_marks[key]=true;draw_book();if not muted and not explicit_pause():foley.cue("chalk"),book_marks.has(key))
-			b.add_theme_font_size_override("font_size",23)
+			var b:=button(modal_panel,"book_mark:"+key,("✓ " if book_marks.has(key) else "○ ")+str(values[i][1])+"    %d石" % values[i][2],Vector2(545,345+i*61),Vector2(380,50),func():book_marks[key]=true;draw_book();if not muted and not explicit_pause():foley.cue("chalk"),book_marks.has(key))
+			b.add_theme_font_size_override("font_size",21)
 		var finding: String="点账目逐项核对。发出，不等于送到。"
 		if book_marks.size()==3:finding="途中相差168石。距离前营最低所需，还缺78石。"
-		var note:=text_at(modal_panel,finding,Vector2(750,553),Vector2(490,75),23,ink);note.size=Vector2(490,75)
+		var note:=text_at(modal_panel,finding,Vector2(545,542),Vector2(380,82),22,ink);note.size=Vector2(380,82)
 	else:
 		var note: String="这份原件由"+str(proof["source"])+"留下。\n把它与人物的原话对照，再决定它能证明什么。"
 		if book_page==1:note="原件不会替你决定。\n\n已读凭据可以放进案卷，与另一份原件并排举证。"
-		var note_label:=text_at(modal_panel,note,Vector2(750,336),Vector2(490,242),25,ink);note_label.size=Vector2(490,242)
-	button(modal_panel,"book_page","翻到批注页 →" if book_page==0 else "← 回原件页",Vector2(750,624),Vector2(490,39),func():book_page=1-book_page;draw_book();if not muted and not explicit_pause():foley.cue("page"))
-	button(modal_panel,"accept_proof","把原件留在案上，让他回应 →" if id not in view["known"] else "原件仍在 · 合上回现场",Vector2(450,717),Vector2(850,58),func():close_modal();perform(core.inspect(id,int(view["revision"]))),true)
-	button(modal_panel,"close_modal","轻轻合上",Vector2(141,717),Vector2(285,58),close_modal)
+		var note_label:=text_at(modal_panel,note,Vector2(545,347),Vector2(380,245),23,ink);note_label.size=Vector2(380,245)
+	button(modal_panel,"book_page","翻到批注页 →" if book_page==0 else "← 回原件页",Vector2(545,634),Vector2(380,35),func():book_page=1-book_page;draw_book();if not muted and not explicit_pause():foley.cue("page"))
+	button(modal_panel,"accept_proof","把原件留在案上，让他回应 →" if id not in view["known"] else "原件仍在 · 合上回现场",Vector2(378,718),Vector2(588,57),func():close_modal();perform(core.inspect(id,int(view["revision"]))),true)
+	button(modal_panel,"close_modal","轻轻合上",Vector2(62,718),Vector2(285,57),close_modal)
 	book_pause=button(modal_panel,"book_pause","继续现场" if explicit_pause() else "暂停现场",Vector2(1095,89),Vector2(205,40),toggle_book_pause)
-	text_at(modal_panel,"宫中声息仍在 · 原件由你亲自读",Vector2(145,95),Vector2(815,33),18,GOLD)
+	text_at(modal_panel,"宫中声息仍在 · 原件由你亲自读",Vector2(63,112),Vector2(890,33),18,GOLD)
 
 func toggle_book_pause() -> void:
 	modal_prior_pause=not modal_prior_pause
@@ -267,16 +270,18 @@ func _process(delta: float) -> void:
 		if is_instance_valid(scene_material):scene_material.set_shader_parameter("scene_time",motion_age)
 		if is_instance_valid(actor_material):actor_material.set_shader_parameter("scene_time",motion_age)
 	if is_instance_valid(foley):foley.stream_paused=muted or explicit_pause()
+	if directing and stage_group.visible and modal.is_empty() and journey.get("autoplay",true) and active and not free_pending and voice.status!="loading":
+		var cue: Dictionary=sequence[sequence_index]
+		var reading: float=maxf(2.2,float(str(cue["text"]).length())/7.5+.6)
+		if sequence_age>maxf(reading,speech_length+.45) and not voice.player.playing:
+			next_beat()
+			return
 	if not in_world_dialogue or not directing or not stage_group.visible:return
 	dialogue_scroll.hide();actor_label.hide();scene_controls.hide()
 	if not modal.is_empty():conversation.hide();return
 	play_layer.show();conversation.show()
 	if is_instance_valid(spoken_text):spoken_text.visible_characters=-1 if preference_panel.reduced_motion else int(sequence_age*47)+1
-	var cue: Dictionary=sequence[sequence_index]
 	if is_instance_valid(speech_wait):speech_wait.text="人物在说，你随时可以接话。" if voice.player.playing else "听完这一句，现场接着由你来。"
-	if journey.get("autoplay",true) and active and not free_pending and voice.status!="loading":
-		var reading: float=maxf(2.2,float(str(cue["text"]).length())/7.5+.6)
-		if sequence_age>maxf(reading,speech_length+.45) and not voice.player.playing:next_beat()
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(continuity) and continuity.active:

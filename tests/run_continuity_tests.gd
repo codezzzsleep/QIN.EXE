@@ -52,5 +52,12 @@ func run() -> void:
 	check(game.sequence_index==index+1,"finished continuous speech moves to the answer without another click")
 	finish(game);game.open_decree();game._process(.1)
 	check(not game.soundtrack.paused,"decree reading also keeps the score alive")
-	game.close_modal();game.show_title();game.queue_free();await create_timer(1).timeout
+	game.close_modal();game.core.propose("steady")
+	var draft: Dictionary=game.view["draft"].duplicate(true)
+	game.core.confirm(draft["id"],int(game.view["revision"]))
+	game.voice.stop();game.speech_length=0;game.sequence_age=100;game._process(.01)
+	check(game.sequence_index==1 and game.view["history"].size()==1,"courier presentation continues automatically without another settlement")
+	finish(game);game._process(100)
+	check(game.report_ready and game.view["phase"]=="result" and game.view["history"].size()==1,"automatic connective scenes stop at the real report and wait for the player")
+	game.show_title();game.queue_free();await create_timer(1).timeout
 	print("Scene continuity acceptance: %d passed, %d failed" % [passed,failed]);quit(0 if failed==0 else 1)
