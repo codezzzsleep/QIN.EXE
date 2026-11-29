@@ -44,8 +44,10 @@ func run() -> void:
 	game.get_node("/root/GameConnection").set_online(false)
 	game.new_game()
 	check(game.prologue.visible and game.prologue.panels[0]["text"].contains("六国") and game.view["grain"]==2400,"new game actually introduces unified Qin before any map or decree")
-	game.prologue.show_panel(2);game.show_title();game.resume_game()
-	check(game.prologue.visible and game.prologue.index==2,"interrupted introduction resumes at its actual page")
+	game.prologue.show_panel(2);game.show_title()
+	game.begin_prologue(true);game.prologue.show_panel(1);game.prologue.finish()
+	game.resume_game()
+	check(game.prologue.visible and game.prologue.index==2,"replaying history preserves the actual unfinished introduction page")
 	game.prologue.finish();game.begin_chapter(0);finish(game)
 	check(game.mode=="explore" and game.play_layer.visible and game.chapter_play()["scenes"].size()==3,"first chapter opens three explorable environments")
 	game.show_exploration("grain");game.ask_at_scene("grain");finish(game)
@@ -55,7 +57,13 @@ func run() -> void:
 	check("receipt" in game.view["known"] and game.mode=="explore","question and actual evidence reading return to the explorable scene")
 	game.open_decree();game.draft_choice="steady";game.review_decree()
 	check(game.mode=="loadout" and game.view["draft"].is_empty() and game.view["history"].is_empty(),"review cannot bypass the playable route or settle a decree")
-	game.selected_kit=["builders","guard"];game.start_mission();game.mission_action("move","fork");game.mission_action("prepare","bridge");game.mission_action("move","bridge")
+	game.selected_kit=["builders","guard"];game.start_mission()
+	game.selected_node="goal";game.draw_mission();await process_frame
+	var note: Label
+	for item in game.play_layer.get_children():
+		if item is Control and item.position==Vector2(1120,236):note=item.get_child(0)
+	check(is_instance_valid(note) and note.size.x<=270 and note.get_line_count()>1,"long destination conditions wrap inside the mission sidebar")
+	game.mission_action("move","fork");game.mission_action("prepare","bridge");game.mission_action("move","bridge")
 	var mid_mission: Dictionary=game.mission.state.duplicate(true)
 	game.show_title();game.resume_game()
 	check(game.mode=="mission" and game.mission.state==mid_mission,"title and resume recover exact mission commands without another turn")

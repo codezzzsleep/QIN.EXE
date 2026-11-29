@@ -48,7 +48,9 @@ func _ready() -> void:
 	prologue=ComicPrologue.new();prologue.z_index=20;canvas.add_child(prologue);prologue.hide()
 	prologue.completed.connect(finish_prologue)
 	prologue.return_requested.connect(show_title)
-	prologue.panel_changed.connect(func(index: int):journey["intro_page"]=index;save_journey())
+	prologue.panel_changed.connect(func(index: int):
+		if prologue_replay:return
+		journey["intro_page"]=index;save_journey())
 	prologue.sound_toggled.connect(func():toggle_sound();prologue.set_muted(muted))
 	prologue.panels=prologue.panels.duplicate(true)
 	prologue.panels[0]["image"]=art_path("unified_qin")
@@ -167,9 +169,17 @@ func show_exploration(place: String="") -> void:
 	for point in location["points"]:
 		marker_index+=1
 		var p: Dictionary=point.duplicate(true)
-		var center: Vector2=Vector2(float(p["x"])*1440,float(p["y"])*810)+SCENE_OFFSET
+		var target: Vector2=Vector2(float(p["x"])*1440,float(p["y"])*810)+SCENE_OFFSET
+		var offset: Array=p.get("offset",[0,0])
+		var center: Vector2=target+Vector2(float(offset[0]),float(offset[1]))
+		if center!=target:
+			var leader:=Line2D.new();leader.points=PackedVector2Array([target,center]);leader.width=1.5;leader.default_color=Color(.86,.72,.48,.65);play_layer.add_child(leader)
 		var marker:=button(play_layer,"hotspot:"+p["id"],str(marker_index),center-Vector2(25,25),Vector2(50,50),func():interact(p))
 		marker.tooltip_text=p["label"]
+		if p.has("short"):
+			var short_label:=text_at(play_layer,p["short"],center+Vector2(-55,27),Vector2(110,28),17,GOLD)
+			short_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			short_label.add_theme_color_override("font_outline_color",Color.BLACK);short_label.add_theme_constant_override("outline_size",3)
 		for state_name in ["normal","hover","pressed","focus"]:
 			var style:=StyleBoxFlat.new();style.bg_color=Color(.025,.055,.06,.82);style.border_color=GOLD
 			style.set_border_width_all(2);style.set_corner_radius_all(25);marker.add_theme_stylebox_override(state_name,style)
@@ -383,7 +393,7 @@ func draw_mission() -> void:
 		if id==mission.state["node"]:text_at(play_layer,"▲ 你的队伍",p+Vector2(-62,33),Vector2(180,29),16,JADE)
 	var detail: Dictionary=mission.node(selected_node)
 	text_at(play_layer,detail.get("name","先点一处地点"),Vector2(1120,169),Vector2(270,53),29,GOLD)
-	text_at(play_layer,detail.get("detail",""),Vector2(1120,236),Vector2(270,174),21)
+	narrow_note(detail.get("detail",""),Vector2(1120,236),Vector2(270,174),21)
 	var adjacent: bool=selected_node in mission.neighbors(mission.state["node"])
 	button(play_layer,"move","行军到这里 · 耗1刻",Vector2(1120,424),Vector2(270,59),func():mission_action("move",selected_node),true).disabled=not adjacent or mission.state["status"]!="playing"
 	button(play_layer,"prepare","先派准备队 · 耗1刻",Vector2(1120,495),Vector2(270,59),func():mission_action("prepare",selected_node)).disabled=not adjacent or mission.state["status"]!="playing"
@@ -431,6 +441,14 @@ func draw_paths() -> void:
 	for item in mission.definition["nodes"]:
 		if mission.danger(item["id"],int(mission.state["turn"])+1):mission_draw.draw_arc(map_point(item["id"]),42,0,TAU,32,Color(0.9,0.3,0.17,0.5+sin(motion_age*3)*0.2),3,true)
 
+func narrow_note(text: String,pos: Vector2,dimensions: Vector2,font_size: int) -> Label:
+	var container:=Control.new();container.position=pos;container.size=dimensions;container.clip_contents=true
+	container.mouse_filter=Control.MOUSE_FILTER_IGNORE;play_layer.add_child(container)
+	var label:=text_at(container,text,Vector2.ZERO,dimensions,font_size)
+	label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
+	label.clip_text=true
+	return label
+
 func draw_circuit() -> void:
 	mode="mission";clear(play_layer)
 	image_at(play_layer,art_path("core_court"),Vector2.ZERO,BASE).modulate=Color(.24,.29,.3)
@@ -453,7 +471,7 @@ func draw_circuit() -> void:
 	if proposed_stance=="delegate":duty="你选了终端永久接管：接通【永久最高权】与【执行席】，并使【具名复核】离线。先看清代价，再亲自盖玺。"
 	elif proposed_stance=="gold":duty+="还须接通独立的【原件存档】。"
 	text_at(play_layer,"你选定的安排",Vector2(1120,169),Vector2(270,53),28,GOLD)
-	text_at(play_layer,duty,Vector2(1120,238),Vector2(270,277),24)
+	narrow_note(duty,Vector2(1120,238),Vector2(270,277),22)
 	button(play_layer,"circuit_check","按实际通路复核 →",Vector2(1120,552),Vector2(270,72),func():mission_action("submit"),true).disabled=mission.state["status"]!="playing"
 	var detail: Dictionary=mission.node(selected_node)
 	text_at(play_layer,detail.get("detail","每条线都要由你决定是否接通。"),Vector2(49,660),Vector2(1000,86),20,JADE)

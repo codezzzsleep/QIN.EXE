@@ -172,21 +172,36 @@
               "label": "赵明 · 亲自问",
               "x": 0.2,
               "y": 0.4,
-              "kind": "questions"
+              "kind": "questions",
+              "offset": [
+                -50,
+                25
+              ],
+              "short": "赵明"
             },
             {
               "id": "scan",
               "label": "2076 · 对照口供",
               "x": 0.721,
               "y": 0.396,
-              "kind": "scan"
+              "kind": "scan",
+              "offset": [
+                0,
+                -25
+              ],
+              "short": "视界"
             },
             {
               "id": "board",
               "label": "案上矛盾 · 举证",
               "x": 0.58,
-              "y": 0.53,
-              "kind": "deduction"
+              "y": 0.435,
+              "kind": "deduction",
+              "offset": [
+                40,
+                32
+              ],
+              "short": "案卷"
             }
           ]
         },
@@ -201,7 +216,8 @@
               "x": 0.735,
               "y": 0.29,
               "kind": "question",
-              "question": "grain"
+              "question": "grain",
+              "short": "蒙毅"
             },
             {
               "id": "receipt",
@@ -209,15 +225,21 @@
               "x": 0.544,
               "y": 0.49,
               "kind": "evidence",
-              "proof": "receipt"
+              "proof": "receipt",
+              "offset": [
+                -50,
+                55
+              ],
+              "short": "实收簿"
             },
             {
               "id": "sacks",
-              "label": "查看空粮位",
+              "label": "查看粮帐现状",
               "x": 0.132,
               "y": 0.4,
               "kind": "observe",
-              "text": "木架空着。前营最低需210石，签收只有132石；宫中发出的300石，不能当作这里已经收到。"
+              "text": "粮袋与空架都留在这里。要紧的不是袋子在不在眼前，而是前营真收到多少。先问蒙毅，再翻开签收原件。",
+              "short": "粮袋"
             }
           ]
         },
@@ -233,7 +255,8 @@
               "y": 0.35,
               "kind": "question_proof",
               "question": "road",
-              "proof": "road"
+              "proof": "road",
+              "short": "路报"
             },
             {
               "id": "trade",
@@ -242,7 +265,8 @@
               "y": 0.229,
               "kind": "question_proof",
               "question": "trade",
-              "proof": "trade"
+              "proof": "trade",
+              "short": "商道"
             },
             {
               "id": "look",
@@ -250,7 +274,8 @@
               "x": 0.177,
               "y": 0.242,
               "kind": "observe",
-              "text": "旧图把这里画成通路，眼前的桥却仍缺了一段。先查谁亲验过，再决定让粮车往哪里走。"
+              "text": "旧图把这里画成通路，眼前的桥却仍缺了一段。先查谁亲验过，再决定让粮车往哪里走。",
+              "short": "桥况"
             }
           ]
         }
