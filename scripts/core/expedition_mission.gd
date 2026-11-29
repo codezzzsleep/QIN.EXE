@@ -143,7 +143,7 @@ func export_save() -> Dictionary:
 
 func restore(config: Dictionary,record: Dictionary) -> bool:
 	if record.get("chapter","")!=config.get("id","") or record.get("schema",0)!=1:return false
-	if not record.get("loadout") is Array or not record.get("commands") is Array or record["commands"].size()>64:return false
+	if not record.get("loadout") is Array or not record.get("commands") is Array:return false
 	var replay:=ExpeditionMission.new()
 	if not replay.start(config,str(record.get("stance","")),record["loadout"]):return false
 	for command in record["commands"]:
