@@ -6,6 +6,7 @@ const SETTINGS_PATH := "user://agency_connection_v1.json"
 var online_enabled := false
 var origin := ""
 var last_source := ""
+var settings_namespace := ""
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
@@ -28,14 +29,34 @@ static func valid_origin(value: String) -> bool:
 	return value.begins_with("http://127.0.0.1:") or value.begins_with("http://localhost:")
 
 func endpoint(route: String) -> String:
-	if not online_enabled or origin.is_empty() or route not in ["dialogue","speech"]:return ""
+	if not online_enabled or origin.is_empty() or route not in ["dialogue","speech","seven-dialogue","seven-speech"]:return ""
 	return origin.trim_suffix("/")+"/api/"+route
+
+func configure_seven() -> void:
+	settings_namespace="seven"
+	online_enabled=OS.has_feature("web")
+	var raw: String=""
+	if OS.has_feature("web"):
+		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('qin.seven.connection.v1')||''}catch(e){return ''}})()",true)
+		if browser is String:raw=browser
+	elif FileAccess.file_exists(settings_path()):raw=FileAccess.get_file_as_string(settings_path())
+	var settings: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
+	if settings is Dictionary and settings.get("online_enabled") is bool:online_enabled=settings["online_enabled"]
+	if not OS.has_feature("web"):
+		var override:=OS.get_environment("QIN_API_ORIGIN") if OS.has_environment("QIN_API_ORIGIN") else OS.get_environment("QIN_SERVICE_URL")
+		if override.strip_edges().to_lower()=="offline":online_enabled=false
+
+func settings_path() -> String:
+	return "user://seven_connection_v1.json" if settings_namespace=="seven" else SETTINGS_PATH
 
 func set_online(value: bool) -> void:
 	online_enabled=value
+	var raw:=JSON.stringify({"schema":1,"online_enabled":value})
+	if OS.has_feature("web") and settings_namespace=="seven":
+		JavaScriptBridge.eval("try{localStorage.setItem('qin.seven.connection.v1',%s)}catch(e){}" % JSON.stringify(raw),true)
 	if not OS.has_feature("web"):
-		var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
-		if file:file.store_string(JSON.stringify({"schema":1,"online_enabled":value}))
+		var file:=FileAccess.open(settings_path(),FileAccess.WRITE)
+		if file:file.store_string(raw)
 	settings_changed.emit()
 
 func report_source(value: String) -> void:

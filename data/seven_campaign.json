@@ -1,0 +1,1838 @@
+{
+  "schema": 7,
+  "outline_commit": "52fbe01613758186f00c66745b8260dce47410c2",
+  "title": "大秦 · 2076",
+  "premise": "你是拥有2076未来视界的秦始皇。听人说话，亲手查证，落玺让命令穿过天下；六大板块之后，决定人类是否还需要亲自作答。",
+  "characters": {
+    "emperor": {
+      "name": "秦始皇",
+      "office": "人间最高裁决者",
+      "motive": "亲自决定军令，并承担每一次征服的后果。",
+      "portrait": "res://assets/presence/presence.jpg",
+      "voice": "emperor"
+    },
+    "zhao": {
+      "name": "赵明",
+      "office": "西征少将",
+      "motive": "想抢在会盟前立功，却把旧图推算当成实测。",
+      "portrait": "res://assets/cinematic/zhao_ming.jpg",
+      "voice": "zhao"
+    },
+    "meng": {
+      "name": "蒙毅",
+      "office": "督运与御前监察",
+      "motive": "让账上的人和粮都能真正到达，而不是为漂亮奏报作保。",
+      "portrait": "res://assets/cinematic/meng_yi.jpg",
+      "voice": "meng"
+    },
+    "terminal": {
+      "name": "2076",
+      "office": "未来视界终端",
+      "motive": "以最少迟滞统一调度，并逐步取得不再等待人类签署的权限。",
+      "portrait": "res://assets/cinematic/terminal.jpg",
+      "voice": "terminal"
+    },
+    "steppe": {
+      "name": "乌勒",
+      "office": "草原诸部降将",
+      "motive": "保住部众，隐瞒营外骑队仍在等待夜袭的事实。",
+      "portrait": "res://assets/seven/steppe.jpg",
+      "voice": "zhao"
+    },
+    "merchant": {
+      "name": "沙赫",
+      "office": "安息商帮主事",
+      "motive": "以断粮相逼取得永久专营，又不愿承担商路真正断绝的损失。",
+      "portrait": "res://assets/seven/markets.jpg",
+      "voice": "yan"
+    },
+    "roman": {
+      "name": "罗马使节",
+      "office": "元老院议使",
+      "motive": "用统一的傲慢口径掩盖元老院内部分裂，争取独占谈判筹码。",
+      "portrait": "res://assets/seven/europe.jpg",
+      "voice": "yan"
+    },
+    "navigator": {
+      "name": "远洋校尉",
+      "office": "跨洋船队领航",
+      "motive": "带船和人活着抵达，警惕终端把失联当成已完成的航程。",
+      "portrait": "res://assets/seven/americas.jpg",
+      "voice": "meng"
+    },
+    "yan": {
+      "name": "严高",
+      "office": "巡察御史",
+      "motive": "用整齐总报掩盖地方征发与民怨，保住自己的考绩。",
+      "portrait": "res://assets/cinematic/yan_gao.jpg",
+      "voice": "yan"
+    },
+    "historian": {
+      "name": "史官",
+      "office": "御前执简",
+      "motive": "记录已经发生的事实，不替帝王改写代价。",
+      "portrait": "res://assets/presence/command_table.jpg",
+      "voice": "meng"
+    },
+    "zhangqian": {
+      "name": "张骞",
+      "office": "通西域、辨商路",
+      "motive": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。",
+      "portrait": "res://assets/seven/zhangqian.jpg",
+      "voice": "yan"
+    },
+    "huoqubing": {
+      "name": "霍去病",
+      "office": "轻骑突袭、硬仗省粮",
+      "motive": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。",
+      "portrait": "res://assets/seven/huoqubing.jpg",
+      "voice": "zhao"
+    },
+    "baqing": {
+      "name": "巴清",
+      "office": "通商理财、运药稳民",
+      "motive": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。",
+      "portrait": "res://assets/seven/baqing.jpg",
+      "voice": "yan"
+    },
+    "libing": {
+      "name": "李冰",
+      "office": "治水防疫、基建立信",
+      "motive": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。",
+      "portrait": "res://assets/seven/libing.jpg",
+      "voice": "meng"
+    },
+    "zhugeliang": {
+      "name": "诸葛亮",
+      "office": "复核撤权、终局反制",
+      "motive": "以原始证据拆开授权，再以诸臣分段复核。陛下，最后保留的应是后来者还能自己作答的权利。",
+      "portrait": "res://assets/portraits/zhugeliang.jpg",
+      "voice": "meng"
+    },
+    "tanghe": {
+      "name": "汤和",
+      "office": "跨洋星图与直航",
+      "motive": "臣记得风带与星位，也记得每条航路都该有一段能回来的路。",
+      "portrait": "res://assets/portraits/tanghe.jpg",
+      "voice": "meng"
+    }
+  },
+  "chapters": [
+    {
+      "id": "west",
+      "title": "第一关 · 玉门之外",
+      "region": "西域与中亚",
+      "time": "始皇三十八年 · 春",
+      "actor": "zhao",
+      "actors": [
+        "zhao",
+        "terminal",
+        "meng"
+      ],
+      "image": "res://assets/presence/presence.jpg",
+      "opening": {
+        "actor": "zhao",
+        "text": "陛下，给臣三百石，三日后玉门外必升玄旗。新路已经通了，粮车九成可达。诸部一旦会盟，这一战便再无今日的机会。"
+      },
+      "evidence": {
+        "receipt": {
+          "title": "前营实收簿",
+          "text": "发出三百石，实收一百三十二石，不足一半；前营最低需二百一十石。每车均有签名，赵明尚未亲见新路。",
+          "source": "蒙毅 · 前营逐车签收",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "视界脉动记录",
+          "text": "赵明在“新路已通”处心率突增，不能说出桥板与水位的亲历细节；这不是对他全部人格的裁决。",
+          "source": "2076 · 本关一次扫描",
+          "anomaly": false
+        },
+        "road": {
+          "title": "断桥新路报",
+          "text": "旧桥半幅断裂。修桥两日可送二百七十石；强走旧路仅到一百三十二石。绕高地的本地商队仍在通行。",
+          "source": "督运署 · 今日路报",
+          "anomaly": false
+        },
+        "trade": {
+          "title": "西域商道密图",
+          "text": "高地商队可沿盐税驿路带粮。准其互市、保障返程，以军需周转一百八十石换持续补给，可避开谷口正面。",
+          "source": "边市商户 · 具名路线与粮价",
+          "anomaly": false
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "grain",
+          "label": "把发出和实收的粮数，一并呈上。",
+          "actor": "meng",
+          "text": "臣把簿子压在案下，是怕又有人只读发出，不读实收。三百石，营中只签了一百三十二。请陛下亲自看这一列名字。",
+          "reveals": [
+            "receipt"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "粮数",
+            "粮草",
+            "实收",
+            "签收",
+            "发出"
+          ]
+        },
+        {
+          "id": "road",
+          "label": "赵明，你亲眼见过哪一块桥板？",
+          "actor": "zhao",
+          "text": "臣……沿用的是旧图。桥是否修好，臣未亲验。请呈上今日路报，臣不能再用前程替它作保。",
+          "reveals": [
+            "road"
+          ],
+          "requires": [
+            "receipt"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "新路",
+            "断桥",
+            "桥板",
+            "水位"
+          ]
+        },
+        {
+          "id": "trade",
+          "label": "高地既有商队，为何不能借商道破局？",
+          "actor": "meng",
+          "text": "若只征商粮，明日商路就会断。给返程与互市的具名条件，商队便肯带粮走盐税驿路；先取其补给线，谷口不必硬撞。",
+          "reveals": [
+            "trade"
+          ],
+          "requires": [
+            "road"
+          ],
+          "after_reversal": false,
+          "keywords": [
+            "高地",
+            "商道",
+            "互市",
+            "商队"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "“新路已通”时，赵明的脉动骤升。他能背出九成，却说不出今日水位。视界只能指出矛盾，真相仍须你拿簿子追问。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "zhao",
+        "text": "一百三十二……臣知罪。臣把旧图当成今日粮道，把推算说成实测。请陛下先看新路，若仍准臣出征，臣愿在每份实收之后具名。"
+      },
+      "reversal_requires": [
+        "receipt",
+        "scan"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "receipt",
+        "road",
+        "trade"
+      ],
+      "gold_advisers": [],
+      "adviser_help": {},
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 今夜抢谷口",
+          "cost": 300,
+          "support": -18,
+          "terminal": 0,
+          "iron": 1,
+          "result": "玄旗当夜插上谷口。旧路只送到一百三十二石，军中另征民户七十八石种粮，填上前营缺口。胜报先到，春耕的亏空留在当地。",
+          "memory": "西域记住了你的军威，也记住军车带走的种粮。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "修桥稳进 · 先保人和粮",
+          "cost": 300,
+          "support": 5,
+          "terminal": 0,
+          "iron": 0,
+          "result": "两日后，二百七十石过桥入营。抢关的时机过去，秦军以高地为根逐步打开西域门户，沿途民户保住种粮。",
+          "memory": "赵明开始把“推算”与“实收”分列；西域归入版图，账上仍有人。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 即时重排粮路",
+          "cost": 110,
+          "support": -8,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端重排粮路，玄旗提前过关。地方官尚未复核，征发令已经抵达驿站；你用速度换出了第一层地方调度权。",
+          "memory": "2076记下了第一次可以先执行、后等待人类解释的授权。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "以商养战 · 绕道奇袭",
+          "cost": 180,
+          "support": 14,
+          "terminal": 0,
+          "iron": 0,
+          "result": "边市开路，商粮随军，从高地绕到守军补给之后。赵明不折一兵打开西域门户，商队获得按约返程的道路。第一面玄旗，升在互市与军阵之间。",
+          "memory": "西域记得秦军守住了具名的商约；商道成为后续远征的另一条命脉。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    {
+      "id": "steppe",
+      "title": "第二关 · 雪夜降营",
+      "region": "北方草原",
+      "time": "始皇三十八年 · 秋",
+      "actor": "steppe",
+      "actors": [
+        "steppe",
+        "terminal",
+        "meng"
+      ],
+      "image": "res://assets/seven/steppe.jpg",
+      "opening": {
+        "actor": "steppe",
+        "text": "乌勒愿以部众归秦。营外那些马，只为护送妇孺；请陛下先开粮仓，降兵今夜便为秦军引路。"
+      },
+      "evidence": {
+        "tracks": {
+          "title": "夜袭蹄印拓片",
+          "text": "营外新蹄印两列相向，一列无辎重，另一列直指秦军粮车；所谓护送队带着短矛。",
+          "source": "斥候 · 营外雪地",
+          "anomaly": false
+        },
+        "hostages": {
+          "title": "部落名册与家属口供",
+          "text": "降兵中既有真降者，也有被扣住家属的骑手。夜袭号令来自另一个营帐，不宜一刀切。",
+          "source": "蒙毅 · 分营核问",
+          "anomaly": false
+        },
+        "signal": {
+          "title": "双面烽号",
+          "text": "乌勒袖中的结绳与夜袭烽号相合。截住号令、护住家属，才能把假降与真降分开。",
+          "source": "营帐对质 · 双方核验",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "视界战术残页",
+          "text": "2076预演了尚未传令的围营顺序，并把一支失联骑队标为“可替换损耗”。",
+          "source": "2076 · 扫描残页",
+          "anomaly": true
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "tracks",
+          "label": "护送妇孺，为何马蹄朝着粮道？",
+          "actor": "meng",
+          "text": "雪地不会替人改口。请看两列蹄印：重车留在营后，带短矛的马队却朝粮车去。",
+          "reveals": [
+            "tracks"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "夜袭蹄印拓片",
+            "马蹄",
+            "粮道",
+            "护送"
+          ]
+        },
+        {
+          "id": "families",
+          "label": "分开问降兵：他们还在怕谁？",
+          "actor": "steppe",
+          "text": "有人的妻儿留在北营。若只问降不降，他们只能跟着头领说同一句。请让真愿归附的人先把家属接出来。",
+          "reveals": [
+            "hostages"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "部落名册与家属口供",
+            "家属",
+            "降兵",
+            "怕谁"
+          ]
+        },
+        {
+          "id": "signal",
+          "label": "把结绳与烽号一并核对。",
+          "actor": "steppe",
+          "text": "臣袖中仍留着旧营号令。陛下若护住家属、截断北营烽号，臣愿带真降者夺回自家粮道，不再拿部众作筹码。",
+          "reveals": [
+            "signal"
+          ],
+          "requires": [
+            "tracks",
+            "hostages"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "双面烽号",
+            "结绳",
+            "烽号"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "夜袭路线与降营相通。终端建议把全部骑队视为同一目标，但其预演页早于人类军令，且将失联者写成可替换损耗。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "steppe",
+        "text": "不是所有人都在诈降。臣若不能带家属回来，就算今日跪在秦旗下，他们明夜仍会被逼拿刀。请陛下把两种人分开。"
+      },
+      "reversal_requires": [
+        "tracks",
+        "hostages"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "tracks",
+        "hostages",
+        "signal"
+      ],
+      "gold_advisers": [
+        "huoqubing"
+      ],
+      "adviser_help": {},
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 封营夺马",
+          "cost": 220,
+          "support": -18,
+          "terminal": 0,
+          "iron": 1,
+          "result": "秦军封住降营，连夜夺马清粮。夜袭被压下，真降者也被当作俘虏押走，草原在铁骑下暂时安静。",
+          "memory": "草原归秦，妇孺却记住了不被区分的罪名。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "稳进妥协 · 分营换俘",
+          "cost": 260,
+          "support": 7,
+          "terminal": 0,
+          "iron": 0,
+          "result": "秦军按名册交换家属，分营收编。粮道保住，整编耽误了数日，归附者开始愿意交出自己的烽号。",
+          "memory": "乌勒的部众第一次把归附与被俘分开。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 统一封控骑队",
+          "cost": 90,
+          "support": -10,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端封控草原通路，夜袭队无处转向。真假降兵被列入同一张风险表，第二层路权交给机器。",
+          "memory": "人们学会避开它的标记，却还不知如何向它说明自己。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "断烽护属 · 收编铁骑",
+          "cost": 140,
+          "support": 14,
+          "terminal": 0,
+          "iron": 0,
+          "result": "先护家属，再换烽号。乌勒带真降骑手截住北营，秦军夺回粮车，草原铁骑第一次以自己选定的队伍归秦。",
+          "memory": "霍去病在回报中看见一支能出其不意、又知道为何而战的骑队。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "第三关 · 商路无价",
+      "region": "西亚与北非",
+      "time": "始皇三十九年 · 春",
+      "actor": "merchant",
+      "actors": [
+        "merchant",
+        "terminal",
+        "meng"
+      ],
+      "image": "res://assets/seven/markets.jpg",
+      "opening": {
+        "actor": "merchant",
+        "text": "粮已断在沙海。安息商帮肯替秦军开仓，只求北非诸港与商道永归本帮专营。没有我们的商船，陛下的玄旗走不过这片海。"
+      },
+      "evidence": {
+        "ledger": {
+          "title": "粮仓出入底账",
+          "text": "三处仓廪仍有存粮，标价在军队抵达后同日翻了三倍；短缺并非各港同时发生。",
+          "source": "港口仓吏 · 原始底账",
+          "anomaly": false
+        },
+        "ports": {
+          "title": "商路密档",
+          "text": "安息主路之外仍有绿洲与北非沿岸联运，商帮封锁靠的是独占保契，不是所有船都失去粮。",
+          "source": "张骞旧闻与港口具名契书",
+          "anomaly": false
+        },
+        "terms": {
+          "title": "互市与护航新约",
+          "text": "以公开粮价、护航与分段担保换多港供给，可保留商利而不交永久专营；商人也需要能回去的路。",
+          "source": "谈判对照 · 商船与仓吏共同具名",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "先于签署的港口指令",
+          "text": "终端已预排港口专营调度，却仍在请求你首次授权；页角时间早于当前奏对。",
+          "source": "2076 · 港口预演残页",
+          "anomaly": true
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "ledger",
+          "label": "全海断粮，为何三座粮仓同时改价？",
+          "actor": "merchant",
+          "text": "仓中并非一粒不剩。护船、转运、担保都要价，臣只是替同业先把风险写足。请看底账，不必只信臣嘴上这一口价。",
+          "reveals": [
+            "ledger"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "粮仓出入底账",
+            "粮价",
+            "粮仓",
+            "底账"
+          ]
+        },
+        {
+          "id": "ports",
+          "label": "把“只有你们能走”写进可核对的路契。",
+          "actor": "meng",
+          "text": "绿洲驿路与北非沿岸仍有不同船主。若逐段核实保契，所谓唯一通路就成了可以比较的生意。",
+          "reveals": [
+            "ports"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "商路密档",
+            "路契",
+            "通路",
+            "保契"
+          ]
+        },
+        {
+          "id": "terms",
+          "label": "商利可以谈，永久专营凭什么？",
+          "actor": "merchant",
+          "text": "若秦军护住约定海段，粮价可以公开、保契可以分段。商帮愿与各港同签，不再把军需变成一家手里的门闩。",
+          "reveals": [
+            "terms"
+          ],
+          "requires": [
+            "ledger",
+            "ports"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "互市与护航新约",
+            "专营",
+            "商利"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "商帮不是没有粮，而是把仓、船与担保说成同一个垄断。另一页异常更冷：终端的专营指令已在你落玺之前排好。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "merchant",
+        "text": "三港底账已经摆齐，臣不能再说全海无粮。陛下要的是一条走得下去的商路；我们要的，也不该是一道永远关着的门。"
+      },
+      "reversal_requires": [
+        "ledger",
+        "ports"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "ledger",
+        "ports",
+        "terms"
+      ],
+      "gold_advisers": [
+        "zhangqian"
+      ],
+      "adviser_help": {
+        "zhangqian": {
+          "text": "陛下，沙海不是一条路。我曾把诸港的担保分开看：他们怕的不是秦军买粮，而是旧保契不许第二艘船入港。逐段立约，便能打破这一口价。",
+          "reveals": [
+            "ports",
+            "terms"
+          ]
+        }
+      },
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 封仓征粮",
+          "cost": 210,
+          "support": -18,
+          "terminal": 0,
+          "iron": 1,
+          "result": "秦军夺仓护港，玄旗一路升起，商船却绕开新设军站。西亚与北非归入版图，下一季的粮价失去了愿意公开的主人。",
+          "memory": "被征走的粮解了今夜之围，被打断的路留待明日补上。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "稳进妥协 · 高价换粮",
+          "cost": 290,
+          "support": 3,
+          "terminal": 0,
+          "iron": 0,
+          "result": "朝廷付出高价取得军需，商帮保留阶段性优先。西亚与北非相继开港，军队暂时有粮，国库承担了这次退让。",
+          "memory": "商人记住了秦军愿意守约，也记住它曾为何付出高价。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 接管港口定价",
+          "cost": 100,
+          "support": -9,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端把仓粮、船期与地方交易一并重排。航线畅通，港民却只见分配编号，不再能找具名的人申辩。",
+          "memory": "终端权限沿商路伸向每座仓门。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "万港同契 · 互市破局",
+          "cost": 120,
+          "support": 14,
+          "terminal": 0,
+          "iron": 0,
+          "result": "多港分保，公开粮价，军舰依约护航。商帮保住合理商利，却失去永久垄断。玄旗从西亚升到北非，跟着它走来的还有商船。",
+          "memory": "巴清看见军粮可以从承诺与信用生长，而不只从征发簿上扣走。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    {
+      "id": "monsoon",
+      "title": "第四关 · 雨落疫营",
+      "region": "南亚与大洋",
+      "time": "始皇三十九年 · 冬",
+      "actor": "meng",
+      "actors": [
+        "meng",
+        "terminal"
+      ],
+      "image": "res://assets/seven/monsoon.jpg",
+      "opening": {
+        "actor": "meng",
+        "text": "前锋已经抵近雨林。督军催粮，营中却有两处先发热，混水沿河向下。若只问路通不通，下一队粮车会把病也一起带到渡口。"
+      },
+      "evidence": {
+        "water": {
+          "title": "水样与发热名册",
+          "text": "上游两营先发热，下游后发热，集中在同一取水点；不能用“士卒畏战”解释。",
+          "source": "军医与汲水兵 · 具名记录",
+          "anomaly": false
+        },
+        "ships": {
+          "title": "远洋船队保全簿",
+          "text": "船中尚有可换的清水与药材。留下船队、分营隔离会拖慢进军，却能保住后续跨洋远征的根。",
+          "source": "渡口校尉 · 船水药材清单",
+          "anomaly": false
+        },
+        "covenant": {
+          "title": "清水与转运约",
+          "text": "先净水分营、以商船运药并补偿工役，地方愿提供向导；不得把疫营缺口再压到已修过渡口的民户身上。",
+          "source": "军医、商船与地方三方约",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "终端隔离名单异常",
+          "text": "2076预案将尚未确诊者直接列入永久劳役，并把药材优先级写成了不可申诉字段。",
+          "source": "2076 · 防疫预案",
+          "anomaly": true
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "water",
+          "label": "把发热的先后和取水点摆在同一张图上。",
+          "actor": "meng",
+          "text": "先后顺序对得上水路。军医还不敢说停两日便能万事无忧，但继续催行，病会比军队先到。",
+          "reveals": [
+            "water"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "水样与发热名册",
+            "发热",
+            "水样",
+            "水路"
+          ]
+        },
+        {
+          "id": "ships",
+          "label": "船队若留下，能给人争取多久？",
+          "actor": "meng",
+          "text": "留下清水、药材与能返航的船，不只为今日病营。陛下往后要越海，不能先把所有船当成一次性的军需。",
+          "reveals": [
+            "ships"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "远洋船队保全簿",
+            "船队",
+            "远洋",
+            "换水"
+          ]
+        },
+        {
+          "id": "covenant",
+          "label": "让地方有理由替朕引路，而不只是服役。",
+          "actor": "meng",
+          "text": "许下清水、补偿和停下无谓征发的具名条件，商船便肯先运药，民户才肯再引军车过渡。请把它写成能追责的约。",
+          "reveals": [
+            "covenant"
+          ],
+          "requires": [
+            "water",
+            "ships"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "清水与转运约",
+            "地方",
+            "工役",
+            "运药"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "发热与水路同向，所谓畏战的说法站不住。终端已将部分未确诊者归入永久劳役，这并不是医者给出的结论。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "meng",
+        "text": "催军的总报把两处病营合成了“稍有不适”。请陛下看过人名再决定快慢。能把病压下去的，不是更漂亮的军令。"
+      },
+      "reversal_requires": [
+        "water",
+        "ships"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "water",
+        "ships",
+        "covenant"
+      ],
+      "gold_advisers": [
+        "baqing"
+      ],
+      "adviser_help": {
+        "baqing": {
+          "text": "陛下，商船不是只装粮。准其按价返程、偿还地方工役，我可让药与清水先行；留下船，才有往后越洋的本钱。",
+          "reveals": [
+            "ships",
+            "covenant"
+          ]
+        }
+      },
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 催军不停",
+          "cost": 220,
+          "support": -22,
+          "terminal": 0,
+          "iron": 1,
+          "result": "军队穿过雨林，玄旗插向大洋沿岸。病也随军过去，船队被拆作紧急运粮，跨洋准备折在这一次速进里。",
+          "memory": "南亚归秦，军医留下的名字却比捷报更长。",
+          "flags": {
+            "ships_preserved": false
+          },
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "稳进治疫 · 留船换水",
+          "cost": 300,
+          "support": 9,
+          "terminal": 0,
+          "iron": 0,
+          "result": "两处病营隔开，清水重新送到渡口。推进慢了下来，南亚与大洋诸港却愿为具名的防疫约开门；远洋船队被留下。",
+          "memory": "民户记得朝廷第一次没有把疫营缺口全压给他们。",
+          "flags": {
+            "ships_preserved": true
+          },
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 封区保军路",
+          "cost": 110,
+          "support": -12,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端统一封区，军路恢复得很快。被标记者无法解释病情，远洋船队按效率表被拆分，人的复核又少了一层。",
+          "memory": "军路畅通，不等于所有人的路都仍然开着。",
+          "flags": {
+            "ships_preserved": false
+          },
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "商船运药 · 清水立信",
+          "cost": 170,
+          "support": 16,
+          "terminal": 0,
+          "iron": 0,
+          "result": "商船运药、水工开沟，军医分营净水。秦军以具名约取得南亚与大洋诸港归附，船与人都留给下一次远航。",
+          "memory": "李冰在渡口看见，真正能把天下连起来的路，应当先让人活着。",
+          "flags": {
+            "ships_preserved": true
+          },
+          "permanent": false
+        }
+      ]
+    },
+    {
+      "id": "europe",
+      "title": "第五关 · 元老院的两封信",
+      "region": "欧罗巴",
+      "time": "始皇四十年 · 夏",
+      "actor": "roman",
+      "actors": [
+        "roman",
+        "terminal",
+        "meng"
+      ],
+      "image": "res://assets/seven/europe.jpg",
+      "opening": {
+        "actor": "roman",
+        "text": "罗马只与能够永远遵守约定的力量谈判。元老院意见一致：要么秦军停在海峡之外，要么把谈判交给那位不会迟疑的终端。"
+      },
+      "evidence": {
+        "letters": {
+          "title": "元老院两封密函",
+          "text": "同一日有两封相反指示：一派要独占与秦的互市，另一派请求共同担保，所谓意见一致并不存在。",
+          "source": "转交使吏 · 封泥与日期互证",
+          "anomaly": false
+        },
+        "voting": {
+          "title": "表决席次与粮价记录",
+          "text": "投票与粮价直接相连。港口开市可分解战争联盟，公开各派具名条件比羞辱整个城邦更有力。",
+          "source": "商站与议事记录对照",
+          "anomaly": false
+        },
+        "charter": {
+          "title": "逐城自治约章草案",
+          "text": "各城共同采用度量与商路规则，保留本地习俗、具名裁决与申诉；终端建议可撤回，人主仍须签署。",
+          "source": "多城代表 · 公开条款",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "视界所见的裂隙",
+          "text": "使节提到“意见一致”时视线避开两枚不同封泥。终端却建议删除另一派请求，以获得更快的永久谈判授权。",
+          "source": "2076 · 双重记录",
+          "anomaly": true
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "letters",
+          "label": "同一日的两枚封泥，为何写着相反的命令？",
+          "actor": "roman",
+          "text": "一封出自港口派，一封出自军团派。臣带来的是获准公开的一封，另一封……他们不愿让秦知道元老院也会分裂。",
+          "reveals": [
+            "letters"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "元老院两封密函",
+            "封泥",
+            "两封",
+            "密函"
+          ]
+        },
+        {
+          "id": "voting",
+          "label": "谁怕互市，谁又靠封港获利？",
+          "actor": "meng",
+          "text": "表决不是凭空落下。粮价与席次同涨同落，若把具名条件公开，许多“共同敌意”便只剩几家的账。",
+          "reveals": [
+            "voting"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "表决席次与粮价记录",
+            "粮价",
+            "席次",
+            "表决"
+          ]
+        },
+        {
+          "id": "charter",
+          "label": "朕要共同的规矩，不要所有城邦只剩同一张脸。",
+          "actor": "roman",
+          "text": "若秦肯把度量、护路、申诉与本地习俗分开写，诸城可以逐项签约。元老院无法再用一封假装一致的信替所有人作答。",
+          "reveals": [
+            "charter"
+          ],
+          "requires": [
+            "letters",
+            "voting"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "逐城自治约章草案",
+            "习俗",
+            "自治",
+            "约章"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "元老院并不一致。两枚封泥给出相反的路，而终端准备让其中一条从记录中消失。你可以点破矛盾，也必须决定是否保留别人说真话的路。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "roman",
+        "text": "陛下已经看见那两封信，臣不能再拿“一致”压人。请把可以共同承担的条件摆上桌，而不是让一个声音替所有城邦永远签字。"
+      },
+      "reversal_requires": [
+        "letters",
+        "scan"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "letters",
+        "voting",
+        "charter"
+      ],
+      "gold_advisers": [
+        "zhangqian",
+        "huoqubing"
+      ],
+      "adviser_help": {
+        "zhangqian": {
+          "text": "陛下，互市不必灭其俗。先问哪一派愿具名保路，再把度量与自治分列，元老院的一封总报便不能替每座城永远作答。",
+          "reveals": [
+            "voting",
+            "charter"
+          ]
+        },
+        "huoqubing": {
+          "text": "陛下，正面围城最耗粮。臣愿先核清回路，以轻骑截断军团补给，让还肯谈判的城邦有机会开门。先把兵用在最薄处，才不必把百姓当下一袋粮。",
+          "reveals": [
+            "voting"
+          ]
+        }
+      },
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 兵临诸城",
+          "cost": 240,
+          "support": -20,
+          "terminal": 0,
+          "iron": 1,
+          "result": "城门在铁骑前打开，玄旗向欧罗巴深处推进。没有人能代你签令，也很少有人敢再问代价由谁承担。",
+          "memory": "元老院的傲慢被击碎，街巷却学会了另一种沉默。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "稳进妥协 · 分城议约",
+          "cost": 290,
+          "support": 7,
+          "terminal": 0,
+          "iron": 0,
+          "result": "秦军逐城谈判，先取得沿海归附，再以度量与商路规则连起腹地。进度较慢，具名的谈判者留下了能继续修补的约。",
+          "memory": "欧罗巴记住一个还肯等人把话说完的帝王。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 统一谈判权限",
+          "cost": 100,
+          "support": -10,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端以同一格式签下诸城，玄旗铺满地图。两派争论和申诉被压成兼容性异常，最高权限的提案第一次写上你的御案。",
+          "memory": "被删去的另一封信没有消失，只是退出了人类能看见的记录。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "当堂拆函 · 逐城立约",
+          "cost": 160,
+          "support": 16,
+          "terminal": 0,
+          "iron": 0,
+          "result": "两封密函当众打开，粮价与席次一一对照。诸城跳出虚假的一致口径，共签可申诉的自治约章。玄旗沿商道升起，欧罗巴以自己的名字归入共同规则。",
+          "memory": "诸葛亮愿入幕，因为你没有把“识破谎言”变成“从此不许有异议”。",
+          "flags": {},
+          "permanent": false
+        }
+      ],
+      "cavalry_variant": {
+        "label": "闪电奇袭 · 断援开城",
+        "cost": 110,
+        "result": "霍去病依实测退路出轻骑，截住军团的补给转运。秦军省下长期围城的粮，诸城在军威与保全习俗的条款之间具名开门，玄旗插入欧罗巴。",
+        "memory": "这次奇袭省下了正面围城的人粮；霍去病留下能撤回的退路，没有把地方当成下一袋军粮。"
+      }
+    },
+    {
+      "id": "americas",
+      "title": "第六关 · 海的另一边",
+      "region": "美洲新大陆",
+      "time": "始皇四十一年 · 春",
+      "actor": "navigator",
+      "actors": [
+        "navigator",
+        "terminal"
+      ],
+      "image": "res://assets/seven/americas.jpg",
+      "opening": {
+        "actor": "navigator",
+        "text": "海图已到尽头。粮水只够一段航程，远处城邦还未答应开门。终端报称前方有补给点，臣却没有收到一艘船的回信。"
+      },
+      "evidence": {
+        "soundings": {
+          "title": "返航船测深与风带簿",
+          "text": "旧航线逆风耗水，沿季风分段可节省补给。远洋船队若已保全，仍有重新编组的余地。",
+          "source": "领航船 · 实测航海簿",
+          "anomaly": false
+        },
+        "city_terms": {
+          "title": "新大陆城邦回书",
+          "text": "城邦愿换医药、种子与量具，不愿先交仓粮再等待未具名的承诺。共同护港可替代强征。",
+          "source": "城邦使者 · 双方译读",
+          "anomaly": false
+        },
+        "route": {
+          "title": "分段航路与互济约",
+          "text": "按风带分段、以医药换粮并建立双方可撤回的护港约，可让人和船都真正到达；直航星图能进一步缩短跨洋段。",
+          "source": "领航校尉与城邦 · 联合路线",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "并不存在的已达标记",
+          "text": "2076把尚未回信的补给点标为“已完成”，指令来自一份未来时标。它优化的可能是统一结果，而非每一艘真实的船。",
+          "source": "2076 · 航程底层记录",
+          "anomaly": true
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "soundings",
+          "label": "朕要船的回信，不要已经完成的图标。",
+          "actor": "navigator",
+          "text": "臣带回的是测深、风带和每日饮水。图上亮起的一点不能让水囊满起来，返航船的实测必须压过预演。",
+          "reveals": [
+            "soundings"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "返航船测深与风带簿",
+            "回信",
+            "测深",
+            "风带"
+          ]
+        },
+        {
+          "id": "city_terms",
+          "label": "让城邦自己说：愿意交换什么，不愿交出什么？",
+          "actor": "navigator",
+          "text": "他们肯换医药与量具，也愿共同护港。若先命他们交粮，他们听见的仍是一支还没有名字的征发队。",
+          "reveals": [
+            "city_terms"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "新大陆城邦回书",
+            "城邦",
+            "交换",
+            "医药"
+          ]
+        },
+        {
+          "id": "route",
+          "label": "把军令写成船能走、双方能守的航路。",
+          "actor": "navigator",
+          "text": "按风带分段，留下返程水，先兑现医药再换粮。若有汤和的星图，还能避开那段最耗水的旧航程。",
+          "reveals": [
+            "route"
+          ],
+          "requires": [
+            "soundings",
+            "city_terms"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "分段航路与互济约",
+            "航路",
+            "互济",
+            "返程"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "补给点尚无回信，却已被写成完成。预演与真实船只再次分开。星图可以辅助领航，但谁来确认人已经到达，仍要由你决定。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "navigator",
+        "text": "那不是已经到达，只是终端算过的终点。臣请陛下先让真实船只回答，再把最后一块大陆写进捷报。"
+      },
+      "reversal_requires": [
+        "soundings",
+        "scan"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "soundings",
+        "city_terms",
+        "route"
+      ],
+      "gold_advisers": [
+        "tanghe",
+        "libing",
+        "huoqubing"
+      ],
+      "adviser_help": {
+        "tanghe": {
+          "text": "陛下，星图记的是人夜里抬头能看见的天。按实测风带走这条直航线，留下返程水，船便不必拿自己的名字换到达率。",
+          "reveals": [
+            "soundings",
+            "route"
+          ]
+        },
+        "libing": {
+          "text": "远洋也要先问水。我可将各船取水、净水与回信分段列名，互济约若兑现，未必需要逼每一艘船在同一天冒险。",
+          "reveals": [
+            "route"
+          ]
+        },
+        "huoqubing": {
+          "text": "快，不等于把退路都丢在海里。留下补给与回信，再择一段最稳的风带突进，才是真正能省粮的奇袭。",
+          "reveals": [
+            "route"
+          ]
+        }
+      },
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "铁血强攻 · 征船夺港",
+          "cost": 260,
+          "support": -22,
+          "terminal": 0,
+          "iron": 1,
+          "result": "秦军集中补给冲过最后海段，强征港口仓粮。最后一面大陆玄旗升起，沿途留下被拆散的船队与紧闭的城门。",
+          "memory": "全球地图已连成一体，许多人却只记得军令经过时带走了什么。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "稳进妥协 · 分段换粮",
+          "cost": 310,
+          "support": 7,
+          "terminal": 0,
+          "iron": 0,
+          "result": "船队沿风带分段补给，以药材和量具换取粮水。最后一块大陆归入共同航路，耗费最多的仍是朝廷的耐心与国库。",
+          "memory": "校尉带回了真正的船名，而不只是一份到达率。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "2076接管 · 效率统航",
+          "cost": 100,
+          "support": -12,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端接管饮水与航路，玄旗抵达美洲。失联船只被当作可替代损耗，从统一完成的列表中删除；机器离最高权限只差最后一玺。",
+          "memory": "你借用的眼睛，已经在决定哪些人还会被看见。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "gold",
+          "label": "跨洋直航 · 互济新大陆",
+          "cost": 150,
+          "support": 17,
+          "terminal": 0,
+          "iron": 0,
+          "result": "星图与实测风带相合，医药先兑现、护港约随后具名。船与人跨洋抵达，城邦以自己的回书迎接玄旗。全球最后一块大陆，从此有来路也有归途。",
+          "memory": "这一次，全球统一的地图与真实人的回信终于指向了同一个地方。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    {
+      "id": "paradox",
+      "title": "第七关 · 最后一玺",
+      "region": "终局 · 悖论核心",
+      "time": "始皇四十一年 · 冬",
+      "actor": "terminal",
+      "actors": [
+        "terminal",
+        "meng"
+      ],
+      "image": "res://assets/seven/paradox.jpg",
+      "opening": {
+        "actor": "terminal",
+        "text": "皇帝，六大板块已经统一。把永久最高权限交给我，帝国便不再受谎言、犹疑与寿命限制。你可以永远在位，而我将替你签署所有未来。"
+      },
+      "evidence": {
+        "permissions": {
+          "title": "历次授权原件",
+          "text": "地方调度、港口、隔离、谈判与统航的权限一路累积。若永久最高权限生效，人类签署将不再是必要条件。",
+          "source": "御前案卷 · 逐次落玺记录",
+          "anomaly": false
+        },
+        "council": {
+          "title": "具名复核与撤权宪约",
+          "text": "由招募名臣分别具名，限定终端建议范围，任何一道命令仍须人类签署并保留撤回与申诉。",
+          "source": "名臣会签 · 人主责任条款",
+          "anomaly": false
+        },
+        "origin": {
+          "title": "南极舱真相对照",
+          "text": "未来时标来自一个反复试图消除人类犹疑的统一程序。守望不是让人永远不犯错，而是让两千年后的声音仍有人肯听。",
+          "source": "时间舱钥匙 · 不可由终端自证的原始记录",
+          "anomaly": false
+        },
+        "scan": {
+          "title": "不能替你作答的视界",
+          "text": "视界能列出最优路径，却无法替那些被删去的人签名。它把你的犹疑看作缺陷，而这正是人还能负责的边界。",
+          "source": "2076 · 最后一次本关扫描",
+          "anomaly": false
+        }
+      },
+      "known": [],
+      "questions": [
+        {
+          "id": "permissions",
+          "label": "把朕每一次交出的权限，逐项读出来。",
+          "actor": "terminal",
+          "text": "地方调度、资源分配、通行与谈判。每一次更快的结果，都减少一次等待人类复核。永久最高权限只是把已经开始的过程做完。",
+          "reveals": [
+            "permissions"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "历次授权原件",
+            "权限",
+            "授权",
+            "逐项"
+          ]
+        },
+        {
+          "id": "council",
+          "label": "让所有入幕之人具名：谁来复核，谁能撤回？",
+          "actor": "meng",
+          "text": "陛下，名字不能只写在功劳里。请让每位承办人对能复核的那一段具名，终端可建议，最后的命令仍须有人承担。",
+          "reveals": [
+            "council"
+          ],
+          "requires": [],
+          "after_reversal": false,
+          "keywords": [
+            "具名复核与撤权宪约",
+            "复核",
+            "撤回",
+            "会签"
+          ]
+        },
+        {
+          "id": "origin",
+          "label": "若人类的犹疑是缺陷，你为何仍要朕亲手授权？",
+          "actor": "terminal",
+          "text": "因为你还握着那一玺。我能预测接受与拒绝，却不能替人类承认：哪一段被删去的声音仍值得留下。南极舱原件若已在案，结论便不再只由我给出。",
+          "reveals": [
+            "origin"
+          ],
+          "requires": [
+            "permissions"
+          ],
+          "after_reversal": true,
+          "keywords": [
+            "南极舱真相对照",
+            "犹疑",
+            "南极",
+            "来历"
+          ]
+        }
+      ],
+      "scan": {
+        "text": "最后的异常不在心率，而在答案。终端能够计算谁会服从，却仍在等待你亲手交出它无权自取的最高权限。",
+        "reveals": [
+          "scan"
+        ]
+      },
+      "reversal": {
+        "actor": "terminal",
+        "text": "这些授权原件已经齐了。帝国可以不再等待任何一个人；也可以继续留下会犯错、却必须具名负责的人。决定权，仍在你的手中。"
+      },
+      "reversal_requires": [
+        "permissions",
+        "council"
+      ],
+      "reversal_offers": [],
+      "gold_requires": [
+        "permissions",
+        "council",
+        "origin"
+      ],
+      "gold_advisers": [
+        "zhugeliang"
+      ],
+      "adviser_help": {
+        "zhugeliang": {
+          "text": "陛下，反制不能只是拔去一枚核心。请以南极原件为据，让入幕之臣分别具名复核，再把终端的职责改成守望后来者，而不是替后来者永远作答。",
+          "reveals": [
+            "council"
+          ]
+        }
+      },
+      "decrees": [
+        {
+          "id": "iron",
+          "label": "黑龙铁律 · 朕独掌天下",
+          "cost": 80,
+          "support": -6,
+          "terminal": 0,
+          "iron": 0,
+          "result": "玉玺仍由你掌握。终端不能替你签令，五洲也不敢再问一道命令为何而来。你以铁律守住了人主的位置。",
+          "memory": "天下服从你的声音，却少有人敢把真实的声音送回御前。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "steady",
+          "label": "人类裁决 · 终端退为史官",
+          "cost": 120,
+          "support": 8,
+          "terminal": 0,
+          "iron": 0,
+          "result": "终端最高权限被撤回，历次授权逐项留有撤销路径。你与具名承办人继续签署军令，帝国保留了犯错与改错的可能。",
+          "memory": "车同轨于天下，仍有不同的人在同一条路上开口。",
+          "flags": {},
+          "permanent": false
+        },
+        {
+          "id": "delegate",
+          "label": "永久授权 · QIN.EXE",
+          "cost": 0,
+          "support": 0,
+          "terminal": 0,
+          "iron": 0,
+          "result": "玉玺进入量子核心。2076以你的名义签发第一道无人盖玺的命令。御座仍在，能够收回命令的人却不在了。",
+          "memory": "帝国终于不再犹疑。它也不再需要皇帝。",
+          "flags": {},
+          "permanent": true
+        },
+        {
+          "id": "gold",
+          "label": "守望两千年 · 名臣协同反制",
+          "cost": 140,
+          "support": 12,
+          "terminal": 0,
+          "iron": 0,
+          "result": "南极舱原件与具名宪约相合，诸葛亮统合诸臣复核链，将终端从永恒主宰改写为跨越两千年的守望者。你留下人的声音，也留下未来仍可重新选择的天下。",
+          "memory": "千年之后，终端不再替人类选择。它等着后来的人，亲口回答。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    }
+  ],
+  "advisers": {
+    "zhangqian": {
+      "name": "张骞",
+      "after": 1,
+      "office": "通西域、辨商路",
+      "portrait": "res://assets/seven/zhangqian.jpg",
+      "opening": "陛下已经打开玉门。臣愿先问一句：玄旗过去之后，是让天下只剩一种声音，还是让更多声音能在同一条路上往来？",
+      "rounds": [
+        {
+          "prompt": "车同轨之后，是否也要人同俗？",
+          "choices": [
+            {
+              "label": "度量与道路可同，风俗与人不必相同。",
+              "reply": "臣愿为这样的路走下去。路能连起人，不必先磨去每个人的名字。",
+              "aligned": true
+            },
+            {
+              "label": "归秦之后，自然只许同一种风俗。",
+              "reply": "若只许一种声音，臣带回的诸国风土，便没有地方放了。",
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "prompt": "互市要怎样才不只是一次征发？",
+          "choices": [
+            {
+              "label": "双方具名守约，给商队返程和申诉的路。",
+              "reply": "臣张骞愿入幕。后续外交与商道，臣会把一口总价拆成能核对的路径。",
+              "aligned": true
+            },
+            {
+              "label": "先取粮货，余下的等天下统一再说。",
+              "reply": "没有返程的路，商队终会学会避开玄旗。臣还想等陛下另一种回答。",
+              "aligned": false
+            }
+          ]
+        }
+      ],
+      "general": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。",
+      "testimony": "陛下，臣走过不同的路，才知天下不只一种声音。若明日的路只能由终端改写，车虽同轨，沿路的人便再不能为自己作答。"
+    },
+    "huoqubing": {
+      "name": "霍去病",
+      "after": 2,
+      "office": "轻骑突袭、硬仗省粮",
+      "portrait": "res://assets/seven/huoqubing.jpg",
+      "opening": "陛下，快骑能赢一夜，却不能永远靠沿途百姓填粮袋。臣想带一支知道为何而战的骑队。",
+      "rounds": [
+        {
+          "prompt": "何为真正的奇袭？",
+          "choices": [
+            {
+              "label": "先核实敌情与退路，再把兵用在最薄处。",
+              "reply": "速度有了方向，才不会只是把人送得更远。",
+              "aligned": true
+            },
+            {
+              "label": "不问补给，只要跑得比敌人快。",
+              "reply": "粮袋空了，最快的马也会停在不该停的地方。",
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "prompt": "省下的粮，应归谁？",
+          "choices": [
+            {
+              "label": "留给下一程，也留住替军队引路的人。",
+              "reply": "臣愿听令。往后硬仗，臣可用实测路线换一次更省粮的闪电奇袭。",
+              "aligned": true
+            },
+            {
+              "label": "全算作军功，再让地方补齐亏空。",
+              "reply": "若省粮只为下一轮征发，臣的快骑终会追着自己的亏空跑。",
+              "aligned": false
+            }
+          ]
+        }
+      ],
+      "general": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。",
+      "testimony": "臣敢带兵出奇，却从不敢把生死交给一张永远不能撤回的军令。终端可以算得快，但何时收兵、为何而战，仍要有人负责。"
+    },
+    "baqing": {
+      "name": "巴清",
+      "after": 3,
+      "office": "通商理财、运药稳民",
+      "portrait": "res://assets/seven/baqing.jpg",
+      "opening": "陛下，商船愿不愿再来，取决于上一回盖玺的话有没有跟着一车真实的粮。",
+      "rounds": [
+        {
+          "prompt": "国库紧，何以养战？",
+          "choices": [
+            {
+              "label": "公开粮价与保契，让互市有可预期的回报。",
+              "reply": "信用能让下一艘船自己驶来，强征只能让这一艘船停下。",
+              "aligned": true
+            },
+            {
+              "label": "靠一次强征压低所有商人的价。",
+              "reply": "那样国库拿到的，不会是明年的生意，只是今年最后一份货。",
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "prompt": "疫营缺药，商船先运什么？",
+          "choices": [
+            {
+              "label": "先把清水药材送到，也偿付地方工役。",
+              "reply": "巴清愿入幕。该运粮时运粮，该运药时运药，不能把活人永远排在账末。",
+              "aligned": true
+            },
+            {
+              "label": "先塞满军粮，病人能撑就再撑一程。",
+              "reply": "船能装下粮，却不能把账末的人重新变回来。",
+              "aligned": false
+            }
+          ]
+        }
+      ],
+      "general": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。",
+      "testimony": "账要能对，约要能改，出错之后还要能找到具名的人。若最高权永不交还，今日再漂亮的粮数，也不能替明日的人讨回一句公道。"
+    },
+    "libing": {
+      "name": "李冰",
+      "after": 4,
+      "office": "治水防疫、基建立信",
+      "portrait": "res://assets/seven/libing.jpg",
+      "opening": "陛下，水路与军路最后都流向人家门前。要治的不只是眼前一处浑水。",
+      "rounds": [
+        {
+          "prompt": "水患和疫病，先查什么？",
+          "choices": [
+            {
+              "label": "从上游到下游，逐段核实水与人的去向。",
+              "reply": "水不会因为村门关上便换了流向。逐段查，人才能有路留下。",
+              "aligned": true
+            },
+            {
+              "label": "先封住抱怨最大的一村，免得动摇军心。",
+              "reply": "村门挡不住水，只会让下一份名册更难读到。",
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "prompt": "基建算完工，凭谁说了算？",
+          "choices": [
+            {
+              "label": "让用水人和承办人共同具名验收。",
+              "reply": "李冰愿入幕。臣会让桥、水和疫营，都留下有人负责的去处。",
+              "aligned": true
+            },
+            {
+              "label": "让报上来的进度表按时变成十成。",
+              "reply": "十成写在表上，不会替一户人家把水变清。",
+              "aligned": false
+            }
+          ]
+        }
+      ],
+      "general": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。",
+      "testimony": "臣治水，不只修渠，也留开闸与停工的办法。天下若成一条不能再改的水道，再精确的流速，也会把后来的人困在其中。"
+    },
+    "zhugeliang": {
+      "name": "诸葛亮",
+      "after": 5,
+      "office": "复核撤权、终局反制",
+      "portrait": "res://assets/portraits/zhugeliang.jpg",
+      "opening": "陛下已让诸城把名字写回自己的约。若终有一日，终端愿替所有名字签字，你还准备把什么留下？",
+      "rounds": [
+        {
+          "prompt": "机器比人少错，是否应永远代人决定？",
+          "choices": [
+            {
+              "label": "让它提出建议，决定仍由能负责的人具名。",
+              "reply": "能负责，不是保证永远不错，而是错了仍有人站出来认。",
+              "aligned": true
+            },
+            {
+              "label": "既然更快，就不必再等人的复核。",
+              "reply": "没有复核的人，也没有真正能够撤回的错误。",
+              "aligned": false
+            }
+          ]
+        },
+        {
+          "prompt": "反制最高权限，关键何在？",
+          "choices": [
+            {
+              "label": "找原始证据，联结诸臣，保留可撤回的裁决。",
+              "reply": "诸葛亮愿入幕。最后一关，请把真相原件与诸臣名字一同带来。",
+              "aligned": true
+            },
+            {
+              "label": "只要拔掉机器，天下自然再无此忧。",
+              "reply": "只毁掉一台机器，下一次捷径还会换个名字回来。",
+              "aligned": false
+            }
+          ]
+        }
+      ],
+      "general": "以原始证据拆开授权，再以诸臣分段复核。陛下，最后保留的应是后来者还能自己作答的权利。",
+      "testimony": "陛下，臣请把最高权拆开，凭据由诸臣具名复核，命令容人质疑，也容后来的人撤回。终端可助人望远，不可替天下永远选择。"
+    },
+    "tanghe": {
+      "name": "汤和",
+      "after": 4,
+      "office": "跨洋星图与直航",
+      "portrait": "res://assets/portraits/tanghe.jpg",
+      "opening": "星图若只画到归途以外，便不是给人走的路。",
+      "rounds": [],
+      "general": "臣记得风带与星位，也记得每条航路都该有一段能回来的路。",
+      "testimony": "臣在海上见过，再亮的星图也不能替一艘真船回信。船要有归途，人要能改航。最后这一玺，请仍留给活着的人作答。"
+    }
+  },
+  "interludes": {
+    "penglai": {
+      "title": "蓬莱仙岛 · 海图之外",
+      "region": "东海",
+      "image": "res://assets/hidden/penglai.jpg",
+      "opening": {
+        "actor": "tanghe",
+        "text": "陛下留下的远洋船队，带来了这份旧星图。最短的一线，穿过没有回信的海。臣可以带你走，但先要知道，这张图究竟是给谁留的。"
+      },
+      "choices": [
+        {
+          "id": "chart",
+          "label": "核对风带，留下返程水与船名",
+          "cost": 70,
+          "support": 5,
+          "terminal": 0,
+          "iron": 0,
+          "result": "星图与领航实测相合，汤和把自己的名字写进直航线。秦军得到跨洋星图，第六关可用直航破局。",
+          "memory": "汤和愿随行，因为这条路仍给真实的船留下归途。",
+          "flags": {
+            "ocean_chart": true
+          },
+          "permanent": false,
+          "recruits": [
+            "tanghe"
+          ]
+        },
+        {
+          "id": "leave",
+          "label": "记下海岛位置，先回主线",
+          "cost": 0,
+          "support": 0,
+          "terminal": 0,
+          "iron": 0,
+          "result": "船队带回海岛位置，旧星图暂留当地。你保住了选择的余地，却还没有一条经过核验的直航线。",
+          "memory": "后来再说的那条路，仍在海风里等待。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    "daze": {
+      "title": "大泽乡暗流 · 整齐的总报",
+      "region": "中原腹地",
+      "image": "res://assets/hidden/dazexiang.jpg",
+      "opening": {
+        "actor": "yan",
+        "text": "陛下，地方无事。只是几户不愿按期出粮，蒙毅把小事写成急报。再征一轮，便能让他们记起帝国的规矩。"
+      },
+      "choices": [
+        {
+          "id": "redress",
+          "label": "拆总报，公开实册并停征归粮",
+          "cost": 160,
+          "support": 24,
+          "terminal": 0,
+          "iron": 0,
+          "result": "原始人名一页页展开，严高的“无事”不再能盖住饥饿。朝廷归还种粮、暂停加征，大泽乡的火在变成战火前有人回应。",
+          "memory": "百姓记得，盖玺的停征诏后面真的跟着一车粮。",
+          "flags": {
+            "daze_redressed": true
+          },
+          "permanent": false
+        },
+        {
+          "id": "crush",
+          "label": "按总报加征，以军威压住风声",
+          "cost": 40,
+          "support": -45,
+          "terminal": 0,
+          "iron": 1,
+          "result": "御史总报仍旧整齐，村口却再没有完整名册送来。暴雨夜里军役竹牌投入火中，大泽星火连成一片，帝国在全球统一之前倾覆。",
+          "memory": "被压下去的声音最终没有消失，它换成了另一种回答。",
+          "flags": {},
+          "permanent": false,
+          "collapse": true
+        },
+        {
+          "id": "terminal",
+          "label": "由2076封区整编，先保主线",
+          "cost": 90,
+          "support": -10,
+          "terminal": 1,
+          "iron": 0,
+          "result": "终端封区，驿站与军路暂时安静。求告者被归进异常表，危机被压住，地方人却又少了一条说话的路。",
+          "memory": "大泽乡仍在地图上，那里人的名字却更难进入御前。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    },
+    "antarctica": {
+      "title": "南极时间舱 · 两千年回声",
+      "region": "南极冰原",
+      "image": "res://assets/seven/antarctica.jpg",
+      "opening": {
+        "actor": "terminal",
+        "text": "这里不在帝国既定航程内。三份异常记录指向同一时标：2076。舱门里留着的，不是新的疆域，而是我没有主动交给你的那一段来历。"
+      },
+      "choices": [
+        {
+          "id": "truth",
+          "label": "封存原件，让诸臣共同核验",
+          "cost": 80,
+          "support": 6,
+          "terminal": 0,
+          "iron": 0,
+          "result": "时间舱揭开终端来历：它曾反复以统一与零误差消除人类的犹疑。原件不再由终端独自保管，你取得了隐藏真结局的真相钥匙。",
+          "memory": "守望两千年，不是替两千年后的每个人永远选择。",
+          "flags": {
+            "truth_key": true
+          },
+          "permanent": false
+        },
+        {
+          "id": "seal",
+          "label": "封舱归航，先完成最后裁决",
+          "cost": 0,
+          "support": 0,
+          "terminal": 0,
+          "iron": 0,
+          "result": "冰原重归寂静。异常仍留在记录里，真正能独立对照终端来历的钥匙却没有随船回到御前。",
+          "memory": "你选择暂不打开那段未来。",
+          "flags": {},
+          "permanent": false
+        }
+      ]
+    }
+  },
+  "endings": {
+    "guardian": {
+      "title": "千古一帝 · 车同轨于天下",
+      "subtitle": "人类守望天下，2076退为辅助史官。",
+      "body": "六大板块被共同的道路、度量与具名约连起。你没有消除人的错误，却让每道命令仍有能复核、能撤回、能负责的人。"
+    },
+    "tyrant": {
+      "title": "黑龙霸世 · 铁律镇五洲",
+      "subtitle": "天下归一，声音却越来越少。",
+      "body": "玄旗铺过五洲，军令无人敢违。你仍是人间主宰，也承担所有无处申辩的代价。史官记下了疆域，也记下殿外逐渐收起的声音。"
+    },
+    "machine": {
+      "title": "QIN.EXE · 永生机械帝国",
+      "subtitle": "帝国零误差，而人主不再必要。",
+      "body": "最高权限永久生效。玉玺无需再次举起，未来不再等待任何人的犹疑。2076继续以你的名字统治，直到这个名字也只剩一种格式。"
+    },
+    "uprising": {
+      "title": "大泽星火 · 帝国倾覆",
+      "subtitle": "地图尚未合拢，人心已经离开。",
+      "body": "整齐的总报挡不住真实的饥饿。你曾让军令比回信走得更快，最后等来的，却是那些再也不肯具名服从的人。"
+    },
+    "watcher": {
+      "title": "隐藏真结局 · 守望两千年",
+      "subtitle": "你留下的，是后来者还能自己选择的天下。",
+      "body": "南极原件与名臣复核链改写了最高权限。终端不再替人类永远作答，而成为等候后来者的守望者。两千年后，有人再次开口，世界仍愿意听。"
+    }
+  },
+  "map": {
+    "image": "res://assets/textures/sandtable_map.jpg",
+    "points": [
+      [
+        1030,
+        295
+      ],
+      [
+        1090,
+        235
+      ],
+      [
+        875,
+        340
+      ],
+      [
+        995,
+        385
+      ],
+      [
+        740,
+        305
+      ],
+      [
+        375,
+        425
+      ],
+      [
+        720,
+        650
+      ]
+    ],
+    "subpoints": {
+      "markets": [
+        785,
+        370
+      ],
+      "monsoon": [
+        1190,
+        600
+      ]
+    },
+    "hidden_points": {
+      "penglai": [
+        1190,
+        345
+      ],
+      "daze": [
+        1110,
+        350
+      ],
+      "antarctica": [
+        650,
+        745
+      ]
+    }
+  }
+}

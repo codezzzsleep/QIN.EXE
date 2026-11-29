@@ -55,7 +55,7 @@ class Engine:
   try:
    if not self.consume(client):return {'reply':'','source':'local'}
    call_id=uuid.uuid4().hex
-   self.audit({'status':'submitting','call_id':call_id,'model':self.model,'scene':payload['context']['scene_id'],'input_bytes':len(json.dumps(req).encode())})
+   self.audit({'status':'submitting','call_id':call_id,'model':self.model,'scene':payload['context'].get('scene_id',payload['context'].get('chapter')),'input_bytes':len(json.dumps(req).encode())})
    cfg='url = "https://api.minimax.cn/v1/chat/completions"\nheader = "Authorization: Bearer '+self.key+'"\nheader = "Content-Type: application/json"\n'
    # stdin config keeps key out of argv; one POST, no retry.
    cfg+='data = '+json.dumps(json.dumps(req,ensure_ascii=False),ensure_ascii=False)+'\n'

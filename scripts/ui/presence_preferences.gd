@@ -8,6 +8,7 @@ var environment_enabled := true
 var motion_button: Button
 var subtitle_button: Button
 var ambience_button: Button
+var storage_namespace := "agency"
 const SAVE := "user://agency_presence_preferences.json"
 const STORAGE := "qin.agency.presence.preferences"
 
@@ -63,9 +64,9 @@ func refresh() -> void:
 	preferences_changed.emit()
 
 func read() -> void:
-	var raw:=FileAccess.get_file_as_string(SAVE) if FileAccess.file_exists(SAVE) else ""
+	var raw:=FileAccess.get_file_as_string(save_path()) if FileAccess.file_exists(save_path()) else ""
 	if OS.has_feature("web"):
-		var browser: Variant=JavaScriptBridge.eval("try{localStorage.getItem('%s')||''}catch(e){''}" % STORAGE,true)
+		var browser: Variant=JavaScriptBridge.eval("try{localStorage.getItem('%s')||''}catch(e){''}" % storage_key(),true)
 		if browser is String and not browser.is_empty():raw=browser
 	var value: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
 	if value is Dictionary:
@@ -75,10 +76,16 @@ func read() -> void:
 
 func save() -> void:
 	var raw:=JSON.stringify({"schema":1,"reduced_motion":reduced_motion,"large_subtitles":large_subtitles,"environment_enabled":environment_enabled})
-	if OS.has_feature("web"):JavaScriptBridge.eval("try{localStorage.setItem('%s',%s)}catch(e){}" % [STORAGE,JSON.stringify(raw)],true)
+	if OS.has_feature("web"):JavaScriptBridge.eval("try{localStorage.setItem('%s',%s)}catch(e){}" % [storage_key(),JSON.stringify(raw)],true)
 	else:
-		var file:=FileAccess.open(SAVE,FileAccess.WRITE)
+		var file:=FileAccess.open(save_path(),FileAccess.WRITE)
 		if file:file.store_string(raw)
+
+func save_path() -> String:
+	return "user://seven_presence_preferences.json" if storage_namespace=="seven" else SAVE
+
+func storage_key() -> String:
+	return "qin.seven.presence.preferences" if storage_namespace=="seven" else STORAGE
 
 func _input(event: InputEvent) -> void:
 	if not visible:return
