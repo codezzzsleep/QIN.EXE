@@ -43,8 +43,9 @@ var care_break: Button
 var map_view: Control
 var map_status: Label
 var notes_rows: VBoxContainer
-var notes_tab: String = "evidence"
+var notes_tab: String = "brief"
 var main_action: Button
+var advice_button: Button
 var bottom_hint: Label
 var toast: PanelContainer
 var toast_text: Label
@@ -64,6 +65,7 @@ var condition_choice: OptionButton
 var promise_box: CheckBox
 var order_preview: Label
 var order_validation: Label
+var order_caption: Label
 var confirm_button: Button
 var draft_identity: Dictionary = {}
 var order_building := false
@@ -307,10 +309,10 @@ func _build_game() -> void:
 	map_view.draw.connect(_draw_map)
 	_label(map_view,"天下舆图 / 北境一隅",Vector2(18,12),Vector2(300,28),14,GOLD)
 	map_status = _label(map_view,"",Vector2(18,198),Vector2(302,30),15,TEXT)
-	for i in range(3):
-		var key: String = ["evidence","promises","journal"][i]
-		var caption: String = ["案卷","承诺","纪事"][i]
-		_button(game_screen,caption,Vector2(1070+float(i)*114,382),Vector2(106,34),func(): notes_tab=key; _refresh_notes()).name = "Tab_"+str(key)
+	for i in range(4):
+		var key: String = ["brief","evidence","promises","journal"][i]
+		var caption: String = ["进展","案卷","承诺","纪事"][i]
+		_button(game_screen,caption,Vector2(1070+float(i)*85,382),Vector2(79,34),func(): notes_tab=key; _refresh_notes()).name = "Tab_"+str(key)
 	var notes_panel := _panel(game_screen,Vector2(1070,428),Vector2(334,297))
 	var notes_scroll := ScrollContainer.new()
 	notes_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -319,7 +321,9 @@ func _build_game() -> void:
 	notes_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	notes_rows.add_theme_constant_override("separation",8)
 	notes_scroll.add_child(notes_rows)
-	bottom_hint = _label(game_screen,"",Vector2(40,757),Vector2(1000,38),15,MUTED)
+	bottom_hint = _label(game_screen,"",Vector2(40,750),Vector2(765,48),15,MUTED)
+	advice_button = _button(game_screen,"听取此人方案",Vector2(832,757),Vector2(230,40),_request_advice)
+	advice_button.name = "RequestAdvice"
 	main_action = _button(game_screen,"拟一道远征诏令  →",Vector2(1080,757),Vector2(324,40),_main_action,true)
 	main_action.name = "MainAction"
 	_build_reports()
@@ -352,7 +356,7 @@ func _build_ending() -> void:
 	ending_stats = _label(ending_screen,"",Vector2(76,657),Vector2(600,76),18,GOLD)
 	_label(ending_screen,"朕的决定，怎样抵达了这里",Vector2(735,355),Vector2(600,45),24,GOLD)
 	ending_causal = _label(ending_screen,"",Vector2(735,418),Vector2(600,171),18,TEXT)
-	ending_memory = _label(ending_screen,"",Vector2(735,606),Vector2(600,110),18,JADE)
+	ending_memory = _label(ending_screen,"",Vector2(735,606),Vector2(600,116),16,JADE)
 	_button(ending_screen,"再下一道不同的诏令  →",Vector2(735,736),Vector2(370,46),func(): _start("inquiry"),true).name = "ReplayChapter"
 	_button(ending_screen,"返回御座",Vector2(1120,736),Vector2(210,46),_return_title)
 
@@ -366,7 +370,7 @@ func _build_modals() -> void:
 	order_modal = _panel(canvas,Vector2(315,65),Vector2(810,685),GOLD)
 	var body := _group(order_modal,Vector2.ZERO,Vector2(810,685))
 	_label(body,"制 曰",Vector2(34,18),Vector2(700,50),34,GOLD)
-	_label(body,"写清楚，谁去做、拨多少、何时执行。",Vector2(34,77),Vector2(740,30),17,MUTED)
+	order_caption = _label(body,"写清楚，谁去做、拨多少、何时执行。",Vector2(34,77),Vector2(740,36),16,MUTED)
 	_label(body,"这道诏令要做什么",Vector2(34,128),Vector2(740,28),15,JADE)
 	route_choice = _option(body,Vector2(34,165),Vector2(742,43))
 	for route in story["routes"]:
@@ -376,9 +380,9 @@ func _build_modals() -> void:
 	amount = SpinBox.new()
 	amount.position = Vector2(34,261)
 	amount.size = Vector2(350,43)
-	amount.min_value = 60
-	amount.max_value = 12000
-	amount.step = 60
+	amount.min_value = 0
+	amount.max_value = 99999
+	amount.step = 1
 	amount.value = 600
 	amount.value_changed.connect(func(_value: float): _invalidate_draft())
 	body.add_child(amount)
@@ -398,8 +402,8 @@ func _build_modals() -> void:
 	promise_box.text = "许诺战后另拨 220 石抚恤，并停止额外征发"
 	promise_box.toggled.connect(func(_pressed: bool): _invalidate_draft())
 	body.add_child(promise_box)
-	order_preview = _label(body,"",Vector2(34,477),Vector2(742,58),17,TEXT)
-	order_validation = _label(body,"",Vector2(34,542),Vector2(742,66),14,MUTED)
+	order_preview = _label(body,"",Vector2(34,477),Vector2(742,74),17,TEXT)
+	order_validation = _label(body,"",Vector2(34,555),Vector2(742,54),15,MUTED)
 	_button(body,"返回朝议",Vector2(34,623),Vector2(215,40),_close_modal)
 	confirm_button = _button(body,"检视草案 →",Vector2(269,623),Vector2(507,40),_confirm_order,true)
 	confirm_button.name = "SealDecree"
@@ -425,7 +429,8 @@ func _option(parent: Node, pos: Vector2, dimensions: Vector2) -> OptionButton:
 
 
 func _build_toast() -> void:
-	toast = _panel(canvas,Vector2(430,20),Vector2(580,50),GOLD)
+	toast = _panel(canvas,Vector2(430,76),Vector2(580,38),GOLD)
+	toast.add_theme_stylebox_override("panel",_style(PANEL,GOLD,8))
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast_text = Label.new()
 	toast_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -436,6 +441,7 @@ func _build_toast() -> void:
 
 
 func _toast(message: String) -> void:
+	toast.position.y = 14 if order_modal.visible or detail_modal.visible else 76
 	toast_text.text = message
 	toast.show()
 	toast.modulate.a = 1.0
@@ -448,6 +454,7 @@ func _toast(message: String) -> void:
 
 
 func _start(stance: String) -> void:
+	notes_tab = "brief"
 	title_screen.hide()
 	ending_screen.hide()
 	game_screen.show()
@@ -532,21 +539,28 @@ func _refresh() -> void:
 	npc_office.text = str(npc["office"]) + "  /  " + str(npc["tag"])
 	npc_motive.text = str(npc["motive"])
 	portrait.texture = load(str(npc["portrait"]))
-	resources.text = "粮秣 %d 石   /   封雪前 %d 日\n本土 %s   ·   前线 %s" % [int(snapshot["grain"]),int(snapshot["days"]),_support(int(snapshot["home_support"])),_support(int(snapshot["front_support"]))]
+	resources.text = "国库现存 %d 石   /   封雪前 %d 日\n本土 %s   ·   前线 %s" % [int(snapshot["grain"]),int(snapshot["days"]),_support(int(snapshot["home_support"])),_support(int(snapshot["front_support"]))]
 	var phase := str(snapshot["phase"])
 	phase_label.text = {"council":"01  朝议    /    02  定令    /    03  行军    /    04  担责","march":"朝议已毕   /   诏令正抵达世界","aftermath":"战报已回   /   接下来，是你的承诺","ending":"第一章 · 诏令之后"}.get(phase,"")
 	for actor_id in actor_buttons:
 		actor_buttons[actor_id].modulate = GOLD if actor_id==npc_id else Color.WHITE
 	council_group.visible = phase == "council"
 	report_group.visible = phase in ["march","aftermath"]
+	advice_button.visible = phase == "council"
+	advice_button.text = "听%s的方案 →" % npc["name"]
+	main_action.visible = phase in ["council", "march"]
 	if phase == "council":
 		_refresh_chat()
 		_refresh_questions()
 		main_action.text = "拟一道远征诏令  →"
-		bottom_hint.text = "已召见 %d/3 人  ·  取得 %d 份案卷  ·  诏令盖玺前，粮秣不会扣除。" % [snapshot["visited"].size(),snapshot["known"].size()]
+		var unheard: Array[String] = []
+		for actor in story["npcs"]:
+			if actor["id"] not in snapshot["visited"]:
+				unheard.append(str(actor["name"]))
+		bottom_hint.text = "尚未召见：%s。可继续问话，也可直接拟诏。" % "、".join(unheard) if not unheard.is_empty() else "三人均已召见。可听取方案或亲自拟诏；盖玺前不扣粮。"
 	elif phase == "march":
 		_refresh_report()
-		main_action.text = "阅下一份军报  →"
+		main_action.text = "确认谷口结果  →" if int(snapshot["march_index"]) == 2 else "阅下一份军报  →"
 		bottom_hint.text = "军令已经发出。看看你的决定，怎样走过粮道、抵达前线。"
 	elif phase == "aftermath":
 		_refresh_report()
@@ -620,7 +634,16 @@ func _refresh_notes() -> void:
 	_clear_children(notes_rows)
 	if snapshot.is_empty():
 		return
-	if notes_tab == "evidence":
+	if notes_tab == "brief":
+		var brief := core.chapter_brief()
+		_note(str(brief["title"]),str(brief["text"]))
+		if brief.has("label"):
+			var lead := _button(notes_rows,str(brief["label"]),Vector2.ZERO,Vector2(290,40),func(): _follow_lead(brief))
+			lead.custom_minimum_size = Vector2(290,40)
+			lead.add_theme_font_size_override("font_size",14)
+			lead.name = "FollowLead"
+		_note("眼前两笔账", "前批军粮：发出 1200 / 实收 720。\n当前国库：另有 %d 石可用。" % int(snapshot["grain"]))
+	elif notes_tab == "evidence":
 		for evidence_id in snapshot["known"]:
 			var id := str(evidence_id)
 			var ev: Dictionary = story["evidence"][id]
@@ -718,7 +741,29 @@ func _submit_words() -> void:
 	free_input.clear()
 	if result.get("kind","")=="draft":
 		_open_order(result["options"])
+		order_caption.text = str(result["message"])
 		_toast(str(result["message"]))
+
+
+func _request_advice() -> void:
+	var result := core.request_advice(str(snapshot["active_npc"]))
+	if not result.get("ok",false):
+		_toast(str(result["error"]))
+	elif result.get("kind","") == "draft":
+		_open_order(result["options"])
+		order_caption.text = str(result["message"])
+	else:
+		_toast("此人还有条件需要问清，先听他的回应。")
+
+
+func _follow_lead(brief: Dictionary) -> void:
+	if snapshot.get("phase","") != "council":
+		return
+	_visit(str(brief["npc"]))
+	if brief.has("evidence"):
+		_show_evidence(str(brief["evidence"]))
+	else:
+		_ask(str(brief["question"]))
 
 
 func _main_action() -> void:
@@ -732,6 +777,7 @@ func _main_action() -> void:
 
 
 func _open_order(options: Dictionary) -> void:
+	order_caption.text = "写清楚，谁去做、拨多少、何时执行。"
 	order_building = true
 	route_choice.select(["rush","secure","accord"].find(str(options["route"])))
 	amount.value = int(options["amount"])
@@ -746,6 +792,7 @@ func _open_order(options: Dictionary) -> void:
 	draft_identity = {}
 	modal_shade.show()
 	order_modal.show()
+	toast.position.y = 14
 	_update_order_preview()
 
 
@@ -765,9 +812,16 @@ func _update_order_preview() -> void:
 		return
 	var options := _order_options()
 	var assessment := core.assess_order(options)
-	order_preview.text = "本次共耗 %d 石，国库余 %d 石。%s" % [int(assessment["cost"]),int(snapshot["grain"])-int(assessment["cost"]),"抚恤 220 石将在战后由你决定是否兑现。" if options["promise"] else "本诏未承诺战后抚恤。"]
+	var remaining := int(snapshot["grain"]) - int(assessment["cost"])
+	order_preview.text = "本次：军粮 %d + 工粮 %d = %d 石，耗时 %d 日。\n盖玺后国库余 %d 石。%s" % [int(options["amount"]),int(assessment["works"]),int(assessment["cost"]),int(assessment["days"]),remaining,"再留战后抚恤 220 石，可余 %d 石。" % (remaining-220) if options["promise"] else "本诏未承诺战后抚恤。"]
 	order_validation.text = "\n".join(assessment["risks"]) if assessment["ok"] else "\n".join(assessment["errors"])
-	order_validation.add_theme_color_override("font_color",MUTED if assessment["ok"] else RED)
+	if assessment["ok"] and options["route"] == "accord":
+		order_validation.text = "救冬粮 %d 石 / 对方所需 %d 石。正式承诺减征，战后仍须兑现。" % [int(options["amount"]),int(assessment["threshold"])]
+	elif assessment["ok"] and "limited_plan" in snapshot["known"]:
+		order_validation.text = "预计实收 %d 石 / 所需 %d 石 · %s\n%s" % [int(assessment["delivered"]),int(assessment["threshold"]),"补给足够" if assessment["success"] else "补给不足，出征将受挫","修桥将失去突袭时机。" if options["route"] == "secure" else "粮道尚未核实。" if "bridge_report" not in snapshot["known"] else "依据已核实的断桥路报。"]
+	if assessment["ok"] and options["promise"] and remaining < 220:
+		order_validation.text = "战后不足 220 石，抚恤承诺将无法兑现。\n" + order_validation.text.get_slice("\n",0)
+	order_validation.add_theme_color_override("font_color",JADE if assessment["ok"] and assessment["success"] and (not options["promise"] or remaining >= 220) else RED)
 	confirm_button.disabled = not bool(assessment["ok"])
 	confirm_button.text = "盖玺 · 正式颁布" if not draft_identity.is_empty() else "检视草案 →"
 
@@ -802,6 +856,7 @@ func _show_evidence(evidence_id: String) -> void:
 	detail_action.visible = snapshot["phase"]=="council"
 	modal_shade.show()
 	detail_modal.show()
+	toast.position.y = 14
 
 
 func _present_detail() -> void:
@@ -837,7 +892,9 @@ func _refresh_report() -> void:
 		report_kicker.text = "军报 %d / 3   ·   %s" % [index+1,str(report["day"])]
 		report_title.text = str(report["title"])
 		report_body.text = str(report["text"])
-		report_foot.text = "承诺状态：" + ("待兑现。乌衡记得诏令中的每一个字。" if snapshot["promise"]=="pending" else "诏令未约定战后抚恤。")
+		var result: Dictionary = snapshot["result"]
+		report_foot.text = "救冬粮 %d 石 / 对方所需 %d 石" % [int(result["delivered"]),int(result["threshold"])] if result["route"] == "accord" else "调拨 %d 石 → 实收 %d 石 / 所需 %d 石" % [int(snapshot["decree"]["amount"]),int(result["delivered"]),int(result["threshold"])]
+		report_foot.text += "\n" + ("战后承诺待兑现，军报不会再次扣粮。" if snapshot["promise"]=="pending" else "诏令未约定抚恤，仍需作出战后决定。")
 
 
 func _aftermath(keep: bool) -> void:
@@ -859,7 +916,13 @@ func _refresh_ending() -> void:
 	for line in ending["causal"]:
 		lines.append("·  "+str(line))
 	ending_causal.text = "\n\n".join(lines)
-	ending_memory.text = str(ending["epilogue"])
+	if ending.has("people"):
+		var voices: Array[String] = []
+		for person in ending["people"]:
+			voices.append("%s：%s" % [person["name"],person["text"]])
+		ending_memory.text = "\n".join(voices)
+	else:
+		ending_memory.text = str(ending["epilogue"])
 	ending_stats.text = "北境 · %s\n余粮 %d 石  /  本土%s  /  前线%s" % [snapshot["control"],int(snapshot["grain"]),_support(int(snapshot["home_support"])),_support(int(snapshot["front_support"]))]
 
 

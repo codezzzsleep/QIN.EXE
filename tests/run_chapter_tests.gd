@@ -10,6 +10,7 @@ func _init() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/imperial_chapter.json"))
 	_test_identity_and_information()
 	_test_language_and_validation()
+	_test_brief_and_advisors()
 	_test_execution_and_recovery()
 	_test_outcomes()
 	_test_legacy_tactical()
@@ -119,6 +120,49 @@ func _test_execution_and_recovery() -> void:
 	var remaining: int = reloaded.world["grain"]
 	_check(not reloaded.resolve_aftermath(true)["ok"] and reloaded.world["grain"]==remaining,"postwar settlement also rejects duplicate execution")
 	_check(not reloaded.restore_chapter_save(data,{"schema":1,"phase":"march"}),"incomplete save is rejected")
+
+
+func _test_brief_and_advisors() -> void:
+	var chapter := _new()
+	var before := chapter.chapter_snapshot()
+	var brief := chapter.chapter_brief()
+	_check(brief.get("question", "") == "shortage" and chapter.world == before,"first lead asks for a receipt without mutating or revealing facts")
+	chapter.ask("envoy", "shortage")
+	_check(chapter.chapter_brief().get("question", "") == "road","the lead advances when the receipt is actually obtained")
+	var response := chapter.request_advice("envoy")
+	_check(response["kind"] == "reply" and "tribal_letter" not in chapter.world["known"] and chapter.world["draft"].is_empty(),"envoy cannot promise a treaty before obtaining its conditions")
+	response = chapter.request_advice("general")
+	_check(response["kind"] == "reply" and "limited_plan" in chapter.world["known"] and chapter.world["grain"] == 1200,"general explains an unaffordable supply risk instead of issuing a decree")
+	chapter.ask("envoy", "road")
+	_check(chapter.chapter_brief().get("evidence", "") == "convoy_log","known road and receipt lead to confronting the conflicting account")
+	response = chapter.request_advice("general")
+	var proposed: Dictionary = response["options"]
+	_check(response["kind"] == "draft" and proposed["executor"] == "general" and chapter.assess_order(proposed)["success"],"general can offer a viable limited expedition after investigation")
+	_check(chapter.world["draft"].is_empty() and chapter.world["executed"].is_empty() and chapter.world["grain"] == 1200,"listening to an advisor never executes or spends resources")
+	response = chapter.request_advice("minister")
+	proposed = response["options"]
+	_check(proposed["route"] == "secure" and proposed["condition"] == "road" and chapter.assess_order(proposed)["cost"] == 720,"minister offers a distinct repair route with full works cost")
+	var memories: int = chapter.world["memories"]["minister"].size()
+	chapter.request_advice("minister")
+	_check(chapter.world["memories"]["minister"].size() == memories and chapter.world["grain"] == 1200,"repeated advice does not duplicate commitments or costs")
+	chapter.ask("envoy", "passage")
+	response = chapter.interpret("给朕一个方案", "envoy")
+	proposed = response["options"]
+	_check(response["kind"] == "draft" and proposed["route"] == "accord" and proposed["amount"] == 360,"free input reaches the same envoy-backed treaty proposal")
+	var custom := chapter.interpret("按你的方案拨530石，由使者核验，战后补偿百姓", "envoy")
+	_check(custom.get("options",{}).get("amount",0) == 530,"an explicit amount is not overwritten by a request for the advisor's default plan")
+	var old_save := chapter.export_chapter_save()
+	old_save.erase("advice")
+	var restored := ImperialChapterCore.new()
+	_check(restored.restore_chapter_save(data,old_save) and restored.request_advice("envoy")["kind"] == "draft","pre-advisor saves remain usable without replacing their progress")
+	_execute(chapter,proposed)
+	_check(chapter.world["result"]["delivered"] == 360,"diplomatic grain reports use the treaty's grain rather than military road-loss estimates")
+	_check(not chapter.request_advice("minister")["ok"] and chapter.world["grain"] == 840,"an advisor cannot change a decree in flight")
+	_finish_march(chapter)
+	chapter.resolve_aftermath(false)
+	var people: Array = chapter.world["ending"]["people"]
+	_check(people.size() == 3 and "未兑现" in str(people[2]["text"]),"each character responds to actual results and the envoy retains a broken promise")
+	_check("诸部来信" in str(chapter.world["ending"]["causal"][0]) and "断桥" not in str(chapter.world["ending"]["causal"][0]),"treaty ending explains diplomatic conditions without inventing an uninvestigated-road failure")
 
 
 func _test_outcomes() -> void:

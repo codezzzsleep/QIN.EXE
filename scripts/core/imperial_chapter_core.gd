@@ -18,7 +18,7 @@ func start_chapter(data: Dictionary, stance: String = "inquiry") -> void:
 		"active_npc": "envoy", "relations": {"general": 0, "minister": 0, "envoy": 0},
 		"memories": {"general": [], "minister": [], "envoy": []},
 		"dialogues": {"general": [], "minister": [], "envoy": []}, "journal": [],
-		"draft": {}, "decree": {}, "operation_seq": 0, "executed": {},
+		"draft": {}, "decree": {}, "operation_seq": 0, "executed": {}, "advice": {},
 		"march_index": 0, "reports": [], "result": {}, "promise": "none",
 		"control": "未控制", "care_done": false, "ending": {}, "last_notice": ""
 	}
@@ -30,6 +30,64 @@ func start_chapter(data: Dictionary, stance: String = "inquiry") -> void:
 
 func chapter_snapshot() -> Dictionary:
 	return world.duplicate(true)
+
+
+func chapter_brief() -> Dictionary:
+	# Leads only reference evidence the player has actually obtained.
+	if world["phase"] == "march":
+		return {"title":"诏令正在执行", "text":"已阅 %d / 3 份军报。阅报会推进执行；国库不会再次扣除军粮。" % int(world["march_index"])}
+	if world["phase"] == "aftermath":
+		return {"title":"战果之后，处理承诺", "text":"谷口现状：%s。由你决定是否另拨 220 石，停止额外征发。" % str(world["control"])}
+	if not _known("convoy_log"):
+		return {"title":"先核对两份粮数", "text":"前批账面发出 1200 石，营中据报只收 720 石。先向使者索取凭据。", "label":"向乌衡核对签收 →", "npc":"envoy", "question":"shortage"}
+	if not _known("bridge_report"):
+		return {"title":"480 石没有抵达", "text":"签收簿确认了差额。它为何没到？追问粮车经过的道路。", "label":"向乌衡追问粮道 →", "npc":"envoy", "question":"road"}
+	if not _known("audit_note"):
+		return {"title":"让两份账当面对照", "text":"你已有签收簿与路报。把签收簿交给李斯，听他解释总账。", "label":"携签收簿召见李斯 →", "npc":"minister", "evidence":"convoy_log"}
+	if not _known("limited_plan"):
+		return {"title":"粮道已明，战机还在", "text":"你已分清发出数与实收数。问蒙恬，取谷口究竟需要多少粮。", "label":"向蒙恬询问最低补给 →", "npc":"general", "question":"minimum"}
+	return {"title":"由你权衡三条路", "text":"抢战机、先修桥、遣使谈判。可听取人物方案，也可亲自拟诏；所有成本均在盖玺前列明。"}
+
+
+func request_advice(npc_id: String) -> Dictionary:
+	if world["phase"] != "council" or npc_definition(npc_id).is_empty():
+		return {"ok":false, "error":"请在朝议中向在场人物议定方案。"}
+	var options := default_order()
+	var reply := ""
+	var ready := true
+	match npc_id:
+		"general":
+			_reveal("limited_plan")
+			if not _known("bridge_report"):
+				ready = false
+				reply = "臣愿以六百石取谷口，至少要实收四百二十石。但粮道未经核实，急运预计只到三百三十石。请先问乌衡道路，再让臣把这份方案写进诏令。"
+			else:
+				options["condition"] = "verified" if _known("convoy_log") else "now"
+				reply = "臣请领六百石，只取谷口、不追击。按已查明的高地路线，预计实收四百八十石，足够有限出征。用一日抢战机，另留二百二十石给战后民户。"
+		"minister":
+			_reveal("repair_estimate")
+			options.merge({"route":"secure", "executor":"minister", "condition":"road"}, true)
+			reply = "臣请先修桥，两日后再发六百石军粮。另拨一百二十石工粮，合计七百二十石；桥通后九成可达。失去突袭机会，换来可靠补给，战后仍付得起二百二十石。"
+		"envoy":
+			if not _known("tribal_letter"):
+				ready = false
+				reply = "臣可以用救冬粮换谷口通行，但不能替诸部凭空答应条件。请先问臣『北境诸部愿意谈吗』，取得对方来信，再议承办与减征。"
+			else:
+				options.merge({"route":"accord", "executor":"envoy", "amount":360}, true)
+				reply = "臣愿带三百六十石救冬粮去谈，换取谷口关署与商路。请把战后不加征写入诏令，另留二百二十石兑现抚恤。若毁约，归附与臣的信誉都会动摇。"
+	var request := "依你掌握的情况，给朕一份能办成的方案。"
+	if npc_id == "general" and _known("bridge_report"):
+		request = "乌衡的路报已查明旧桥损毁、可绕高地。请参照这份路报，给朕一份能办成的方案。"
+		_remember(npc_id, "陛下议定方案时，交代了乌衡路报中的断桥与高地路线。")
+	_say(npc_id, "朕", request)
+	_say(npc_id, str(npc_definition(npc_id)["name"]), reply)
+	if ready:
+		if not world.has("advice"):
+			world["advice"] = {}
+		world["advice"][npc_id] = options.duplicate(true)
+		_remember(npc_id, "陛下听过臣的%s方案。" % {"general":"有限出征", "minister":"修桥督运", "envoy":"救冬粮换归附"}[npc_id])
+	_chapter_emit()
+	return {"ok":true, "kind":"draft" if ready else "reply", "options":options, "message":"这是%s的建议，你仍可修改，盖玺后才执行。" % npc_definition(npc_id)["name"]}
 
 
 func _chapter_emit() -> void:
@@ -169,6 +227,8 @@ func interpret(text: String, npc_id: String) -> Dictionary:
 		return {"ok": false, "error": "请将这一道问题或诏令写在四百字以内。"}
 	if world["phase"] != "council":
 		return {"ok": false, "error": "军令已在路上。当前可以查看战报，再决定如何兑现承诺。"}
+	if clean.trim_suffix("？").trim_suffix("?") in ["给朕一个方案", "给朕一份方案", "你来拟诏", "请拟方案", "你的方案"]:
+		return request_advice(npc_id)
 	# A finite, local interpretation path. It never invents world facts or silently
 	# executes an order; executable intent always becomes an editable draft.
 	if _contains_any(clean, ["出示", "呈上", "给他看", "给你看"]):
@@ -273,13 +333,13 @@ func assess_order(options: Dictionary) -> Dictionary:
 	if total > int(world.get("grain", 0)):
 		errors.append("诏令需要 %d 石，国库现有 %d 石。" % [total, int(world.get("grain", 0))])
 	var ratio := 0.9 if route == "secure" else (0.85 if executor == "envoy" else 0.8) if _known("bridge_report") else 0.55
-	var delivered := int(floor(float(amount) * ratio))
+	var delivered := amount if route == "accord" else int(floor(float(amount) * ratio))
 	var threshold := (360 if executor == "envoy" else 600) if route == "accord" else (420 if executor == "general" else 520)
 	if route == "rush" and executor == "envoy" and condition == "verified":
 		threshold = 480
 	var success := amount >= threshold if route == "accord" else delivered >= threshold
 	var risks: Array[String] = []
-	if route != "accord" and not _known("bridge_report"):
+	if route == "rush" and not _known("bridge_report"):
 		risks.append("粮道尚未核实，账面调拨可能无法足额送达。")
 	if route != "accord" and _known("limited_plan"):
 		risks.append("预计实收 %d 石；此承办人所需 %d 石。" % [delivered, threshold])
@@ -420,13 +480,22 @@ func _make_ending() -> void:
 		title = "一城易取，人心未归"
 		subtitle = "玄旗已经升起，关门后的沉默却没有变成支持。"
 	var causal: Array[String] = []
-	if _known("bridge_report"):
+	if route == "accord":
+		causal.append("诸部来信明确了救冬粮与减征条件；你以 %d 石换取谈判。" % int(world["decree"]["amount"]))
+	elif route == "secure":
+		causal.append("你用两日与 %d 石工粮修通旧桥，军粮九成送抵前营。" % int(world["decree"]["assessment"]["works"]))
+	elif _known("bridge_report"):
 		causal.append("你追问了粮道，断桥路报改变了运输预估与实际送达。")
 	else:
 		causal.append("你未核实断桥，账面调拨与军中实收之间留下了缺口。")
 	causal.append("%s承办：调拨 %d 石，%s。" % [npc_definition(str(world["decree"]["executor"]))["name"],int(world["decree"]["amount"]),"取得谷口的控制或归附" if good else "因补给或协商条件不足而受挫"])
 	causal.append("你兑现了抚恤，控制转为整合。" if bool(world["care_done"]) and good else "你安排了战后抚恤，虽败仍保留了再来一次的信任。" if bool(world["care_done"]) else "你未处理抚恤，旧承诺与地方压力进入下一章。")
 	world["ending"] = {"code":code,"title":title,"subtitle":subtitle,"causal":causal,"epilogue":"乌衡说：『%s』" % str(world["memories"]["envoy"][-1]),"next":"下一方向 · 沿着新粮道，望向更远的天下。" if good else "下一次，你会先去问谁？"}
+	world["ending"]["people"] = [
+		{"name":"蒙恬", "text":"军粮未足，臣不愿再拿人命填补缺口。" if not good else "这次抢下谷口，臣也记得沿途付出的代价。" if route == "rush" else "你让我等来的，是补给与一条回家的路。" if route == "secure" else "不必攻城便得谷口，臣的兵也能回家。"},
+		{"name":"李斯", "text":"你拿签收核过臣的账，臣会继续分清发出与实收。" if _known("audit_note") else "旧账仍未核清，下一次调粮不可再只看总数。"},
+		{"name":"乌衡", "text":"答应的粮到了，臣愿再替陛下走一趟。" if world["promise"] == "kept" else "你未曾许诺，却仍给民户留下了过冬粮。" if world["promise"] == "voluntary" else "那份有玺印却未兑现的承诺，臣会记得。" if world["promise"] == "broken" else "谷口的消息之外，民户仍在等一车过冬粮。"}
+	]
 
 
 func export_chapter_save() -> Dictionary:
