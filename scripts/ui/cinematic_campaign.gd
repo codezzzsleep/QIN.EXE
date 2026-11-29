@@ -94,6 +94,7 @@ var guide_focus := Rect2()
 @export var use_legacy_palace := false
 @export var experimental_experience := false
 @export var use_imperial_stage := false
+@export var use_imperial_words := false
 var rain_audience
 
 func _ready() -> void:
@@ -143,7 +144,7 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
-	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else ImperialStage.new() if use_imperial_stage else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
+	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else ImperialWords.new() if use_imperial_words else ImperialStage.new() if use_imperial_stage else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
 	canvas.add_child(rain_audience)
 	rain_audience.action_requested.connect(on_rain_action)
 	rain_audience.title_requested.connect(show_title)
@@ -589,18 +590,26 @@ func on_rain_scan() -> void:
 
 func on_rain_words(text: String) -> void:
 	cancel_dialogue()
+	if use_imperial_words:
+		if rain_audience.offer_words(text):return
+		# Unmatched conversation never runs the old keyword-to-action shortcut.
+		request_free_words(text,str(core.current_beat()["text"]) if core.active() else "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。")
+		return
 	var result := core.local_reply(text)
 	if not result.get("ok",false):
 		notify(result.get("error","请继续眼前的质询。"))
 	elif result.get("open_edict",false):
 		rain_audience.open_decree()
 	elif result.get("free",false):
-		expected_revision = int(view["revision"])
-		pending_words = text
-		if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(true)
-		active_request = dialogue_client.request_reply(text,core.dialogue_context(),str(result["reply"]))
+		request_free_words(text,str(result["reply"]))
 	elif result.has("reply"):
 		rain_audience.say_reply("terminal" if result.has("verdict") else str(core.current_beat()["actor"] if core.active() else core.current_scene()["actor"]),str(result["reply"]))
+
+func request_free_words(text: String,fallback: String) -> void:
+	expected_revision = int(view["revision"])
+	pending_words = text
+	if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(true)
+	active_request = dialogue_client.request_reply(text,core.dialogue_context(),fallback)
 
 func on_rain_draft(choice_id: String) -> void:
 	cancel_dialogue()
