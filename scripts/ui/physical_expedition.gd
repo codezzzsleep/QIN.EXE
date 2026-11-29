@@ -31,7 +31,7 @@ func ensure_field() -> void:
  add_child(field_view)
  field=TerrainBoard.new();field.name="PhysicalLogistics";field_view.add_child(field);field.build(mission.definition,mission.state)
  field_key=key;selected_unit="convoy";dragged_unit="";result_shown=false;was_moving=false
- fluid_quality=bool(journey.get("fluid_terrain",false));apply_quality()
+ fluid_quality=bool(journey.get("fluid_terrain",OS.has_feature("web")));apply_quality()
  frame_total=0;frame_count=0;max_frame=0
 
 func field_point(point: Vector2) -> Vector2:return point*pixel_ratio
@@ -240,6 +240,8 @@ func _process(delta: float) -> void:
 func trace() -> void:
  super.trace()
  if not OS.has_feature("web") or not is_instance_valid(field):return
+ if mode!="mission" or mission.definition.get("kind","")=="circuit":
+  JavaScriptBridge.eval("window.qinTerrain={visible:false}",true);return
  var units: Dictionary={}
  for id in ["convoy"]+mission.state.get("loadout",[]):
   var at: Vector3=field.actors.convoy.position+Vector3(0,.65,0) if id=="convoy" else field.actors.crews[id]["root"].position+Vector3(0,.6,.45)

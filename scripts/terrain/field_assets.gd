@@ -46,7 +46,7 @@ static func mesh(id: String) -> ArrayMesh:
 		for index in indices:
 			st.set_color(color);st.set_normal((transform.basis.inverse().transposed()*normals[index]).normalized())
 			st.add_vertex(transform*vertices[index])
-	var built:=st.commit();built.surface_set_material(0,material());cache[id]=built
+	st.index();var built:=st.commit();built.surface_set_material(0,material());cache[id]=built
 	parts=[];return built
 
 static func add(shape: PrimitiveMesh,at: Vector3,color: Color,rotation: Vector3=Vector3.ZERO,scale: Vector3=Vector3.ONE) -> void:
