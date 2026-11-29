@@ -9,7 +9,9 @@ const JADE := Color("#79d5cf")
 const RED := Color("#d9937f")
 const SAVE_PATH := "user://cinematic_campaign_v2.json"
 const STORAGE := "qin.campaign.v2"
-var core := ScenarioCore.new()
+const PRESENTATION_PATH := "user://campaign_presentation_v1.json"
+const PRESENTATION_STORAGE := "qin.presentation.v1"
+var core := RainAudienceCore.new()
 var data: Dictionary
 var view: Dictionary = {}
 var saved: Dictionary = {}
@@ -69,12 +71,39 @@ var active_request := 0
 var last_dialogue := ""
 var last_scene := -1
 var muted := false
-var ambience: AudioStreamPlayer
+var soundtrack: ImperialSoundtrack
+var music_controls: MusicControls
+var music_entry: Button
+var preview_context := ""
+var music_owner := ""
+var owner_was_paused := false
 var uprising: AudioStreamPlayer
 var effects: AudioStreamPlayer
+var character_voice: CharacterVoice
+var voice_status: Label
+var voice_button: Button
+var voice_enabled := true
+var prologue: ComicPrologue
+var presentation: Dictionary = {"schema":1,"intro_active":false,"intro_page":0,"guide_dismissed":false}
+var start_button: Button
+var intro_replay := false
+var guide: Control
+var guide_title: Label
+var guide_text: Label
+var guide_focus := Rect2()
+@export var use_legacy_palace := false
+@export var experimental_experience := false
+@export var use_imperial_stage := false
+@export var use_imperial_words := false
+@export var use_court_presence := false
+var rain_audience
+var desktop_options: DesktopOptions
+var options_owner := ""
+var options_was_paused := false
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
+	read_presentation()
 	var font := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 	font.fallbacks = [preload("res://assets/fonts/NotoEmoji-Variable.ttf"),preload("res://assets/fonts/NotoSansSymbols2-Regular.ttf")]
 	theme = Theme.new()
@@ -109,11 +138,36 @@ func _ready() -> void:
 	dialogue_client = ScenarioDialogueClient.new()
 	add_child(dialogue_client)
 	dialogue_client.reply_ready.connect(on_model_reply)
+	character_voice = CharacterVoice.new()
+	add_child(character_voice)
+	character_voice.state_changed.connect(on_voice_state)
+	prologue = ComicPrologue.new()
+	canvas.add_child(prologue)
+	prologue.completed.connect(finish_prologue)
+	prologue.return_requested.connect(show_title)
+	prologue.panel_changed.connect(on_prologue_panel)
+	prologue.sound_toggled.connect(toggle_audio)
+	prologue.narration.state_changed.connect(on_voice_state)
+	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else CourtPresence.new() if use_court_presence else ImperialWords.new() if use_imperial_words else ImperialStage.new() if use_imperial_stage else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
+	canvas.add_child(rain_audience)
+	rain_audience.action_requested.connect(on_rain_action)
+	rain_audience.title_requested.connect(show_title)
+	rain_audience.sound_requested.connect(toggle_audio)
+	rain_audience.scan_requested.connect(on_rain_scan)
+	rain_audience.words_requested.connect(on_rain_words)
+	rain_audience.draft_requested.connect(on_rain_draft)
+	rain_audience.seal_requested.connect(on_rain_seal)
+	rain_audience.question_requested.connect(ask_action)
+	rain_audience.advance_requested.connect(advance_action)
+	rain_audience.voice.state_changed.connect(on_voice_state)
+	if rain_audience is CinematicPresence:rain_audience.emperor.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
 	if not saved.is_empty():
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 	audio_setup()
+	build_music_controls()
+	build_desktop_options()
 	show_title()
 	get_viewport().size_changed.connect(layout)
 	layout()
@@ -187,13 +241,16 @@ func build_title() -> void:
 	title_group = group(canvas)
 	label(title_group,"望 秦 社    /    架 空 历 史",Vector2(92,92),Vector2(600,32),17,JADE)
 	label(title_group,"大秦 · 2076",Vector2(88,175),Vector2(950,106),76)
-	label(title_group,"天下，是谁的天下",Vector2(95,294),Vector2(900,65),35,GOLD)
+	label(title_group,"天下，等你一句话",Vector2(95,294),Vector2(900,65),35,GOLD)
 	label(title_group,str(data["premise"]),Vector2(95,392),Vector2(715,110),24)
-	label(title_group,"四幕奏对 · 一道道有后果的命令\n读懂人，比看见数字更难。",Vector2(95,524),Vector2(750,70),19,MUTED)
-	button(title_group,"登御座，听第一份奏报 →",Vector2(92,630),Vector2(340,48),start_game,true).name = "StartCampaign"
+	label(title_group,"一份军报，两种真相。\n你开口之后，有人的命运会改变。",Vector2(95,524),Vector2(750,70),21,TEXT)
+	start_button = button(title_group,"开始故事 · 序章入殿 →",Vector2(92,630),Vector2(340,48),begin_prologue,true)
+	start_button.name = "StartCampaign"
 	button(title_group,"军粮首章",Vector2(465,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/imperial_chapter.tscn"))
 	button(title_group,"旧版沙盘",Vector2(660,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
-	label(title_group,"图片立绘与殿内演出 · 无须联网也可完整通关",Vector2(95,742),Vector2(1040,32),15,MUTED)
+	button(title_group,"故事前情",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
+	label(title_group,"对白自然接续，你可以随时打断、查证、下令。",Vector2(465,693),Vector2(850,34),18,GOLD)
+	label(title_group,"人物配音  ·  亲自问话  ·  你的命令，当场见效",Vector2(95,742),Vector2(1140,32),15,MUTED)
 
 func build_audience() -> void:
 	audience = group(canvas)
@@ -217,6 +274,13 @@ func build_audience() -> void:
 	edict_button.name = "OpenCampaignEdict"
 	button(audience,"案卷 · 已取得的证据",Vector2(1155,459),Vector2(238,42),open_evidence).name = "CampaignEvidence"
 	outside = label(audience,"",Vector2(42,610),Vector2(240,72),17,MUTED)
+	var guide_panel := panel(audience,Vector2(42,355),Vector2(247,140))
+	guide_panel.add_theme_stylebox_override("panel",style(Color(0.025,0.045,0.05,0.96),Color("#655a45"),0))
+	guide = group(guide_panel)
+	guide.custom_minimum_size = Vector2(245,138)
+	guide_title = label(guide,"",Vector2(12,8),Vector2(220,27),17,GOLD)
+	guide_text = label(guide,"",Vector2(12,41),Vector2(220,66),16)
+	button(guide,"收起引导",Vector2(112,105),Vector2(116,29),dismiss_guide).add_theme_font_size_override("font_size",14)
 	var subtitle_panel := panel(audience,Vector2(300,494),Vector2(830,193))
 	subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	subtitle_panel.add_theme_stylebox_override("panel",style(Color(0.02,0.03,0.035,0.91),Color("#6a5a40"),0))
@@ -226,8 +290,13 @@ func build_audience() -> void:
 	speaker.queue_free()
 	var body := group(subtitle_panel)
 	body.custom_minimum_size = Vector2(830,193)
-	speaker = label(body,"",Vector2(22,17),Vector2(785,28),17,JADE)
+	speaker = label(body,"",Vector2(22,17),Vector2(470,28),17,JADE)
+	voice_status = label(body,"",Vector2(560,17),Vector2(245,28),16,JADE)
+	voice_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle = label(body,"",Vector2(22,55),Vector2(785,114),24,TEXT)
+	button(audience,"重听台词",Vector2(1155,518),Vector2(112,36),replay_voice).name = "ReplayVoice"
+	voice_button = button(audience,"配音 开",Vector2(1280,518),Vector2(112,36),toggle_voice)
+	voice_button.name = "ToggleVoice"
 	for i in range(3):
 		var index := i
 		var b := button(audience,"",Vector2(300+i*280,707),Vector2(270,40),func(): ask_action(index))
@@ -336,6 +405,7 @@ func layout() -> void:
 	canvas.position = (size-BASE*factor)*0.5
 
 func _process(delta: float) -> void:
+	sync_soundtrack()
 	elapsed += delta
 	if not view.is_empty() and audience.visible:
 		actor.position.y = 75+sin(elapsed*1.4)*2.2
@@ -363,32 +433,83 @@ func _process(delta: float) -> void:
 		curve.queue_redraw()
 
 func show_title() -> void:
+	if is_instance_valid(desktop_options) and desktop_options.visible:close_desktop_options()
+	if is_instance_valid(music_controls) and music_controls.visible:close_music_controls()
 	cancel_dialogue()
+	if is_instance_valid(rain_audience):
+		rain_audience.close()
+	if is_instance_valid(prologue):
+		prologue.close()
+	if is_instance_valid(character_voice):
+		character_voice.stop()
 	close_modals()
 	title_group.show()
 	audience.hide()
 	result_group.hide()
 	ending_group.hide()
-	background.texture = load("res://assets/cinematic/palace.jpg") if ResourceLoader.exists("res://assets/cinematic/palace.jpg") else load("res://assets/textures/bg_xianyang_desk.jpg")
+	background.texture = load("res://assets/presence/presence.jpg") if ResourceLoader.exists("res://assets/presence/presence.jpg") else load("res://assets/cinematic/palace.jpg")
+	start_button.text = "继续序章 →" if presentation.get("intro_active",false) else "开始故事 · 序章入殿 →"
 	if not saved.is_empty() and not title_group.has_node("ContinueCampaign"):
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 
-func start_game() -> void:
+func begin_prologue() -> void:
+	open_prologue(false,int(presentation.get("intro_page",0)) if presentation.get("intro_active",false) else 0)
+
+func replay_prologue() -> void:
+	open_prologue(true,0)
+
+func open_prologue(replay: bool, page: int) -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
 	cancel_dialogue()
+	rain_audience.close()
+	character_voice.stop()
+	close_modals()
+	title_group.hide()
+	audience.hide()
+	result_group.hide()
+	ending_group.hide()
+	intro_replay = replay
+	prologue.narration.set_enabled(voice_enabled)
+	prologue.set_muted(muted)
+	prologue.open(page,replay)
+
+func on_prologue_panel(page: int) -> void:
+	if not intro_replay:
+		presentation["intro_active"] = true
+		presentation["intro_page"] = page
+		write_presentation()
+
+func finish_prologue() -> void:
+	if intro_replay:
+		show_title()
+		return
+	presentation["intro_active"] = false
+	presentation["intro_page"] = 0
+	presentation["guide_dismissed"] = false
+	write_presentation()
+	start_game()
+
+func start_game() -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
+	cancel_dialogue()
+	prologue.close()
+	rain_audience.close()
+	rain_audience.reset_navigation()
 	last_scene = -1
+	last_dialogue = ""
 	core.start(data)
 	title_group.hide()
 	play("res://assets/audio/sfx_turn_chime.wav")
 
 func resume_game() -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
+	prologue.close()
+	last_dialogue = ""
 	if not core.restore(data,saved):
 		notify("上次记录不完整，保留旧记录并开启新局。")
 		start_game()
 		return
 	title_group.hide()
-	if view["phase"] == "audience" and not view["draft"].is_empty():
-		selected = str(view["draft"]["choice"])
-		open_edict()
 
 func on_change(value: Dictionary) -> void:
 	view = value
@@ -396,6 +517,16 @@ func on_change(value: Dictionary) -> void:
 	refresh()
 
 func refresh() -> void:
+	if view["phase"] != "ending":
+		title_group.hide()
+		audience.hide()
+		result_group.hide()
+		ending_group.hide()
+		character_voice.stop()
+		close_modals()
+		rain_audience.render(view,core)
+		return
+	rain_audience.close()
 	var scene := core.current_scene()
 	var npc: Dictionary = data["actors"][scene["actor"]]
 	audience.visible = view["phase"] == "audience"
@@ -431,6 +562,10 @@ func refresh() -> void:
 		subtitle.text = subtitle_text
 		typing = 0
 		subtitle.visible_characters = 0
+		if view["phase"] == "audience":
+			speak_current()
+	if view["phase"] != "audience" and is_instance_valid(character_voice):
+		character_voice.stop()
 	if view["phase"] == "result":
 		background.texture = load(scene["background"])
 		var event: Dictionary = view["history"][-1]
@@ -444,6 +579,80 @@ func refresh() -> void:
 		refresh_ending()
 	if is_instance_valid(uprising):
 		uprising.volume_db = -16 if view["atmosphere"] == "unrest" else -28 if view["atmosphere"] == "strained" else -60
+	refresh_guide()
+
+func on_rain_action(index: int, revision: int) -> void:
+	cancel_dialogue()
+	var result := core.act(index,revision)
+	if not result["ok"]: notify(result["error"])
+
+func on_rain_scan() -> void:
+	cancel_dialogue()
+	var result := core.scan()
+	if result["ok"]:
+		rain_audience.say_reply("terminal",str(result["reply"]))
+	else:
+		notify(result["error"])
+
+func on_rain_words(text: String) -> void:
+	cancel_dialogue()
+	if use_imperial_words:
+		if rain_audience.offer_words(text):return
+		# Unmatched conversation never runs the old keyword-to-action shortcut.
+		request_free_words(text,str(core.current_beat()["text"]) if core.active() else "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。")
+		return
+	var result := core.local_reply(text)
+	if not result.get("ok",false):
+		notify(result.get("error","请继续眼前的质询。"))
+	elif result.get("open_edict",false):
+		rain_audience.open_decree()
+	elif result.get("free",false):
+		request_free_words(text,str(result["reply"]))
+	elif result.has("reply"):
+		rain_audience.say_reply("terminal" if result.has("verdict") else str(core.current_beat()["actor"] if core.active() else core.current_scene()["actor"]),str(result["reply"]))
+
+func request_free_words(text: String,fallback: String) -> void:
+	expected_revision = int(view["revision"])
+	pending_words = text
+	if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(true)
+	active_request = dialogue_client.request_reply(text,core.dialogue_context(),fallback)
+
+func on_rain_draft(choice_id: String) -> void:
+	cancel_dialogue()
+	var result := core.propose(choice_id)
+	if not result["ok"]: notify(result["error"])
+	else: rain_audience.open_decree()
+
+func on_rain_seal(operation_id: String, revision: int) -> void:
+	cancel_dialogue()
+	var result := core.confirm(operation_id,revision)
+	if not result["ok"]: notify(result["error"])
+	elif not result.get("replayed",false): play("res://assets/audio/sfx_strike.wav")
+
+func refresh_guide() -> void:
+	guide.get_parent().visible = view.get("phase","") == "audience" and int(view.get("scene_index",-1)) == 0 and not presentation.get("guide_dismissed",false)
+	guide_focus = Rect2()
+	if not guide.get_parent().visible:
+		return
+	objective.text = "眼前的事\n赵明要三百石粮出征。\n你要判断：粮能不能送到？"
+	var known: Array = view["known"]
+	if not known.has("west_receipt"):
+		guide_title.text = "第一问 · 问清来处"
+		guide_text.text = "先听完奏报。\n点第一句：九成从何而来？"
+		guide_focus = Rect2(298,705,274,44)
+	elif not known.has("west_road"):
+		guide_title.text = "第二问 · 对照新路"
+		guide_text.text = "旧表不是今日实测。\n点第二句，呈上新路报。"
+		guide_focus = Rect2(578,705,274,44)
+	else:
+		guide_title.text = "由你裁决 · 展诏"
+		guide_text.text = "新路报已经查明。\n展诏看代价，想好再盖玺。"
+		guide_focus = Rect2(1153,376,242,65)
+
+func dismiss_guide() -> void:
+	presentation["guide_dismissed"] = true
+	write_presentation()
+	refresh_guide()
 
 func ask_action(index: int) -> void:
 	cancel_dialogue()
@@ -463,6 +672,7 @@ func scan_action() -> void:
 
 func open_edict() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	if view.get("phase","") != "audience":
 		return
 	shade.show()
@@ -527,6 +737,7 @@ func advance_action() -> void:
 
 func open_evidence() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	for child in detail_rows.get_children():
 		detail_rows.remove_child(child)
 		child.queue_free()
@@ -556,6 +767,7 @@ func close_modals() -> void:
 
 func submit_words() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	var text := words.text.strip_edges()
 	var result := core.local_reply(text)
 	if not result.get("ok",false):
@@ -576,45 +788,87 @@ func on_model_reply(id: int,reply: String,_source: String) -> void:
 		return
 	active_request = 0
 	submit_button.text = "朕问"
-	core.record_reply(pending_words,reply,expected_revision)
+	if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(false)
+	if not core.record_reply(pending_words,reply,expected_revision):return
+	if rain_audience.visible:
+		rain_audience.say_reply(str(core.current_beat()["actor"] if core.active() else core.current_scene()["actor"]),reply)
 
 func cancel_dialogue() -> void:
 	if is_instance_valid(dialogue_client):
 		dialogue_client.cancel()
 	active_request = 0
+	if is_instance_valid(rain_audience) and rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(false)
 	if is_instance_valid(submit_button):
 		submit_button.text = "朕问"
 
 func notify(text: String) -> void:
+	if is_instance_valid(rain_audience) and rain_audience.visible:
+		rain_audience.show_message(text)
+		return
 	toast.text = text
 	toast.show()
 	notify_left = 3.0
 
 func read_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if FileAccess.file_exists(campaign_path()):
+		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(campaign_path()))
 		if value is Dictionary:
 			saved = value
 	if OS.has_feature("web"):
-		var text: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(STORAGE),true)
+		var text: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(campaign_storage()),true)
 		if text is String and not text.is_empty():
 			var value: Variant = JSON.parse_string(text)
 			if value is Dictionary and float(value.get("_saved_at",0)) >= float(saved.get("_saved_at",0)):
 				saved = value
+
+func read_presentation() -> void:
+	var raw := FileAccess.get_file_as_string(presentation_path()) if FileAccess.file_exists(presentation_path()) else ""
+	var local: Variant = JSON.parse_string(raw) if not raw.is_empty() else null
+	if local is Dictionary and local.get("schema") == 1:
+		presentation.merge(local,true)
+	if OS.has_feature("web"):
+		var browser: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(presentation_storage()),true)
+		if browser is String and not browser.is_empty():
+			var value: Variant = JSON.parse_string(browser)
+			if value is Dictionary and value.get("schema") == 1 and float(value.get("_saved_at",0)) >= float(presentation.get("_saved_at",0)):
+				presentation.merge(value,true)
+
+func write_presentation() -> void:
+	presentation["_saved_at"] = Time.get_unix_time_from_system()
+	var serialized := JSON.stringify(presentation)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);}catch(e){}})()" % [JSON.stringify(presentation_storage()),JSON.stringify(serialized)],true)
+	var file := FileAccess.open(presentation_path()+".tmp",FileAccess.WRITE)
+	if file:
+		file.store_string(serialized)
+		file.close()
+		DirAccess.rename_absolute(presentation_path()+".tmp",presentation_path())
 
 func save_game() -> void:
 	saved = core.export_save()
 	saved["_saved_at"] = Time.get_unix_time_from_system()
 	var serialized := JSON.stringify(saved)
 	if OS.has_feature("web"):
-		var ok: Variant = JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true;}catch(e){return false;}})()" % [JSON.stringify(STORAGE),JSON.stringify(serialized)],true)
+		var ok: Variant = JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true;}catch(e){return false;}})()" % [JSON.stringify(campaign_storage()),JSON.stringify(serialized)],true)
 		if not ok:
 			notify("浏览器不允许即时存档，请开启站点存储后再刷新。")
-	var file := FileAccess.open(SAVE_PATH+".tmp",FileAccess.WRITE)
+	var file := FileAccess.open(campaign_path()+".tmp",FileAccess.WRITE)
 	if file:
 		file.store_string(serialized)
 		file.close()
-		DirAccess.rename_absolute(SAVE_PATH+".tmp",SAVE_PATH)
+		DirAccess.rename_absolute(campaign_path()+".tmp",campaign_path())
+
+func campaign_path() -> String:
+	return "user://agency_campaign_v2.json" if experimental_experience else SAVE_PATH
+
+func campaign_storage() -> String:
+	return "qin.agency.campaign.v2" if experimental_experience else STORAGE
+
+func presentation_path() -> String:
+	return "user://agency_presentation_v1.json" if experimental_experience else PRESENTATION_PATH
+
+func presentation_storage() -> String:
+	return "qin.agency.presentation.v1" if experimental_experience else PRESENTATION_STORAGE
 
 func refresh_ending() -> void:
 	var ending: Dictionary = view["ending"]
@@ -671,16 +925,15 @@ func draw_atmosphere() -> void:
 			var pulse := sin(float(i)*0.6+elapsed*12)*4+exp(-pow(fmod(float(i)+elapsed*25,30)-14,2))*30
 			points.append(Vector2(x,465-pulse))
 		canvas.draw_polyline(points,JADE,1.5,true)
+	if guide_focus.has_area() and not shade.visible:
+		canvas.draw_rect(guide_focus,Color(0.85,0.72,0.46,0.5+sin(elapsed*3)*0.25),false,2.0)
 
 func audio_setup() -> void:
+	soundtrack=ImperialSoundtrack.new()
+	soundtrack.settings_namespace="agency" if experimental_experience else ""
+	add_child(soundtrack)
 	if DisplayServer.get_name() == "headless":
 		return
-	ambience = AudioStreamPlayer.new()
-	ambience.stream = preload("res://assets/audio/bgm_ambient.wav")
-	ambience.volume_db = -25
-	add_child(ambience)
-	ambience.finished.connect(func(): if not muted: ambience.play())
-	ambience.play()
 	uprising = AudioStreamPlayer.new()
 	uprising.stream = preload("res://assets/audio/sfx_uprising_loop.wav")
 	uprising.volume_db = -60
@@ -699,15 +952,167 @@ func play(path: String) -> void:
 
 func toggle_audio() -> void:
 	muted = not muted
-	for player in [ambience,uprising]:
+	for player in [uprising,effects]:
 		if is_instance_valid(player):
 			player.stream_paused = muted
+	if is_instance_valid(character_voice):
+		character_voice.mute(muted)
+	if is_instance_valid(prologue):
+		prologue.set_muted(muted)
+	if is_instance_valid(rain_audience):
+		rain_audience.set_muted(muted)
+	if is_instance_valid(soundtrack):soundtrack.set_muted(muted)
 	notify("殿内声音已关闭" if muted else "殿内声音已开启")
 
+func speak_current() -> void:
+	if not is_instance_valid(character_voice) or view.get("phase","") != "audience":
+		return
+	var message: Dictionary = view["dialogue"][-1]
+	var actor_id: String = "terminal" if str(message["speaker"]).begins_with("2076") else str(core.current_scene()["actor"])
+	character_voice.say(actor_id,str(message["text"]))
+
+func replay_voice() -> void:
+	speak_current()
+
+func toggle_voice() -> void:
+	voice_enabled = not voice_enabled
+	character_voice.set_enabled(voice_enabled)
+	voice_button.text = "配音 开" if voice_enabled else "配音 关"
+	if voice_enabled:
+		speak_current()
+	else:
+		voice_status.text = "配音已关闭"
+
+func on_voice_state(status: String) -> void:
+	if not is_instance_valid(voice_status):
+		return
+	voice_status.text = {"playing":"人物配音中","loading":"配音准备中","muted":"声音已静音","unavailable":"当前配音暂不可用","idle":""}.get(status,"")
+
+func sync_soundtrack() -> void:
+	if not is_instance_valid(soundtrack):return
+	if is_instance_valid(music_controls) and music_controls.visible:
+		if music_owner=="prologue" and prologue.visible and not prologue.paused:prologue.toggle_pause()
+		elif music_owner=="audience" and rain_audience.visible and not rain_audience.paused:rain_audience.toggle_pause()
+	var voices: Array=[character_voice,prologue.narration,rain_audience.voice]
+	if rain_audience is CinematicPresence:voices.append(rain_audience.emperor)
+	var speaking_now:=false
+	for channel in voices:
+		if is_instance_valid(channel) and is_instance_valid(channel.player) and channel.player.playing and not channel.player.stream_paused:
+			speaking_now=true
+	soundtrack.set_speaking(speaking_now)
+	var scene_paused: bool=(prologue.visible and prologue.paused) or (rain_audience.visible and rain_audience.paused)
+	soundtrack.set_paused(scene_paused and not music_controls.visible)
+	for player in [uprising,effects]:
+		if is_instance_valid(player):player.stream_paused=muted or scene_paused
+	var context: String="court"
+	if rain_audience.visible and (rain_audience.paper.visible or view.get("phase","")=="result"):context="command"
+	elif ending_group.visible and view.get("ending",{}).get("code","")=="guardian":context="command"
+	if not preview_context.is_empty():context=preview_context
+	soundtrack.set_context(context)
+	if OS.has_feature("web") and is_instance_valid(music_controls):
+		JavaScriptBridge.eval("window.qinMusicControls=%s;" % JSON.stringify({"visible":music_controls.visible,"preview":preview_context,"owner":music_owner,"owner_was_paused":owner_was_paused}),true)
+
+func build_music_controls() -> void:
+	music_entry=button(canvas,"音乐",Vector2(871,29),Vector2(108,38),open_music_controls)
+	music_entry.name="OpenMusic"
+	music_entry.z_index=20
+	music_controls=MusicControls.new()
+	music_controls.z_index=21
+	canvas.add_child(music_controls)
+	music_controls.close_requested.connect(close_music_controls)
+	music_controls.preview_requested.connect(preview_music)
+	music_controls.global_sound_requested.connect(toggle_audio)
+
+func open_music_controls() -> void:
+	if music_controls.visible:return
+	soundtrack.unlock()
+	preview_context=soundtrack.requested
+	music_owner="prologue" if prologue.visible else "audience" if rain_audience.visible else ""
+	owner_was_paused=prologue.paused if music_owner=="prologue" else rain_audience.paused if music_owner=="audience" else false
+	if not owner_was_paused:
+		if music_owner=="prologue":prologue.toggle_pause()
+		elif music_owner=="audience":rain_audience.toggle_pause()
+	music_controls.open(soundtrack)
+	sync_soundtrack()
+
+func close_music_controls() -> void:
+	if not is_instance_valid(music_controls) or not music_controls.visible:return
+	music_controls.hide()
+	preview_context=""
+	if not owner_was_paused:
+		if music_owner=="prologue" and prologue.visible and prologue.paused:prologue.toggle_pause()
+		elif music_owner=="audience" and rain_audience.visible and rain_audience.paused:rain_audience.toggle_pause()
+	music_owner=""
+	sync_soundtrack()
+
+func preview_music(track: String) -> void:
+	if not music_controls.visible:return
+	preview_context=track
+	soundtrack.set_music_enabled(true)
+	if soundtrack.volume_percent<=0:soundtrack.set_volume(75)
+	if muted:toggle_audio()
+	soundtrack.set_context(track)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
+	if is_instance_valid(rain_audience) and rain_audience.visible:
+		return
+	if is_instance_valid(prologue) and prologue.visible:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		cancel_dialogue()
 		close_modals()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if audience.visible and not edict_modal.visible and not evidence_modal.visible:
 			subtitle.visible_characters = -1
+
+func build_desktop_options() -> void:
+	if OS.has_feature("web"):return
+	button(title_group,"游玩设置  ·  F11 全屏",Vector2(1080,85),Vector2(300,44),open_desktop_options)
+	desktop_options=DesktopOptions.new()
+	desktop_options.z_index=25
+	canvas.add_child(desktop_options)
+	desktop_options.close_requested.connect(close_desktop_options)
+	desktop_options.online_changed.connect(func(value: bool):
+		cancel_dialogue()
+		get_node("/root/GameConnection").set_online(value)
+		desktop_options.refresh()
+	)
+	desktop_options.fullscreen_requested.connect(toggle_fullscreen)
+	if rain_audience is CinematicPresence:
+		rain_audience.menu.size.y+=54
+		(rain_audience.menu.get_child(0) as Control).size=rain_audience.menu.size
+		rain_audience.button_at(rain_audience.menu,"游玩设置  ·  F11",Vector2(14,rain_audience.menu.size.y-52),Vector2(237,40),func():rain_audience.menu.hide();open_desktop_options())
+	var build_info: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/build.json")) if FileAccess.file_exists("res://data/build.json") else {}
+	var package_info:=OS.get_executable_path().get_base_dir().path_join("build.json")
+	if FileAccess.file_exists(package_info):
+		var package: Variant=JSON.parse_string(FileAccess.get_file_as_string(package_info))
+		if package is Dictionary:build_info=package
+	var version_text: String=str(build_info.get("label","体验探索"))+" · Windows x64" if build_info is Dictionary else "体验探索 · Windows x64"
+	if build_info is Dictionary and build_info.has("source_head"):version_text+=" · "+str(build_info["source_head"]).left(7)
+	label(title_group,version_text,Vector2(1080,139),Vector2(300,31),14,MUTED)
+
+func open_desktop_options() -> void:
+	if not is_instance_valid(desktop_options):return
+	options_owner="prologue" if prologue.visible else "audience" if rain_audience.visible else ""
+	options_was_paused=prologue.paused if options_owner=="prologue" else rain_audience.paused if options_owner=="audience" else false
+	if not options_was_paused:
+		if options_owner=="prologue":prologue.toggle_pause()
+		elif options_owner=="audience":rain_audience.toggle_pause()
+	desktop_options.refresh()
+	desktop_options.show()
+
+func close_desktop_options() -> void:
+	if not is_instance_valid(desktop_options) or not desktop_options.visible:return
+	desktop_options.hide()
+	if not options_was_paused:
+		if options_owner=="prologue" and prologue.paused:prologue.toggle_pause()
+		elif options_owner=="audience" and rain_audience.paused:rain_audience.toggle_pause()
+	options_owner=""
+
+func toggle_fullscreen() -> void:
+	if OS.has_feature("web"):return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)

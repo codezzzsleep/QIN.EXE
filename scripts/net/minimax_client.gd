@@ -9,6 +9,7 @@ var fallback_reply := ""
 func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 14.0
+	GameService.configure(http)
 	add_child(http)
 	http.request_completed.connect(_completed)
 
@@ -22,11 +23,7 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 	cancel()
 	pending_id = sequence
 	fallback_reply = fallback
-	var endpoint := ""
-	if OS.has_feature("web"):
-		var origin: Variant = JavaScriptBridge.eval("window.location.origin",true)
-		if origin is String:
-			endpoint = origin+"/api/dialogue"
+	var endpoint: String = get_node("/root/GameConnection").endpoint("dialogue")
 	if endpoint.is_empty():
 		finish_local.call_deferred(pending_id)
 	else:
@@ -38,6 +35,7 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 func finish_local(id: int) -> void:
 	if pending_id == id:
 		pending_id = 0
+		get_node("/root/GameConnection").report_source("local")
 		reply_ready.emit(id,fallback_reply,"local")
 
 static func validated_reply(payload: Variant) -> String:
@@ -59,4 +57,6 @@ func _completed(result: int, status: int, _headers: PackedStringArray, body: Pac
 	var reply := ""
 	if result == HTTPRequest.RESULT_SUCCESS and status == 200 and body.size() <= 8192:
 		reply = validated_reply(JSON.parse_string(body.get_string_from_utf8()))
-	reply_ready.emit(id,reply if not reply.is_empty() else fallback_reply,"model" if not reply.is_empty() else "local")
+	var source: String="model" if not reply.is_empty() else "local"
+	get_node("/root/GameConnection").report_source(source)
+	reply_ready.emit(id,reply if not reply.is_empty() else fallback_reply,source)

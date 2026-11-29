@@ -2,11 +2,17 @@
 
 > 参赛队伍：望秦社 · [2026 开源游戏开发大赛（OSGJ）](https://2026gamejam.osgame.org/) · 主题「守·望」
 
+当前默认体验是[御前演出](docs/CINEMATIC_PRESENCE.md)：人物自然接话，你可以随时打断；亲自查验眼前的凭据，再在御案定令。首幕沿用[雨夜军报](docs/RAIN_NIGHT_AUDIENCE.md)的故事与三种真实后果。
+
+新游戏先进入五幅带配音的连环画序章，交代秦始皇、2076视界与命令的代价，再引入赵明的第一份奏报。可暂停、翻页、跳过、重看和刷新恢复；首幕引导随真实追问推进，详见 [四幕玩法](docs/CINEMATIC_CAMPAIGN.md)。
+
+游戏已接入两首生成配乐：序章与朝堂使用《Bronze Decree》，御案与发令使用《Imperial Decree》。点击右上方“音乐”即可单独试听两首并调节音量，设置会保存。切场和循环交叉淡化，旁白、群臣和皇帝开口时音乐自动压低；暂停和静音同时作用于音乐。原始任务与音轨指纹见 [配乐来源](assets/audio/score/provenance.json)。
+
 ## 当前分支：秦始皇的四幕御前奏对
 
 你就是拥有2076视界的秦始皇。从玉门外的捷报、雨季里的病营，到大泽乡的沉默与终端的永久授权，四次奏对会决定谁掌握天下最后一道命令。
 
-- **电影式图片舞台**：全屏殿景、3:4人物立绘、字幕、扫描与盖玺动效，复用已有音轨；这一轮没有生成视频。
+- **人物演出与皇帝回应**：写实静态镜头交代君臣关系；衔接对白自然接续，关键选择留给玩家。皇帝会说出选定的回应，臣子再接话；你可以暂停、重听或亲自开口。
 - **奏报可以被查证**：每幕三条追问、已知案卷和一次有限扫描。人物有自己的动机，纸面上的安然不等于人心归附。
 - **诏令才执行**：先展诏、选定承办与代价、检视，再盖玺。自由回复不能改写粮数与疆域，重试或刷新不会重复结算。
 - **四种真正的终局**：明君、暴君、起义与终端夺舍；最后才揭示累计支持曲线和逐幕识人真相。
@@ -28,8 +34,12 @@
 
 * Windows 本机直接双击 `run_game.cmd` 自动导入资源并运行（支持 `D:\Tools\Godot`、`PATH` 或 `GODOT_EXE` 环境变量）。
 * 或使用 **Godot 4.2+** 打开 `project.godot` 按 `F5` 运行。
-* **首章操作**：点击召见、问话和证据按钮；输入后按 `Enter` 或点击“朕问”。诏令先检视再盖玺，`Esc` 关闭弹窗。
+* **御前操作**：点击回应与物件，`/` 亲自开口，`Esc` 收起当前面板或暂停；`Space` 跳过衔接对白。诏令先检视，再按住盖玺约0.9秒正式颁布，松开可取消。明确选项始终由玩家决定。
 * **旧版卡牌快捷键**：`1 / 2 / 3` 选用手牌 · `R` 刷新终端 · `L` 查看机要战录 · `H` 推演简则 · `Esc` 取消瞄准/关闭弹窗；点击沙盘发光点弹出就地进攻牌，双击快速出兵。
+
+Windows 桌面版默认离线，固定剧情配音和两首音乐已随包提供。可在“游玩设置”开启 AI 人物问答，使用现有游戏服务处理自由问话与新增回复配音；无网络或服务超时时回退本地回复，仍可完成剧情。客户端不需要填写模型密钥。`F11` 可切换全屏。
+
+部署时可用 `QIN_API_ORIGIN` 覆盖服务地址，兼容已有 `QIN_SERVICE_URL` 设置；`QIN_SERVICE_URL=offline` 可强制离线。需要代理时可设置 `QIN_SERVICE_PROXY=http://127.0.0.1:7890`。Web 版继续使用页面同源服务。Windows 打包说明见 [docs/WINDOWS_PREVIEW.md](docs/WINDOWS_PREVIEW.md)。
 
 ## 浏览器试玩（本地 Web 版）
 
@@ -67,7 +77,13 @@ godot --headless --path . -s res://tests/run_chapter_tests.gd
 
 ```bash
 godot --headless --path . -s res://tests/run_scenario_tests.gd
+godot --headless --path . -s res://tests/run_presence_tests.gd
+godot --headless --path . -s res://tests/run_palace_tests.gd
+godot --headless --path . -s res://tests/run_rain_audience_tests.gd
+godot --headless --path . -s res://tests/run_voice_tests.gd
+godot --headless --path . -s res://tests/run_prologue_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py
+python3 -m unittest discover -s tests -p test_speech_service.py
 ```
 
 以下 49 条旧版用例覆盖基础模式；不能据此认为战术模式的争辩、全部羁绊和终端 Boss 已完整验收。
@@ -83,4 +99,4 @@ python3 -m unittest discover -s tests -p test_dialogue_proxy.py
 
 ## 许可与素材来源
 
-项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md) 和 [assets/cinematic/provenance.json](assets/cinematic/provenance.json)。MIT声明不改变另行标明的第三方许可。
+项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片、人物配音与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md)、[图片来源](assets/cinematic/provenance.json) 和 [语音来源](assets/voices/provenance.json)。MIT声明不改变另行标明的第三方许可。

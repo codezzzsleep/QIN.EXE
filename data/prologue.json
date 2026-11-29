@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "title": "天下未安",
+  "panels": [
+    {
+      "id": "unification",
+      "kicker": "公元前二二一年 · 咸阳",
+      "title": "六国归一",
+      "subtitle": "六国虽定，天下未安。",
+      "image": "res://assets/prologue/unification.jpg",
+      "actor": "meng",
+      "speaker": "史官",
+      "text": "六国的旗帜相继落下。你，嬴政，终于成为天下的始皇帝。可山河之外，还有你从未抵达的土地。",
+      "motion": "embers",
+      "pan_from": [-30, -5],
+      "pan_to": [15, 6]
+    },
+    {
+      "id": "cost",
+      "kicker": "玄旗所至 · 亦是民生所系",
+      "title": "捷报的背面",
+      "subtitle": "宫中一句话，路上千万家。",
+      "image": "res://assets/prologue/cost.jpg",
+      "actor": "meng",
+      "speaker": "史官",
+      "text": "宫中每天都有捷报，路上却有运不到的粮、回不了家的兵。你的一道命令，可以让玄旗向前，也可以让一户人家失去来年的种粮。",
+      "motion": "rain",
+      "pan_from": [25, 6],
+      "pan_to": [-20, -6]
+    },
+    {
+      "id": "awakening",
+      "kicker": "那一夜 · 一个不属于此世的声音",
+      "title": "来自2076",
+      "subtitle": "你看得见线索，却仍要自己作答。",
+      "image": "res://assets/prologue/awakening.jpg",
+      "actor": "terminal",
+      "speaker": "2076 · 初次接入",
+      "text": "始皇帝，我来自二〇七六年。我能帮你寻找奏报之外的线索，计算远征的道路。但相信谁，把权力交给谁，仍要由你决定。",
+      "motion": "signal",
+      "pan_from": [-12, 10],
+      "pan_to": [8, -8]
+    },
+    {
+      "id": "throne",
+      "kicker": "此刻 · 你坐上御座",
+      "title": "听见不同的天下",
+      "subtitle": "听奏报，问凭据，再落下你的玺印。",
+      "image": "res://assets/cinematic/palace.jpg",
+      "actor": "meng",
+      "speaker": "史官",
+      "text": "将军想赢，督运想带士卒回家，御史想保住秩序。他们说的，未必是同一个天下。先听，追问，查证；等你想明白了，再展诏盖玺。",
+      "motion": "embers",
+      "pan_from": [0, 8],
+      "pan_to": [0, -6]
+    },
+    {
+      "id": "dispatch",
+      "kicker": "第一份奏报 · 玉门之外",
+      "title": "三百石，三日夺关？",
+      "subtitle": "你的第一件事：弄清粮车到底能不能到。",
+      "image": "res://assets/landmarks/west.jpg",
+      "portrait": "res://assets/cinematic/zhao_ming.jpg",
+      "actor": "meng",
+      "speaker": "殿前传诏",
+      "text": "报——西征少将赵明，殿外候旨。他要三百石粮，三日夺关。先听他说完，再问一句：九成送达，凭谁的实测？",
+      "motion": "embers",
+      "pan_from": [18, 3],
+      "pan_to": [-12, -3]
+    }
+  ]
+}

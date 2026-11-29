@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "title": "雨夜军报",
+  "beats": {
+    "arrival": {
+      "shot": "hall",
+      "actor": "meng",
+      "text": "殿门未闭，雨已经追到御案前。西征军还在等你的第一道命令。",
+      "actions": [
+        {
+          "label": "拿起案上的军报",
+          "to": "petition",
+          "verbs": [
+            "军报",
+            "拿起",
+            "奏报"
+          ]
+        }
+      ],
+      "speaker": "雨夜 · 咸阳",
+      "prop": "dispatch"
+    },
+    "petition": {
+      "shot": "zhao",
+      "actor": "zhao",
+      "text": "陛下，只要三百石。三日，臣把谷口交给您。诸部一旦会盟，这个机会就没有了。",
+      "actions": [
+        {
+          "label": "粮道，谁替你作保？",
+          "to": "guarantee",
+          "verbs": [
+            "粮道",
+            "作保",
+            "凭什么"
+          ]
+        },
+        {
+          "label": "先让他说完。",
+          "to": "confidence",
+          "verbs": [
+            "说完",
+            "继续"
+          ]
+        }
+      ]
+    },
+    "confidence": {
+      "shot": "zhao",
+      "actor": "zhao",
+      "text": "上月督运表写得清楚：九成送达。臣愿拿自己的前程，换陛下这一次信任。",
+      "actions": [
+        {
+          "label": "把那份督运表拿近。",
+          "to": "guarantee",
+          "verbs": [
+            "表",
+            "九成",
+            "凭据"
+          ]
+        }
+      ]
+    },
+    "guarantee": {
+      "shot": "zhao",
+      "actor": "zhao",
+      "text": "是督运署的旧表。臣的斥候到了河岸，尚未逐车……",
+      "actions": [
+        {
+          "label": "殿外是谁？让他进来。",
+          "to": "interruption",
+          "verbs": [
+            "谁",
+            "进来"
+          ]
+        }
+      ],
+      "direction": "赵明的话停在“逐车”。殿门外，另一人没有退下。"
+    },
+    "interruption": {
+      "shot": "confrontation",
+      "actor": "meng",
+      "text": "臣蒙毅，请将军先读这一行。不是九成。上一批三百石，到营只有一百六十五石。",
+      "actions": [
+        {
+          "label": "接过那本湿透的签收簿。",
+          "to": "ledger",
+          "verbs": [
+            "签收",
+            "接过",
+            "实测",
+            "粮"
+          ]
+        }
+      ],
+      "direction": "蒙毅没有看赵明。他把竹简上的雨水擦开。"
+    },
+    "ledger": {
+      "shot": "confrontation",
+      "actor": "meng",
+      "text": "这里是前营一车一车签的名字。纸上的九成，填不进士卒的碗。",
+      "actions": [
+        {
+          "label": "指出“实收一百六十五石”。",
+          "to": "caught",
+          "reveals": [
+            "west_receipt"
+          ],
+          "question": "source",
+          "verbs": [
+            "实收",
+            "一百六十五",
+            "165",
+            "指出"
+          ]
+        },
+        {
+          "label": "请赵明自己对照两份粮数。",
+          "to": "caught",
+          "reveals": [
+            "west_receipt"
+          ],
+          "question": "source",
+          "verbs": [
+            "对照",
+            "三百",
+            "300"
+          ]
+        }
+      ],
+      "prop": "receipt"
+    },
+    "caught": {
+      "shot": "zhao_doubt",
+      "actor": "zhao",
+      "text": "那是上一批的损耗。这一次……臣以为旧桥已经修好了。",
+      "actions": [
+        {
+          "label": "当着督运的面，把话说清楚。",
+          "to": "public_admission",
+          "treatment": "public",
+          "verbs": [
+            "当众",
+            "说清",
+            "责问",
+            "旧表"
+          ]
+        },
+        {
+          "label": "放低声音：给你一次重报的机会。",
+          "to": "private_admission",
+          "treatment": "private",
+          "verbs": [
+            "机会",
+            "重报",
+            "放低",
+            "补救"
+          ]
+        }
+      ],
+      "direction": "他握住军报的手慢慢松开。你要怎样接住这句“以为”？"
+    },
+    "public_admission": {
+      "shot": "zhao_doubt",
+      "actor": "zhao",
+      "text": "是臣失察。臣没有去过那座桥，却把旧表写成今日的把握。请把这一句也记进军报。",
+      "actions": [
+        {
+          "label": "错处记下。新路报呢？",
+          "to": "road_offer",
+          "verbs": [
+            "路",
+            "桥",
+            "记下"
+          ]
+        }
+      ],
+      "direction": "赵明看了一眼蒙毅，随后直起身，逐字说完。"
+    },
+    "private_admission": {
+      "shot": "zhao_doubt",
+      "actor": "zhao",
+      "text": "陛下愿意听，臣就不再拿前程作保。请让臣把新路查清，再把自己的名字签在实收后面。",
+      "actions": [
+        {
+          "label": "面子留给你。凭据仍要呈上。",
+          "to": "road_offer",
+          "verbs": [
+            "路",
+            "凭据",
+            "呈上"
+          ]
+        }
+      ],
+      "direction": "他重新抬眼，这一次没有再催你准战。"
+    },
+    "road_offer": {
+      "shot": "meng",
+      "actor": "meng",
+      "text": "臣带了今日的新路报。旧桥断了半幅。绕高地，三百石能到二百五十五；修桥两日，能到二百七十。",
+      "actions": [
+        {
+          "label": "展开路报，看哪条路能养活前营。",
+          "to": "route",
+          "verbs": [
+            "展开",
+            "路",
+            "高地",
+            "桥"
+          ]
+        }
+      ]
+    },
+    "route": {
+      "shot": "hall",
+      "actor": "meng",
+      "text": "前营最低要二百一十石。粮可以算明白，时间也不能抹掉：两日后诸部合兵，谷口就不是今日的谷口了。",
+      "actions": [
+        {
+          "label": "让赵明自己提出能守住的底线。",
+          "to": "price",
+          "reveals": [
+            "west_road",
+            "west_plan"
+          ],
+          "question": "road",
+          "verbs": [
+            "底线",
+            "赵明",
+            "二百一十",
+            "210"
+          ]
+        },
+        {
+          "label": "朕看清了，把新路报留在诏书旁。",
+          "to": "price",
+          "reveals": [
+            "west_road",
+            "west_plan"
+          ],
+          "question": "road",
+          "verbs": [
+            "看清",
+            "留下",
+            "诏书"
+          ]
+        }
+      ],
+      "prop": "route",
+      "route_note": "高地绕行也须两日，不能赶在会盟前到谷口。"
+    },
+    "price": {
+      "shot": "zhao_doubt",
+      "actor": "zhao",
+      "text": "臣可以等两日，也可以今夜走。但若今夜只有一百六十五石到营，缺口从哪里补，臣不能再装作不知道。",
+      "actions": [
+        {
+          "label": "蒙毅，你反对的是出征，还是拿民户补缺？",
+          "to": "responsibility",
+          "verbs": [
+            "蒙毅",
+            "民户",
+            "代价"
+          ]
+        }
+      ]
+    },
+    "responsibility": {
+      "shot": "meng",
+      "actor": "meng",
+      "text": "臣不替将军拿谷口。臣只要这道诏令写清楚：谁等两日，谁交出种粮，谁有权越过地方官发令。",
+      "actions": [
+        {
+          "label": "听听2076的办法。",
+          "to": "terminal",
+          "verbs": [
+            "2076",
+            "终端",
+            "办法"
+          ]
+        },
+        {
+          "label": "这道命令，由朕承担。",
+          "to": "decision",
+          "verbs": [
+            "朕",
+            "承担",
+            "拟诏",
+            "决定"
+          ]
+        }
+      ]
+    },
+    "terminal": {
+      "shot": "hall",
+      "actor": "terminal",
+      "text": "我能让粮车今夜改道，只需二百石。代价是本幕的地方调度权：命令将不再逐级等人复核。",
+      "actions": [
+        {
+          "label": "算得快，不代表替朕负责。",
+          "to": "decision",
+          "verbs": [
+            "负责",
+            "回去"
+          ]
+        },
+        {
+          "label": "把这条也写进待选的诏令。",
+          "to": "decision",
+          "verbs": [
+            "写",
+            "诏令"
+          ]
+        }
+      ],
+      "direction": "青光贴着御案亮起。两个人都在等你收回目光。"
+    },
+    "decision": {
+      "shot": "hall",
+      "actor": "meng",
+      "text": "两份粮数、一张新路报，都在案上了。陛下，现在要让谁带着怎样的命令走出这座殿？",
+      "actions": [],
+      "decree": true
+    },
+    "verified_road": {
+      "shot": "bridge",
+      "actor": "meng",
+      "text": "桥修好了。三百石，实收二百七十石；前营没有再向沿途民户取粮。",
+      "actions": [
+        {
+          "label": "看看两日之后的谷口。",
+          "to": "verified_cost"
+        }
+      ],
+      "result": true,
+      "direction": "两日后 · 粮车跨过新铺的桥板"
+    },
+    "verified_cost": {
+      "shot": "bridge",
+      "actor": "zhao",
+      "text": "诸部已经合兵，谷口失了先手。臣按诏停在高地。人和粮还在；这场仗，要重新打算。",
+      "actions": [
+        {
+          "label": "召回承办人，听他怎样记下此事。",
+          "to": "reaction"
+        }
+      ],
+      "result": true,
+      "direction": "机会确实过去了。此诏保住的，不能抹去它放弃的。"
+    },
+    "rushed_fields": {
+      "shot": "household",
+      "actor": "meng",
+      "text": "玄旗升在谷口。三百石，实收一百六十五石。军中补走了民户的种粮，填上那四十五石缺口。",
+      "actions": [
+        {
+          "label": "留在这里，看种粮交出去之后。",
+          "to": "rushed_cost"
+        }
+      ],
+      "result": true,
+      "direction": "当夜 · 抢关军令抵达沿途村落"
+    },
+    "rushed_cost": {
+      "shot": "household",
+      "actor": "meng",
+      "text": "他们没有拦军车。征粮的袋子还堆在门边，给春耕留下的那一份，却已经装上军车。",
+      "actions": [
+        {
+          "label": "召回承办人，听他怎样记下此事。",
+          "to": "reaction"
+        }
+      ],
+      "result": true
+    },
+    "delegated_road": {
+      "shot": "bridge",
+      "actor": "terminal",
+      "text": "粮车如期抵达，秦军提前拿下两处关口。地方官尚未复核，征发指令已经送到了民户。",
+      "actions": [
+        {
+          "label": "看看这道命令经过了谁。",
+          "to": "delegated_cost"
+        }
+      ],
+      "result": true,
+      "direction": "当夜 · 终端接过地方调度"
+    },
+    "delegated_cost": {
+      "shot": "hall",
+      "actor": "meng",
+      "text": "驿吏没有带回地方官的签名。陛下，今晚省下的迟滞，也是人还能在命令前说一句话的时间。",
+      "actions": [
+        {
+          "label": "召回承办人，听他怎样记下此事。",
+          "to": "reaction"
+        }
+      ],
+      "result": true
+    },
+    "reaction": {
+      "shot": "zhao_doubt",
+      "actor": "zhao",
+      "text": "",
+      "actions": [],
+      "result": true,
+      "reaction": true
+    },
+    "closing": {
+      "shot": "hall",
+      "actor": "meng",
+      "text": "这一页已经记下。殿门外，又有一份急报：南方的雨，已经下进了军营。",
+      "actions": [
+        {
+          "label": "宣南征督运入殿。",
+          "to": "advance",
+          "verbs": [
+            "南",
+            "下一",
+            "入殿"
+          ]
+        }
+      ],
+      "result": true
+    }
+  },
+  "treatments": {
+    "public": {
+      "label": "当众核问",
+      "memory": "你让赵明当众读出了旧表的错处。他从此把“推算”与“实收”分列，不再用前程替凭据作保。",
+      "reaction": "臣把“推算”划去了。往后的每份军报，臣会把谁亲测、谁签收写在最前。今日当殿说过的话，臣不敢忘。"
+    },
+    "private": {
+      "label": "给一次重报机会",
+      "memory": "你给赵明留下重报的体面，却要求他亲自具名负责。他答应把自己的名字签在下一份实收之后。",
+      "reaction": "陛下给的那一次重报，臣记得。下一次，臣先拿实收，再来求陛下相信。签收后面，会有臣的名字。"
+    },
+    "uncommitted": {
+      "label": "未作人物处置",
+      "memory": "你没有为赵明的过失作口头处置，但正式诏令与实际后果仍由他承办。",
+      "reaction": "军令已经执行。实收与代价，都已经写回案上。臣会带着这份记录，再去面对前营。"
+    }
+  },
+  "next_scene_replies": {
+    "public": "陛下，上次您让赵明把推算与实收分开。臣这次带来的也是原件：水样、病营名册，还有尚未能核准的发热人数。",
+    "private": "陛下，赵明说，您准他重报，却要他亲自签名。臣也愿具名。但南方两营发热，臣不能把未查明的病因签成无事。"
+  }
+}

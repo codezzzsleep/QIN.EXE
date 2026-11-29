@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "purpose": "Presentation only; existing story facts/characters/outcomes preserved",
+  "assets": [
+    {
+      "asset": "presence.jpg",
+      "model": "MiniMax-H3-Image",
+      "request_identity": "623aca72-5836-4738-aff4-74f4015e0c2a",
+      "provider_request_id": "075b28398c9e9c6c2121561d5e5db6e0",
+      "prompt": "Original live-action-quality cinematic historical science-fiction GAME STILL, fictional Qin circa221BCE, coherent single widescreen16:9 frame, richly detailed human skin and charcoal lacquer, dark bronze patina, warm amber brazier light from left and blue rainy-night light from right, photographed with35mmcinema lens, restrained film grain, exquisite costume detail, serious adult historical drama, natural realistic proportions and expressions. No CGI-looking figures, no toys, no illustration, no collage, no interfaces, no symbols or text, no watermark. Keep heads and hands inside safe frame; bottom24percent is low-detail dark floor/table suitable for later subtitles. Reference1 is ZhaoMing, young commander with angular clean-shaven face and charcoal Qin lamellar armor; Reference2 is MengYi, older grey-bearded minister with simple dark cap/robes. Preserve their identity and costumes exactly.Camera from three-quarter behind the seated Qin emperor in the left foreground, showing his large black-gold silk shoulder, recognizable imperial crown silhouette and hand resting on lacquered desk, emperor occupies left22percent not center. ZhaoMing kneels in the center midground holding rolled dispatch and looks directly toward emperor, MengYi stands right midground carrying bamboo slips. Grand palace depth, red-black pillars and distant half-open rainy door. Emperor is powerful and recognizably visible, the two men feel human-sized beneath him. Emotional composition: everyone is waiting for HIS decision. Focus on Zhao and minister, emperor silhouette softly foregrounded. Leave center lower floor clean. Severe restrained beautiful theatrical lighting.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        },
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "sha256": "3d87653bdc9ab66250f7ee0aa6a3cf7effe36e99e6e5062ef25bc77b65a62fb8",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 14028,
+        "input_tokens": 9948,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4440,
+          "image_tokens": 5508
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Independent originals reviewed for realistic human anatomy/role relationships and in-game framing. Acceptable for current still-driven prototype; minor face continuity and complex handover contact limits preserved in private review.",
+      "generation": "still image only, no video"
+    },
+    {
+      "asset": "interruption.jpg",
+      "model": "MiniMax-H3-Image",
+      "request_identity": "13fa2186-1d51-477d-9bdf-2889a7cda016",
+      "provider_request_id": "075b284afeda201771f6fc01b531ff8f",
+      "prompt": "Original live-action-quality cinematic historical science-fiction GAME STILL, fictional Qin circa221BCE, coherent single widescreen16:9 frame, richly detailed human skin and charcoal lacquer, dark bronze patina, warm amber brazier light from left and blue rainy-night light from right, photographed with35mmcinema lens, restrained film grain, exquisite costume detail, serious adult historical drama, natural realistic proportions and expressions. No CGI-looking figures, no toys, no illustration, no collage, no interfaces, no symbols or text, no watermark. Keep heads and hands inside safe frame; bottom24percent is low-detail dark floor/table suitable for later subtitles. Reference1 is ZhaoMing, young commander with angular clean-shaven face and charcoal Qin lamellar armor; Reference2 is MengYi, older grey-bearded minister with simple dark cap/robes. Preserve their identity and costumes exactly.Medium-wide dramatic two-person palace shot: young commander ZhaoMing at left chest-up turns his eyes uneasily toward old minister MengYi at right, who steps in holding a rain-soaked open bamboo receipt toward the seated emperor just outside frame. Both faces must be large, sharp, non-overlapping, human and expressive: assurance cracking against calm accusation. Wet sleeve, droplets and tense held breath. Palace door and diagonal blue rain behind minister, amber side light across commander cheek. No visible written marks on receipt.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        },
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "sha256": "b1d50ee6205c7526a1ca382ff6366e5dc257b1837f27c04f0d5e9e6659402792",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 14307,
+        "input_tokens": 10227,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4719,
+          "image_tokens": 5508
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Independent originals reviewed for realistic human anatomy/role relationships and in-game framing. Acceptable for current still-driven prototype; minor face continuity and complex handover contact limits preserved in private review.",
+      "generation": "still image only, no video"
+    },
+    {
+      "asset": "command_table.jpg",
+      "model": "MiniMax-H3-Image",
+      "request_identity": "d2d6e750-5989-413f-9520-58942a3e8387",
+      "provider_request_id": "075b285c3804e383bfd04e1cad57e034",
+      "prompt": "Original photorealistic cinematic game environment plate, overhead close view of a Qin emperor lacquered strategy table at rainy night,16:9 widescreen1280x720. Rich dark nearly-black lacquer and restrained brushed antique bronze, a large low-contrast sand-colored parchment route map centered on desk, subtle faded hand-drawn mountain contour lines and one river, NO letters/numbers/text, no modern lines, no icons, no watermark. At top edge three small subdued bronze command tokens shaped like ancient standards, one rolled bamboo military dispatch at far right, a realistic square dark bronze imperial seal with red stone handle at bottom right edge and worn vermilion sealing paste at bottom left. Central70percent flat map parchment empty and evenly readable for later game routes drawn over. Amber candle graze from left and blue rain reflection from right. Tactile expensive natural materials, disciplined composition, realistic macro detail, sophisticated moody film atmosphere. Not a fantasy videogame3Drender, no people/hands.",
+      "references": [],
+      "sha256": "7d156ff5533d47cd41e7b9e664aaa3e10208c957e065d0a7e11a1a68a964282b",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 6603,
+        "input_tokens": 2523,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 2523,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Independent originals reviewed for realistic human anatomy/role relationships and in-game framing. Acceptable for current still-driven prototype; minor face continuity and complex handover contact limits preserved in private review.",
+      "generation": "still image only, no video"
+    },
+    {
+      "asset": "departure.jpg",
+      "model": "MiniMax-H3-Image",
+      "request_identity": "47ed80ee-ea51-4381-9732-125e215289a7",
+      "provider_request_id": "075b286b9741537c340087f792d36c6a",
+      "prompt": "Original live-action-quality cinematic historical science-fiction GAME STILL, fictional Qin circa221BCE, coherent single widescreen16:9 frame, richly detailed human skin and charcoal lacquer, dark bronze patina, warm amber brazier light from left and blue rainy-night light from right, photographed with35mmcinema lens, restrained film grain, exquisite costume detail, serious adult historical drama, natural realistic proportions and expressions. No CGI-looking figures, no toys, no illustration, no collage, no interfaces, no symbols or text, no watermark. Keep heads and hands inside safe frame; bottom24percent is low-detail dark floor/table suitable for later subtitles. Reference1 is ZhaoMing, young commander with angular clean-shaven face and charcoal Qin lamellar armor; Reference2 is MengYi, older grey-bearded minister with simple dark cap/robes. Preserve their identity and costumes exactly.Close low-angle cinematic shot of an important order actually leaving the Qin imperial desk: in left foreground emperor black-gold sleeve and realistic hand release a rolled bamboo military decree tied with deep red cord, a kneeling armored courier receives it with both hands at center. In background ZhaoMing of Reference1 now bows in solemn acceptance near right, younger face recognizable, blue rainy doorway and rising black Qin standards in far depth. Natural realistic fingers, no extra hands. The handover is the visual subject, not talking heads. Feeling: authority, decisive command, the world moves because the emperor has spoken. Beautiful sharp focus on bronze fitting/red cord and receiving hands, cinematic depth. No writing visible.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        },
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "sha256": "cf3d6fb133828eec649ed35b11f394bc4ee131ee4f6822d287fe542b6f12b977",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 13969,
+        "input_tokens": 9889,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4381,
+          "image_tokens": 5508
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Independent originals reviewed for realistic human anatomy/role relationships and in-game framing. Acceptable for current still-driven prototype; minor face continuity and complex handover contact limits preserved in private review.",
+      "generation": "still image only, no video"
+    }
+  ]
+}
