@@ -27,6 +27,8 @@ var next_place_after_line:=""
 var scene_material: ShaderMaterial
 var dialogue_material: ShaderMaterial
 var convoy: Texture2D
+var dragging_convoy:=false
+var drag_position:=Vector2.ZERO
 
 func _ready() -> void:
 	play_data=JSON.parse_string(FileAccess.get_file_as_string("res://data/expedition_play.json"))
@@ -138,6 +140,7 @@ func render_map() -> void:
 
 func show_exploration(place: String="") -> void:
 	if directing or view.get("phase","")!="audience":return
+	if not modal.is_empty():play_layer.hide();return
 	mode="explore"
 	var places: Array=chapter_play()["scenes"]
 	var location: Dictionary=places[0]
@@ -273,6 +276,21 @@ func submit_pair() -> void:
 func open_decree() -> void:
 	close_modal();super.open_decree()
 
+func show_modal(kind: String) -> void:
+	# CanvasItem.z_index controls painting, not Control mouse dispatch order.
+	if is_instance_valid(play_layer):play_layer.hide()
+	super.show_modal(kind)
+
+func close_modal() -> void:
+	super.close_modal()
+	if not is_instance_valid(play_layer) or directing or view.get("phase","")!="audience":return
+	if mode=="explore":show_exploration(place_id)
+	elif mode in ["mission","loadout"]:play_layer.show()
+
+func open_music() -> void:
+	if is_instance_valid(play_layer):play_layer.hide()
+	super.open_music()
+
 func review_decree() -> void:
 	if modal=="hidden_decree":super.review_decree();return
 	if not core.assess(draft_choice)["ok"]:return
@@ -332,6 +350,7 @@ func draw_mission() -> void:
 	image_at(play_layer,art_path(chapter_play()["art"]),Vector2.ZERO,BASE).modulate=Color(0.24,0.28,0.28)
 	panel_at(play_layer,Vector2(29,145),Vector2(1048,560),Color(0.03,0.06,0.064,0.87))
 	panel_at(play_layer,Vector2(1097,145),Vector2(316,620),Color(0.03,0.05,0.054,0.98))
+	text_at(play_layer,"拖粮车到相邻地点行军 · 点地点看风险 · 红圈表示下一刻巡哨",Vector2(49,161),Vector2(1000,37),18,JADE)
 	text_at(play_layer,"亲征 · "+core.chapter()["region"],Vector2(45,28),Vector2(1000,53),34,GOLD)
 	text_at(play_layer,"第%d / %d刻    行粮 %d格    补给 %d份    队伍 %d" % [mission.state["turn"],mission.state["deadline"],mission.state["reserve"],mission.state["cargo"],mission.state["people"]],Vector2(47,94),Vector2(1320,42),22)
 	button(play_layer,"mission_home","暂停 / 离开",Vector2(1140,29),Vector2(255,45),pause_mission)
@@ -384,6 +403,7 @@ func draw_paths() -> void:
 	for i in range(1,path.size()):mission_draw.draw_line(map_point(path[i-1]),map_point(path[i]),JADE*Color(1,1,1,0.65),6,true)
 	var point:=token_from.lerp(token_to,smoothstep(0,1,minf(token_age*1.5,1)))
 	if token_to==Vector2.ZERO:point=map_point(mission.state["node"])
+	if dragging_convoy:point=drag_position-Vector2(0,55)
 	if is_instance_valid(convoy):mission_draw.draw_texture_rect(convoy,Rect2(point+Vector2(-43,28+sin(motion_age*7)*minf(1.0-token_age,1.0)),Vector2(86,57)),false)
 	mission_draw.draw_circle(point+Vector2(0,39),8,JADE)
 	mission_draw.draw_line(point+Vector2(0,20),point+Vector2(0,1),GOLD,3)
@@ -466,6 +486,20 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_instance_valid(prologue) and prologue.visible:return
+	if mode=="mission" and mission.definition.get("kind","")!="circuit" and mission.state.get("status","")=="playing" and not paused and modal.is_empty():
+		if event is InputEventMouseMotion and dragging_convoy:
+			drag_position=canvas.get_global_transform_with_canvas().affine_inverse()*event.position
+			get_viewport().set_input_as_handled();return
+		if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			var point: Vector2=canvas.get_global_transform_with_canvas().affine_inverse()*event.position
+			if event.pressed and point.distance_to(map_point(mission.state["node"])+Vector2(0,55))<53:
+				dragging_convoy=true;drag_position=point
+				get_viewport().set_input_as_handled();return
+			if not event.pressed and dragging_convoy:
+				dragging_convoy=false
+				for id in mission.neighbors(mission.state["node"]):
+					if point.distance_to(map_point(id))<80:selected_node=id;mission_action("move",id);break
+				get_viewport().set_input_as_handled();return
 	if event is InputEventKey and event.pressed and not event.echo and mode=="loadout" and event.keycode==KEY_ESCAPE:
 		show_exploration(place_id);get_viewport().set_input_as_handled();return
 	if event is InputEventKey and event.pressed and not event.echo and mode=="mission" and event.keycode==KEY_SLASH:
