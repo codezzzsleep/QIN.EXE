@@ -118,6 +118,7 @@ func resume_game() -> void:
 	if view.get("phase","")=="audience" and not directing:show_exploration(str(journey.get("place","")))
 
 func show_title() -> void:
+	dragging_convoy=false
 	if is_instance_valid(play_layer):play_layer.hide()
 	if is_instance_valid(prologue):prologue.hide();prologue.narration.stop()
 	super.show_title()
@@ -308,6 +309,7 @@ func open_decree() -> void:
 
 func show_modal(kind: String) -> void:
 	# CanvasItem.z_index controls painting, not Control mouse dispatch order.
+	dragging_convoy=false
 	if is_instance_valid(play_layer):play_layer.hide()
 	super.show_modal(kind)
 

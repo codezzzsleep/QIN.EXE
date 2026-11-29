@@ -58,6 +58,9 @@ func run() -> void:
 	game.open_decree();game.draft_choice="steady";game.review_decree()
 	check(game.mode=="loadout" and game.view["draft"].is_empty() and game.view["history"].is_empty(),"review cannot bypass the playable route or settle a decree")
 	game.selected_kit=["builders","guard"];game.start_mission()
+	game.dragging_convoy=true;game.pause_mission()
+	check(not game.dragging_convoy and game.mission.state["turn"]==0,"pausing cancels an unfinished convoy drag without moving or spending a turn")
+	game.close_modal()
 	game.selected_node="goal";game.draw_mission();await process_frame
 	var note: Label
 	for item in game.play_layer.get_children():
