@@ -172,6 +172,8 @@ func button_at(parent: Node,text: String,pos: Vector2,dimensions: Vector2,callba
 	value.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	value.add_theme_font_size_override("font_size",18)
 	value.add_theme_color_override("font_color",Color("#171b1a") if primary else TEXT)
+	value.add_theme_color_override("font_hover_color",Color("#171b1a") if primary else TEXT)
+	value.add_theme_color_override("font_pressed_color",Color("#171b1a") if primary else TEXT)
 	var style := StyleBoxFlat.new()
 	style.bg_color = GOLD if primary else Color(0.025,0.04,0.045,0.65)
 	style.border_color = Color("#a28b63")
