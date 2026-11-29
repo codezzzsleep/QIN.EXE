@@ -10,6 +10,7 @@ var campaign := ""
 func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 14.0
+	GameService.configure(http)
 	add_child(http)
 	http.request_completed.connect(_completed)
 

@@ -36,6 +36,7 @@ func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 28.0
 	http.body_size_limit = 2 * 1024 * 1024
+	GameService.configure(http)
 	add_child(http)
 	http.request_completed.connect(_response)
 

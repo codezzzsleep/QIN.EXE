@@ -16,11 +16,12 @@ func _ready() -> void:
 		online_enabled=true
 	else:
 		origin=DEFAULT_ORIGIN
-		var override:=OS.get_environment("QIN_API_ORIGIN") if OS.has_environment("QIN_API_ORIGIN") else ""
+		var override:=OS.get_environment("QIN_API_ORIGIN") if OS.has_environment("QIN_API_ORIGIN") else OS.get_environment("QIN_SERVICE_URL")
 		if not override.is_empty() and valid_origin(override):origin=override.trim_suffix("/")
 		if FileAccess.file_exists(SETTINGS_PATH):
 			var settings: Variant=JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
 			if settings is Dictionary and settings.get("online_enabled") is bool:online_enabled=settings["online_enabled"]
+		if override.strip_edges().to_lower()=="offline":online_enabled=false
 
 static func valid_origin(value: String) -> bool:
 	# Development HTTP fixtures stay on loopback. Production transport uses HTTPS.

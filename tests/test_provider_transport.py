@@ -66,7 +66,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(self.requests[0]['text'], self.words)
 
     def test_dialogue_preserves_chinese_prompt_and_user_words(self):
-        data = json.loads((ROOT / 'data/scenarios.json').read_text())
+        data = json.loads((ROOT / 'data/scenarios.json').read_text(encoding='utf-8'))
         engine = Engine(data, 'controlled-test-key')
         payload = {'text': self.words, 'context': {'actor': 'zhao', 'scene_id': 'west', 'facts': [], 'memories': []}}
         expected = engine.prompt(payload)

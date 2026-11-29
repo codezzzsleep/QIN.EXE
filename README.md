@@ -34,6 +34,10 @@ python3 tools/build_release.py --output export/seven-preview --label seven-previ
 
 用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
 
+Windows 桌面版默认离线，固定剧情配音和两首音乐已随包提供。可在“游玩设置”开启 AI 人物问答，使用现有游戏服务处理自由问话与新增回复配音；无网络或服务超时时回退本地回复，仍可完成剧情。客户端不需要填写模型密钥。`F11` 可切换全屏。
+
+部署时可用 `QIN_API_ORIGIN` 覆盖服务地址，兼容已有 `QIN_SERVICE_URL` 设置；`QIN_SERVICE_URL=offline` 可强制离线。需要代理时可设置 `QIN_SERVICE_PROXY=http://127.0.0.1:7890`。Web 版继续使用页面同源服务。Windows 打包说明见 [docs/WINDOWS_PREVIEW.md](docs/WINDOWS_PREVIEW.md)。
+
 ## 浏览器试玩（本地 Web 版）
 
 使用 **Godot 4.3+**（已验证 4.5.1），在编辑器的 **编辑器 → 管理导出模板** 中安装与引擎版本一致的官方导出模板。
