@@ -64,8 +64,8 @@ def build(output: Path, label: str, godot: str) -> dict:
             'channel': 'exploration', 'api_key_in_client': False,
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
             'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
-            'entry_scene': 'scenes/imperial_participation.tscn',
-            'presentation_source': 'data/participation_direction.json', 'video_generation': False}
+            'entry_scene': 'scenes/imperial_expedition.tscn',
+            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json', 'video_generation': False}
     for folder in (web, windows):
         (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}

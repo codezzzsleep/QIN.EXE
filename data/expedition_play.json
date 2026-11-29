@@ -1,0 +1,1459 @@
+{
+  "schema": 1,
+  "title": "大秦：2076 · 亲征",
+  "chapters": {
+    "west": {
+      "id": "west",
+      "title": "西域与中亚 · 军令沙盘",
+      "art": "yumen_bridge",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "玉门粮站",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "路口",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "断桥",
+          "terrain": "bridge",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "这段通道未经修复：强行穿越折100份补给、35队伍。可在相邻节点派工匠准备后通过。"
+        },
+        {
+          "id": "ridge",
+          "name": "高地窄道",
+          "terrain": "rough",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "窄道会折40份补给、10队伍。绳索队可在相邻节点先行固定；走进去后再准备已经来不及。"
+        },
+        {
+          "id": "market",
+          "name": "商队营",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "盐税驿",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "谷口巡哨",
+          "terrain": "watch",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "巡哨每逢第三刻封路（3、6、9刻）。可等待错开抵达时机，或先派护卫。"
+        },
+        {
+          "id": "goal",
+          "name": "前营",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "watch"
+        ],
+        [
+          "water",
+          "goal"
+        ],
+        [
+          "market",
+          "water"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "command",
+          "name": "将军军帐",
+          "art": "yumen_command",
+          "points": [
+            {
+              "id": "talk",
+              "label": "赵明 · 亲自问",
+              "x": 0.2,
+              "y": 0.4,
+              "kind": "questions"
+            },
+            {
+              "id": "scan",
+              "label": "2076 · 对照口供",
+              "x": 0.721,
+              "y": 0.396,
+              "kind": "scan"
+            },
+            {
+              "id": "board",
+              "label": "案上矛盾 · 举证",
+              "x": 0.58,
+              "y": 0.53,
+              "kind": "deduction"
+            }
+          ]
+        },
+        {
+          "id": "grain",
+          "name": "前营粮帐",
+          "art": "yumen_granary",
+          "points": [
+            {
+              "id": "grain",
+              "label": "蒙毅 · 追问实收",
+              "x": 0.735,
+              "y": 0.29,
+              "kind": "question",
+              "question": "grain"
+            },
+            {
+              "id": "receipt",
+              "label": "亲手翻开实收簿",
+              "x": 0.544,
+              "y": 0.49,
+              "kind": "evidence",
+              "proof": "receipt"
+            },
+            {
+              "id": "sacks",
+              "label": "查看空粮位",
+              "x": 0.132,
+              "y": 0.4,
+              "kind": "observe",
+              "text": "木架空着。前营最低需210石，签收只有132石；宫中发出的300石，不能当作这里已经收到。"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "name": "断桥与高地",
+          "art": "yumen_bridge",
+          "points": [
+            {
+              "id": "road",
+              "label": "拿今日桥报核对",
+              "x": 0.576,
+              "y": 0.35,
+              "kind": "question_proof",
+              "question": "road",
+              "proof": "road"
+            },
+            {
+              "id": "trade",
+              "label": "追踪高地商道",
+              "x": 0.833,
+              "y": 0.229,
+              "kind": "question_proof",
+              "question": "trade",
+              "proof": "trade"
+            },
+            {
+              "id": "look",
+              "label": "断口 · 观察路况",
+              "x": 0.177,
+              "y": 0.242,
+              "kind": "observe",
+              "text": "旧图把这里画成通路，眼前的桥却仍缺了一段。先查谁亲验过，再决定让粮车往哪里走。"
+            }
+          ]
+        }
+      ],
+      "claim": "陛下，给臣三百石，三日后玉门外必升玄旗。新路已经通了，粮车九成可达。诸部一旦会盟，这一战便再无今日的机会。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "steppe": {
+      "id": "steppe",
+      "title": "北方草原 · 军令沙盘",
+      "art": "steppe_watch",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "秦军营",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "分岔烽台",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "冻河浮桥",
+          "terrain": "watch",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "河口巡哨在第2、5、8刻出现。等一刻错开，或派护卫保住粮队。",
+          "offset": 1
+        },
+        {
+          "id": "ridge",
+          "name": "雪坡",
+          "terrain": "watch",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "坡口巡哨在第1、4、7刻出现。两路节奏不同，侦知时间再过。",
+          "offset": 2
+        },
+        {
+          "id": "market",
+          "name": "部众营",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "避风驿",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "夜骑粮道",
+          "terrain": "watch",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "巡哨每逢第三刻封路（3、6、9刻）。可等待错开抵达时机，或先派护卫。"
+        },
+        {
+          "id": "goal",
+          "name": "北境营",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "market",
+          "water"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "北方草原现场",
+          "art": "steppe_watch",
+          "points": [
+            {
+              "id": "tracks",
+              "label": "夜袭蹄印拓片 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "tracks",
+              "proof": "tracks"
+            },
+            {
+              "id": "families",
+              "label": "部落名册与家属口供 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "families",
+              "proof": "hostages"
+            },
+            {
+              "id": "signal",
+              "label": "双面烽号 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "signal",
+              "proof": "signal"
+            }
+          ]
+        }
+      ],
+      "claim": "乌勒愿以部众归秦。营外那些马，只为护送妇孺；请陛下先开粮仓，降兵今夜便为秦军引路。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "markets": {
+      "id": "markets",
+      "title": "西亚与北非 · 军令沙盘",
+      "art": "market_port",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "陆上粮仓",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "税关",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "旧码头",
+          "terrain": "device",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "独家路契会扣留50份粮并带走15名押运员。护卫保留具名副本，避免单方扣押。"
+        },
+        {
+          "id": "ridge",
+          "name": "碎石堤",
+          "terrain": "rough",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "窄道会折40份补给、10队伍。绳索队可在相邻节点先行固定；走进去后再准备已经来不及。"
+        },
+        {
+          "id": "market",
+          "name": "船商会所",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "沿海驿",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "封锁水道",
+          "terrain": "watch",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "巡哨每逢第三刻封路（3、6、9刻）。可等待错开抵达时机，或先派护卫。"
+        },
+        {
+          "id": "goal",
+          "name": "互市港",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "watch"
+        ],
+        [
+          "market",
+          "water"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "西亚与北非现场",
+          "art": "market_port",
+          "points": [
+            {
+              "id": "ledger",
+              "label": "粮仓出入底账 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "ledger",
+              "proof": "ledger"
+            },
+            {
+              "id": "ports",
+              "label": "商路密档 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "ports",
+              "proof": "ports"
+            },
+            {
+              "id": "terms",
+              "label": "互市与护航新约 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "terms",
+              "proof": "terms"
+            }
+          ]
+        }
+      ],
+      "claim": "粮已断在沙海。安息商帮肯替秦军开仓，只求北非诸港与商道永归本帮专营。没有我们的商船，陛下的玄旗走不过这片海。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "monsoon": {
+      "id": "monsoon",
+      "title": "南亚与大洋 · 军令沙盘",
+      "art": "monsoon_water",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "军医营",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "分水口",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "冲毁便桥",
+          "terrain": "bridge",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "这段通道未经修复：强行穿越折100份补给、35队伍。可在相邻节点派工匠准备后通过。"
+        },
+        {
+          "id": "ridge",
+          "name": "湿滑高地",
+          "terrain": "sick",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "疫水路段会损失25份补给与25队伍。医官先行可隔离处理，确保安全通过。"
+        },
+        {
+          "id": "market",
+          "name": "药粮船",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "净水驿",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "疫水营",
+          "terrain": "sick",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "下游疫水会损25补给与25队伍。要先派医官，或沿净水驿绕开。"
+        },
+        {
+          "id": "goal",
+          "name": "会合营",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "watch"
+        ],
+        [
+          "water",
+          "goal"
+        ],
+        [
+          "market",
+          "water"
+        ],
+        [
+          "market",
+          "goal"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "南亚与大洋现场",
+          "art": "monsoon_water",
+          "points": [
+            {
+              "id": "water",
+              "label": "水样与发热名册 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "water",
+              "proof": "water"
+            },
+            {
+              "id": "ships",
+              "label": "远洋船队保全簿 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "ships",
+              "proof": "ships"
+            },
+            {
+              "id": "covenant",
+              "label": "清水与转运约 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "covenant",
+              "proof": "covenant"
+            }
+          ]
+        }
+      ],
+      "claim": "前锋已经抵近雨林。督军催粮，营中却有两处先发热，混水沿河向下。若只问路通不通，下一队粮车会把病也一起带到渡口。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "europe": {
+      "id": "europe",
+      "title": "欧罗巴 · 军令沙盘",
+      "art": "roman_archive",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "使团驻地",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "城外驿路",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "旧城桥",
+          "terrain": "bridge",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "这段通道未经修复：强行穿越折100份补给、35队伍。可在相邻节点派工匠准备后通过。"
+        },
+        {
+          "id": "ridge",
+          "name": "石坡小径",
+          "terrain": "device",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "未具名的单方通行保证会扣50份供给、15队伍。护卫保管原件，先定谁负责。"
+        },
+        {
+          "id": "market",
+          "name": "自治市集",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "公证驿",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "封港卫队",
+          "terrain": "watch",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "巡哨每逢第三刻封路（3、6、9刻）。可等待错开抵达时机，或先派护卫。"
+        },
+        {
+          "id": "goal",
+          "name": "议约大厅",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "watch"
+        ],
+        [
+          "water",
+          "goal"
+        ],
+        [
+          "market",
+          "water"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "欧罗巴现场",
+          "art": "roman_archive",
+          "points": [
+            {
+              "id": "letters",
+              "label": "元老院两封密函 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "letters",
+              "proof": "letters"
+            },
+            {
+              "id": "voting",
+              "label": "表决席次与粮价记录 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "voting",
+              "proof": "voting"
+            },
+            {
+              "id": "charter",
+              "label": "逐城自治约章草案 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "charter",
+              "proof": "charter"
+            }
+          ]
+        }
+      ],
+      "claim": "罗马只与能够永远遵守约定的力量谈判。元老院意见一致：要么秦军停在海峡之外，要么把谈判交给那位不会迟疑的终端。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "americas": {
+      "id": "americas",
+      "title": "美洲新大陆 · 军令沙盘",
+      "art": "ocean_landfall",
+      "reserve": 9,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "起航港",
+          "terrain": "plain",
+          "pos": [
+            0.1,
+            0.55
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "fork",
+          "name": "外海锚地",
+          "terrain": "plain",
+          "pos": [
+            0.29,
+            0.5
+          ],
+          "detail": "安全的集结点，可在此选择下一段路、侦查或派出准备队。"
+        },
+        {
+          "id": "bridge",
+          "name": "暗礁浅口",
+          "terrain": "watch",
+          "pos": [
+            0.5,
+            0.66
+          ],
+          "detail": "浅口每逢第2、5、8刻起风浪。护航或等风都能过，但远洋行粮只有9格。",
+          "offset": 1
+        },
+        {
+          "id": "ridge",
+          "name": "逆风岬",
+          "terrain": "watch",
+          "pos": [
+            0.48,
+            0.24
+          ],
+          "detail": "岬角每逢第1、4、7刻逆风。不要把两个海口当成相同的天气。",
+          "offset": 2
+        },
+        {
+          "id": "market",
+          "name": "岛上城邦",
+          "terrain": "market",
+          "pos": [
+            0.69,
+            0.16
+          ],
+          "detail": "可订互保补给约：增加95份补给、额外耗1格行粮，并占一刻。每站一次。"
+        },
+        {
+          "id": "water",
+          "name": "淡水岛",
+          "terrain": "water",
+          "pos": [
+            0.72,
+            0.78
+          ],
+          "detail": "驿站可补行粮；每次休整得4格，但也消耗一刻与一格行粮。"
+        },
+        {
+          "id": "watch",
+          "name": "风暴航道",
+          "terrain": "watch",
+          "pos": [
+            0.78,
+            0.47
+          ],
+          "detail": "巡哨每逢第三刻封路（3、6、9刻）。可等待错开抵达时机，或先派护卫。"
+        },
+        {
+          "id": "goal",
+          "name": "新洲港",
+          "terrain": "goal",
+          "pos": [
+            0.94,
+            0.42
+          ],
+          "detail": "到达后按所选军令条件验算。抵达不等于成功，时间、供给和队伍都要满足。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "fork"
+        ],
+        [
+          "fork",
+          "bridge"
+        ],
+        [
+          "bridge",
+          "goal"
+        ],
+        [
+          "fork",
+          "ridge"
+        ],
+        [
+          "ridge",
+          "market"
+        ],
+        [
+          "market",
+          "watch"
+        ],
+        [
+          "watch",
+          "goal"
+        ],
+        [
+          "bridge",
+          "water"
+        ],
+        [
+          "water",
+          "watch"
+        ],
+        [
+          "water",
+          "goal"
+        ],
+        [
+          "market",
+          "water"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "美洲新大陆现场",
+          "art": "ocean_landfall",
+          "points": [
+            {
+              "id": "soundings",
+              "label": "返航船测深与风带簿 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "soundings",
+              "proof": "soundings"
+            },
+            {
+              "id": "city_terms",
+              "label": "新大陆城邦回书 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "city_terms",
+              "proof": "city_terms"
+            },
+            {
+              "id": "route",
+              "label": "分段航路与互济约 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "route",
+              "proof": "route"
+            }
+          ]
+        }
+      ],
+      "claim": "海图已到尽头。粮水只够一段航程，远处城邦还未答应开门。终端报称前方有补给点，臣却没有收到一艘船的回信。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。"
+    },
+    "paradox": {
+      "id": "paradox",
+      "title": "终局 · 悖论核心 · 军令沙盘",
+      "art": "core_court",
+      "reserve": 12,
+      "nodes": [
+        {
+          "id": "start",
+          "name": "皇帝授权",
+          "pos": [
+            0.08,
+            0.48
+          ],
+          "terrain": "plain",
+          "detail": "所有权限从这里出发。金色与稳进必须逐路经过具名复核与撤回。"
+        },
+        {
+          "id": "device",
+          "name": "2076执行",
+          "pos": [
+            0.29,
+            0.23
+          ],
+          "terrain": "plain",
+          "detail": "它能执行，但不能因此得到永不可撤回的权力。"
+        },
+        {
+          "id": "human",
+          "name": "具名复核",
+          "pos": [
+            0.47,
+            0.58
+          ],
+          "terrain": "plain",
+          "detail": "每条能抵达执行席的通路都应经过人类复核。"
+        },
+        {
+          "id": "revoke",
+          "name": "撤回权限",
+          "pos": [
+            0.73,
+            0.64
+          ],
+          "terrain": "plain",
+          "detail": "保留收回已经授予的权力，而不只是口头说可以撤回。"
+        },
+        {
+          "id": "archive",
+          "name": "原件存档",
+          "pos": [
+            0.24,
+            0.79
+          ],
+          "terrain": "plain",
+          "detail": "与终端独立保存原件，使复核不依赖同一个声音。"
+        },
+        {
+          "id": "unlimited",
+          "name": "永久最高权",
+          "pos": [
+            0.72,
+            0.2
+          ],
+          "terrain": "plain",
+          "detail": "连通这里，便留下无法撤回的权限。"
+        },
+        {
+          "id": "goal",
+          "name": "执行席",
+          "pos": [
+            0.94,
+            0.44
+          ],
+          "terrain": "plain",
+          "detail": "检查真正接通的所有通路；一个旁路就可能使复核落空。"
+        }
+      ],
+      "edges": [
+        [
+          "start",
+          "device"
+        ],
+        [
+          "device",
+          "goal"
+        ],
+        [
+          "start",
+          "human"
+        ],
+        [
+          "human",
+          "revoke"
+        ],
+        [
+          "revoke",
+          "goal"
+        ],
+        [
+          "device",
+          "human"
+        ],
+        [
+          "human",
+          "goal"
+        ],
+        [
+          "device",
+          "unlimited"
+        ],
+        [
+          "revoke",
+          "unlimited"
+        ],
+        [
+          "start",
+          "archive"
+        ],
+        [
+          "archive",
+          "human"
+        ],
+        [
+          "unlimited",
+          "goal"
+        ]
+      ],
+      "stances": {
+        "iron": {
+          "deadline": 7,
+          "cargo": 150,
+          "people": 70,
+          "via": "watch"
+        },
+        "steady": {
+          "deadline": 11,
+          "cargo": 210,
+          "people": 85,
+          "via": "water"
+        },
+        "delegate": {
+          "deadline": 8,
+          "cargo": 200,
+          "people": 70,
+          "via": "bridge"
+        },
+        "gold": {
+          "deadline": 10,
+          "cargo": 260,
+          "people": 100,
+          "via": "market"
+        }
+      },
+      "scenes": [
+        {
+          "id": "site",
+          "name": "终局 · 悖论核心现场",
+          "art": "core_court",
+          "points": [
+            {
+              "id": "permissions",
+              "label": "历次授权原件 · 查问",
+              "x": 0.22,
+              "y": 0.46,
+              "kind": "question_proof",
+              "question": "permissions",
+              "proof": "permissions"
+            },
+            {
+              "id": "council",
+              "label": "具名复核与撤权宪约 · 查问",
+              "x": 0.52,
+              "y": 0.55,
+              "kind": "question_proof",
+              "question": "council",
+              "proof": "council"
+            },
+            {
+              "id": "origin",
+              "label": "南极舱真相对照 · 查问",
+              "x": 0.78,
+              "y": 0.36,
+              "kind": "question_proof",
+              "question": "origin",
+              "proof": "origin"
+            }
+          ]
+        }
+      ],
+      "claim": "皇帝，六大板块已经统一。把永久最高权限交给我，帝国便不再受谎言、犹疑与寿命限制。你可以永远在位，而我将替你签署所有未来。",
+      "clue": "先查看现场，与人核对，再用真正相关的凭据对质。",
+      "kind": "circuit"
+    }
+  },
+  "kit": {
+    "builders": {
+      "name": "工匠",
+      "detail": "修桥与加固通道 · 2次"
+    },
+    "ropes": {
+      "name": "绳索队",
+      "detail": "保护高地、窄道运输 · 2次"
+    },
+    "guard": {
+      "name": "护卫",
+      "detail": "制止袭扰、保护原件 · 2次"
+    },
+    "medicine": {
+      "name": "医官",
+      "detail": "处置疫水与隔离 · 2次"
+    }
+  }
+}
