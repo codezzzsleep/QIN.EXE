@@ -50,14 +50,14 @@ func say(actor_id: String, text: String) -> void:
 	if paused_for_mute:
 		_set_status("muted")
 		return
-	var origin := GameService.base_url()
-	if origin.is_empty():
+	var endpoint: String=get_node("/root/GameConnection").endpoint("speech")
+	if endpoint.is_empty():
 		_set_status("unavailable")
 		return
 	pending_key = key
 	pending_actor = actor_id
 	_set_status("loading")
-	var error := http.request(origin+"/api/speech",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"actor":actor_id,"text":text}))
+	var error := http.request(endpoint,["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"actor":actor_id,"text":text}))
 	if error != OK:
 		pending_key = ""
 		_set_status("unavailable")

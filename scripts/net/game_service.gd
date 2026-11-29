@@ -1,16 +1,6 @@
 class_name GameService
 extends RefCounted
-## Both native and Web clients use the existing server; credentials stay there.
-
-static func base_url() -> String:
-	if OS.has_feature("web"):
-		var origin: Variant = JavaScriptBridge.eval("window.location.origin", true)
-		return str(origin) if origin is String else ""
-	var value: String = OS.get_environment("QIN_SERVICE_URL") if OS.has_environment("QIN_SERVICE_URL") else str(ProjectSettings.get_setting("network/services/base_url", ""))
-	value = value.strip_edges().trim_suffix("/")
-	if not value.begins_with("https://") and not value.begins_with("http://"):
-		return ""
-	return value
+## Optional native proxy; GameConnection owns endpoints and online preferences.
 
 static func configure(request: HTTPRequest) -> void:
 	if OS.has_feature("web"):

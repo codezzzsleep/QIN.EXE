@@ -23,11 +23,11 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 	cancel()
 	pending_id = sequence
 	fallback_reply = fallback
-	var origin := GameService.base_url()
-	if origin.is_empty():
+	var endpoint: String = get_node("/root/GameConnection").endpoint("dialogue")
+	if endpoint.is_empty():
 		finish_local.call_deferred(pending_id)
 	else:
-		var error := http.request(origin+"/api/dialogue",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"text":text,"context":context}))
+		var error := http.request(endpoint,["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"text":text,"context":context}))
 		if error != OK:
 			finish_local.call_deferred(pending_id)
 	return pending_id
@@ -35,6 +35,7 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 func finish_local(id: int) -> void:
 	if pending_id == id:
 		pending_id = 0
+		get_node("/root/GameConnection").report_source("local")
 		reply_ready.emit(id,fallback_reply,"local")
 
 static func validated_reply(payload: Variant) -> String:
@@ -56,4 +57,6 @@ func _completed(result: int, status: int, _headers: PackedStringArray, body: Pac
 	var reply := ""
 	if result == HTTPRequest.RESULT_SUCCESS and status == 200 and body.size() <= 8192:
 		reply = validated_reply(JSON.parse_string(body.get_string_from_utf8()))
-	reply_ready.emit(id,reply if not reply.is_empty() else fallback_reply,"model" if not reply.is_empty() else "local")
+	var source: String="model" if not reply.is_empty() else "local"
+	get_node("/root/GameConnection").report_source(source)
+	reply_ready.emit(id,reply if not reply.is_empty() else fallback_reply,source)

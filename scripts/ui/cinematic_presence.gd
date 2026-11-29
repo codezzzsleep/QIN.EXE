@@ -638,12 +638,21 @@ func toggle_auto() -> void:
 	automatic=not automatic
 	auto_button.text="自动演出 开" if automatic else "自动演出 关"
 	if OS.has_feature("web"):JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(preferences_storage),JSON.stringify(str(automatic))],true)
+	else:
+		var file:=FileAccess.open(director_preferences_path(),FileAccess.WRITE)
+		if file:file.store_string(JSON.stringify({"automatic":automatic}))
 
 func read_preferences() -> void:
 	if OS.has_feature("web"):
 		var pref: Variant=JavaScriptBridge.eval("try{localStorage.getItem(%s)}catch(e){''}" % JSON.stringify(preferences_storage),true)
 		if pref=="false":automatic=false
+	elif FileAccess.file_exists(director_preferences_path()):
+		var pref: Variant=JSON.parse_string(FileAccess.get_file_as_string(director_preferences_path()))
+		if pref is Dictionary and pref.get("automatic") is bool:automatic=pref["automatic"]
 	auto_button.text="自动演出 开" if automatic else "自动演出 关"
+
+func director_preferences_path() -> String:
+	return "user://agency_director_v1.json" if preferences_storage.contains("agency") else "user://director_v1.json"
 
 func reset_navigation() -> void:
 	# Campaign owns progress; the new presentation has no separate movement save.

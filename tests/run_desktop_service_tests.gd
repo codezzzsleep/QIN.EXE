@@ -69,7 +69,12 @@ func serve() -> void:
 func run() -> void:
 	OS.set_environment("QIN_SERVICE_PROXY", "")
 	OS.unset_environment("QIN_SERVICE_URL")
-	check(GameService.base_url() == "https://qin-45-76-97-190.sslip.io", "native launch uses the existing game service without an API key")
+	var connection := root.get_node("GameConnection")
+	var original_online: bool = connection.online_enabled
+	var original_origin: String = connection.origin
+	connection.online_enabled = true
+	connection.origin = connection.DEFAULT_ORIGIN
+	check(connection.endpoint("dialogue") == "https://qin-45-76-97-190.sslip.io/api/dialogue", "native launch uses the existing game service without an API key")
 	var port := 18064
 	while port < 18084 and server.listen(port, "127.0.0.1") != OK:
 		port += 1
@@ -78,8 +83,8 @@ func run() -> void:
 		quit(1)
 		return
 	process_frame.connect(serve)
-	OS.set_environment("QIN_SERVICE_URL", "http://127.0.0.1:%d/" % port)
-	check(GameService.base_url() == "http://127.0.0.1:%d" % port, "native service can use a local server")
+	connection.origin = "http://127.0.0.1:%d/" % port
+	check(connection.endpoint("dialogue") == "http://127.0.0.1:%d/api/dialogue" % port, "native service can use a local server")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
 	var opening: Dictionary = data["scenes"][0]
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/voices.json"))
@@ -108,7 +113,7 @@ func run() -> void:
 	check(ready and voice.player.stream is AudioStreamMP3 and voice.player.stream.get_length() > 0, "uncached native replies can play server speech")
 	check(requests[-1]["path"] == "/api/speech" and requests[-1]["payload"]["actor"] == "zhao", "speech requests preserve the character identity")
 	voice.stop()
-	OS.set_environment("QIN_SERVICE_URL", "offline")
+	connection.online_enabled = false
 	var before := requests.size()
 	client.request_reply("离线问话", {}, "本地回应")
 	ready = await wait_for(func(): return not replies.is_empty())
@@ -119,12 +124,14 @@ func run() -> void:
 	voice.say("zhao", "没有缓存的离线回复")
 	check(voice.status == "unavailable" and requests.size() == before, "offline speech failure does not contact a provider")
 	replies.clear()
-	OS.set_environment("QIN_SERVICE_URL", "http://127.0.0.1:1")
+	connection.online_enabled = true
+	connection.origin = "http://127.0.0.1:1"
 	client.http.timeout = 0.5
 	client.request_reply("连接失败", {}, "本地回应")
 	ready = await wait_for(func(): return not replies.is_empty())
 	check(ready and replies[0]["source"] == "local", "unreachable native service returns the local reply")
-	OS.set_environment("QIN_SERVICE_URL", "offline")
+	connection.online_enabled = original_online
+	connection.origin = original_origin
 	client.queue_free()
 	voice.queue_free()
 	process_frame.disconnect(serve)
