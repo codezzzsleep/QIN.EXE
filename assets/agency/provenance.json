@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "purpose": "Presentation of existing authored command outcomes; no story rewrite",
+  "assets": [
+    {
+      "asset": "valley_wait.jpg",
+      "model": "MiniMax-H3-Image",
+      "generation": "still image only; no video",
+      "request_identity": "31862e91-6d53-4a71-a95d-304be72c1181",
+      "provider_request_id": "075b56d78b9143a75d3b0f944481aecf",
+      "prompt": "Original photorealistic historical science-fiction game still, fictional Qin empire around 221BCE, restrained serious adult historical drama, cinematic 35mm lens, convincing skin, realistic cloth and worn bronze, fine natural film grain. Widescreen16:9 composition for full-screen game. Blue wet night or overcast dawn and small amber practical lanterns, deep charcoal and muted ochre, premium photographed historical film, no3Dvideogame look, no cartoon, no collage, no modern display/interface/text/letters/numbers/symbols or watermark. Important figures and props above bottom26percent, bottom dark low-detail ground suitable for later subtitles. Use reference1 only to preserve identity/costume of ZhaoMing, clean-shaven young Qin commander in black lamellar armor. Camera chest-height behind his right shoulder on a high ridge, his profile large in right third, hands outside frame. He looks down a broad narrow valley under grey rainy dawn: distant opposing tribes have gathered in tents at its entrance, making the opportunity visibly gone. Restrained disappointed expression, mouth closed, not defeated or wounded. A few Qin standards and waiting soldiers on the ridge. This is two days after the emperor ordered repair of a supply bridge; both men and grain remain, but a quick strike opportunity has passed. Show reflective consequence, no battle, no gore, no victory, no modern objects.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "sha256": "34148fa6bc09cbebbea2635e782edde777f34502dbded66c9b7ed20a9c359d44",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 10718,
+        "input_tokens": 6638,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3884,
+          "image_tokens": 2754
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Originals independently reviewed; two rejected candidates preserved privately and corrected. Final scene/caption framing reviewed separately."
+    },
+    {
+      "asset": "valley_taken.jpg",
+      "model": "MiniMax-H3-Image",
+      "generation": "still image only; no video",
+      "request_identity": "82e0e1bb-f793-4e71-8759-14a7b60d3cee",
+      "provider_request_id": "075b57985330dc62a738b00a7267abc6",
+      "prompt": "Original photorealistic cinematic game still, fictional ancient Qin empire around221BCE. Wide low-angle camera view from just below a simple rugged northern China valley timber gateway, large plain jet-black silk Qin banners on long slim bamboo flagpoles in upper third, the black standards freshly unfurled and moving in blue rainy night, wet stone and timber material, distant ox cart passing into the quiet pass below. A small amber ancient open flame in an uncovered shallow bronze brazier. No close people: only3small distant Qin soldier silhouettes wearing practical leather lamellar armor and simple hair topknots with face uncovered, far enough that faces not visible. No helmets. No inscriptions on black flags whatsoever, absolutely solid plain black flags. Restrained hard-won military victory, an emperor order changed who holds this gate, plausible ancient Chinese terrain and timber defense, not a medieval castle or fantasy fortress. Premium historical film photography35mmlens, muted charcoal/bronze color, fine natural film grain, bottom26percent dark wet ground for game subtitle, wide16:9. No steel plate armor, no armored facemasks, no gothic helmets, no kerosene lamps/glass, no European medieval motifs, no modern objects/text/logos/symbols/watermark, no combat or gore.",
+      "references": [],
+      "sha256": "6133efb65b7621d1540ef659ec53e9177db0793cfcb55d03a0b7f37d77851db0",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7900,
+        "input_tokens": 3820,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3820,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Originals independently reviewed; two rejected candidates preserved privately and corrected. Final scene/caption framing reviewed separately."
+    },
+    {
+      "asset": "terminal_route.jpg",
+      "model": "MiniMax-H3-Image",
+      "generation": "still image only; no video",
+      "request_identity": "4271867f-87da-48d7-add8-ad0e2419a364",
+      "provider_request_id": "075b56ff9d2e4a29f243e11e391d68e5",
+      "prompt": "Original photorealistic historical science-fiction game still, fictional Qin empire around 221BCE, restrained serious adult historical drama, cinematic 35mm lens, convincing skin, realistic cloth and worn bronze, fine natural film grain. Widescreen16:9 composition for full-screen game. Blue wet night or overcast dawn and small amber practical lanterns, deep charcoal and muted ochre, premium photographed historical film, no3Dvideogame look, no cartoon, no collage, no modern display/interface/text/letters/numbers/symbols or watermark. Important figures and props above bottom26percent, bottom dark low-detail ground suitable for later subtitles. A human Qin logistics officer seen in profile chest-up at a covered roadside dispatch station while ox-drawn grain carts move out into the dark behind him. He has just received a narrow unfamiliar black-bronze ancient device with one thin jade light, placed on wooden table, subtle2076technology. Several rolled bamboo orders on table tied with red cords are being carried past his station by messengers before he has checked them; his tense uncertain face is central subject. Small bronze seal still unused near right edge, all fingers outside frame. No blue holograms, no floating UI, no readable writing, no cables or monitors. The ancient empire is suddenly very efficient and the person formerly responsible can no longer pause the orders.",
+      "references": [],
+      "sha256": "b32dcca63633afdc24b5ef7786cc33d827f480add2a8d6559edd9157231fd12c",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8235,
+        "input_tokens": 4155,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4155,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Originals independently reviewed; two rejected candidates preserved privately and corrected. Final scene/caption framing reviewed separately."
+    },
+    {
+      "asset": "unsigned_receipt.jpg",
+      "model": "MiniMax-H3-Image",
+      "generation": "still image only; no video",
+      "request_identity": "b709e40e-2256-48b5-a896-c4da18d07891",
+      "provider_request_id": "075b578aee26d408b0e0ba88e3427204",
+      "prompt": "Photorealistic35mmcinematicmacro still of an ancient Qin courier station lacquer desk, fictional221BCEimperial China, rainy blue night, amber light coming only from a small open shallow bronze oil dish with one exposed wick and NO glass/metalcover/chimney. Important visual: open rain-speckled bamboo return dispatch rests diagonally across upper half of table with blank terminal bamboo slip at its end clearly ready to receive an official seal; a small ancient bronze official seal rests unused beside that blank slip and an ink brush is laid down, red tying cord untied. No jade emperor seal. No hands, no people. Convincing bamboo/bronze texture, expensive historical drama closeup, restrained charcoal/amber colors, low camera and shallow focus, at bottom26percent mostly dark plain desk for game subtitles, main objects center/upper. No readable text, no fake writing, no symbols or engravings on seal, no glass lamps, no modern lamps, no hurricane lanterns, no metal cages/wireguards, no kerosene reservoirs, no glass anywhere, no modern objects, no digital3Drender/cartoon/watermark. Composition should imply a returned paper that still waits for the human official, not stationery display.1280x72016:9.",
+      "references": [],
+      "sha256": "c4976764cd6e91de54b456ab311844fd26c99d62f65c8385025ace33402c5f4d",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8882,
+        "input_tokens": 4802,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4802,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Originals independently reviewed; two rejected candidates preserved privately and corrected. Final scene/caption framing reviewed separately."
+    }
+  ]
+}

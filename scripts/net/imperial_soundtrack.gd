@@ -19,6 +19,7 @@ var unlocked := false
 var diagnostics_age := 0.0
 var volume_percent := 75.0
 var music_enabled := true
+var settings_namespace := ""
 const SETTINGS_PATH := "user://audio_settings_v1.json"
 const SETTINGS_STORAGE := "qin.audio.v1"
 
@@ -78,9 +79,9 @@ func set_music_enabled(value: bool) -> void:
 	write_settings()
 
 func read_settings() -> void:
-	var raw:=FileAccess.get_file_as_string(SETTINGS_PATH) if FileAccess.file_exists(SETTINGS_PATH) else ""
+	var raw:=FileAccess.get_file_as_string(settings_path()) if FileAccess.file_exists(settings_path()) else ""
 	if OS.has_feature("web"):
-		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('qin.audio.v1')||''}catch(e){return ''}})()",true)
+		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||''}catch(e){return ''}})()" % JSON.stringify(settings_storage()),true)
 		if browser is String and not browser.is_empty():raw=browser
 	var settings: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
 	if settings is Dictionary and int(settings.get("schema",0))==1:
@@ -92,9 +93,15 @@ func read_settings() -> void:
 func write_settings() -> void:
 	var raw:=JSON.stringify({"schema":1,"volume_percent":volume_percent,"music_enabled":music_enabled})
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("(()=>{try{localStorage.setItem('qin.audio.v1',%s)}catch(e){}})()" % JSON.stringify(raw),true)
-	var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
+		JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s)}catch(e){}})()" % [JSON.stringify(settings_storage()),JSON.stringify(raw)],true)
+	var file:=FileAccess.open(settings_path(),FileAccess.WRITE)
 	if file:file.store_string(raw)
+
+func settings_path() -> String:
+	return "user://agency_audio_settings_v1.json" if settings_namespace=="agency" else SETTINGS_PATH
+
+func settings_storage() -> String:
+	return "qin.agency.audio.v1" if settings_namespace=="agency" else SETTINGS_STORAGE
 
 func set_paused(value: bool) -> void:
 	if paused==value:return

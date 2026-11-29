@@ -34,6 +34,8 @@ var auto_delay := 0.0
 var in_reply := false
 var last_phase := ""
 var departure_age := -1.0
+var departure_seconds := 1.5
+var preferences_storage := "qin.director.auto"
 var moment_age := 0.0
 var flash_age := 0.0
 var toast_age := 0.0
@@ -635,11 +637,11 @@ func toggle_voice() -> void:
 func toggle_auto() -> void:
 	automatic=not automatic
 	auto_button.text="自动演出 开" if automatic else "自动演出 关"
-	if OS.has_feature("web"):JavaScriptBridge.eval("try{localStorage.setItem('qin.director.auto',%s)}catch(e){}" % JSON.stringify(str(automatic)),true)
+	if OS.has_feature("web"):JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(preferences_storage),JSON.stringify(str(automatic))],true)
 
 func read_preferences() -> void:
 	if OS.has_feature("web"):
-		var pref: Variant=JavaScriptBridge.eval("try{localStorage.getItem('qin.director.auto')}catch(e){''}",true)
+		var pref: Variant=JavaScriptBridge.eval("try{localStorage.getItem(%s)}catch(e){''}" % JSON.stringify(preferences_storage),true)
 		if pref=="false":automatic=false
 	auto_button.text="自动演出 开" if automatic else "自动演出 关"
 
@@ -696,7 +698,7 @@ func _process(delta: float) -> void:
 				return
 		elif departure_age>=0:
 			departure_age+=delta
-			if departure_age>1.5:
+			if departure_age>departure_seconds:
 				departure_age=-1
 				age=0
 				render_line()

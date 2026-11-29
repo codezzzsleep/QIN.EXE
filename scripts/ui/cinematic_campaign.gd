@@ -92,6 +92,7 @@ var guide_title: Label
 var guide_text: Label
 var guide_focus := Rect2()
 @export var use_legacy_palace := false
+@export var experimental_experience := false
 var rain_audience
 
 func _ready() -> void:
@@ -141,7 +142,7 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
-	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else CinematicPresence.new()
+	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
 	canvas.add_child(rain_audience)
 	rain_audience.action_requested.connect(on_rain_action)
 	rain_audience.title_requested.connect(show_title)
@@ -793,24 +794,24 @@ func notify(text: String) -> void:
 	notify_left = 3.0
 
 func read_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if FileAccess.file_exists(campaign_path()):
+		var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(campaign_path()))
 		if value is Dictionary:
 			saved = value
 	if OS.has_feature("web"):
-		var text: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(STORAGE),true)
+		var text: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(campaign_storage()),true)
 		if text is String and not text.is_empty():
 			var value: Variant = JSON.parse_string(text)
 			if value is Dictionary and float(value.get("_saved_at",0)) >= float(saved.get("_saved_at",0)):
 				saved = value
 
 func read_presentation() -> void:
-	var raw := FileAccess.get_file_as_string(PRESENTATION_PATH) if FileAccess.file_exists(PRESENTATION_PATH) else ""
+	var raw := FileAccess.get_file_as_string(presentation_path()) if FileAccess.file_exists(presentation_path()) else ""
 	var local: Variant = JSON.parse_string(raw) if not raw.is_empty() else null
 	if local is Dictionary and local.get("schema") == 1:
 		presentation.merge(local,true)
 	if OS.has_feature("web"):
-		var browser: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(PRESENTATION_STORAGE),true)
+		var browser: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(presentation_storage()),true)
 		if browser is String and not browser.is_empty():
 			var value: Variant = JSON.parse_string(browser)
 			if value is Dictionary and value.get("schema") == 1 and float(value.get("_saved_at",0)) >= float(presentation.get("_saved_at",0)):
@@ -820,26 +821,38 @@ func write_presentation() -> void:
 	presentation["_saved_at"] = Time.get_unix_time_from_system()
 	var serialized := JSON.stringify(presentation)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);}catch(e){}})()" % [JSON.stringify(PRESENTATION_STORAGE),JSON.stringify(serialized)],true)
-	var file := FileAccess.open(PRESENTATION_PATH+".tmp",FileAccess.WRITE)
+		JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);}catch(e){}})()" % [JSON.stringify(presentation_storage()),JSON.stringify(serialized)],true)
+	var file := FileAccess.open(presentation_path()+".tmp",FileAccess.WRITE)
 	if file:
 		file.store_string(serialized)
 		file.close()
-		DirAccess.rename_absolute(PRESENTATION_PATH+".tmp",PRESENTATION_PATH)
+		DirAccess.rename_absolute(presentation_path()+".tmp",presentation_path())
 
 func save_game() -> void:
 	saved = core.export_save()
 	saved["_saved_at"] = Time.get_unix_time_from_system()
 	var serialized := JSON.stringify(saved)
 	if OS.has_feature("web"):
-		var ok: Variant = JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true;}catch(e){return false;}})()" % [JSON.stringify(STORAGE),JSON.stringify(serialized)],true)
+		var ok: Variant = JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true;}catch(e){return false;}})()" % [JSON.stringify(campaign_storage()),JSON.stringify(serialized)],true)
 		if not ok:
 			notify("浏览器不允许即时存档，请开启站点存储后再刷新。")
-	var file := FileAccess.open(SAVE_PATH+".tmp",FileAccess.WRITE)
+	var file := FileAccess.open(campaign_path()+".tmp",FileAccess.WRITE)
 	if file:
 		file.store_string(serialized)
 		file.close()
-		DirAccess.rename_absolute(SAVE_PATH+".tmp",SAVE_PATH)
+		DirAccess.rename_absolute(campaign_path()+".tmp",campaign_path())
+
+func campaign_path() -> String:
+	return "user://agency_campaign_v2.json" if experimental_experience else SAVE_PATH
+
+func campaign_storage() -> String:
+	return "qin.agency.campaign.v2" if experimental_experience else STORAGE
+
+func presentation_path() -> String:
+	return "user://agency_presentation_v1.json" if experimental_experience else PRESENTATION_PATH
+
+func presentation_storage() -> String:
+	return "qin.agency.presentation.v1" if experimental_experience else PRESENTATION_STORAGE
 
 func refresh_ending() -> void:
 	var ending: Dictionary = view["ending"]
@@ -901,6 +914,7 @@ func draw_atmosphere() -> void:
 
 func audio_setup() -> void:
 	soundtrack=ImperialSoundtrack.new()
+	soundtrack.settings_namespace="agency" if experimental_experience else ""
 	add_child(soundtrack)
 	if DisplayServer.get_name() == "headless":
 		return
