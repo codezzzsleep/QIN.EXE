@@ -864,11 +864,11 @@ func _process(delta: float) -> void:
 	if is_instance_valid(voice):
 		var speech_paused: bool=muted or (paused or not modal.is_empty()) and modal!="council" or view.get("phase","")=="result" and phase_age<2.0
 		if voice.player.stream_paused!=speech_paused:voice.player.stream_paused=speech_paused
-		soundtrack.set_speaking(voice.player.playing and not voice.player.stream_paused)
-		soundtrack.set_paused(paused and modal!="music")
-		if modal!="music":soundtrack.set_context("command" if modal in ["decree","hidden_decree"] else "court")
+		soundtrack.set_speaking(score_has_speech())
+		soundtrack.set_paused(score_is_paused())
+		if modal!="music":soundtrack.set_context(score_context())
 	if is_instance_valid(room):
-		var room_paused: bool=muted or paused or not stage_group.visible or not modal.is_empty() or not preference_panel.environment_enabled
+		var room_paused: bool=room_is_paused()
 		if room.stream_paused!=room_paused:room.stream_paused=room_paused
 	if stage_group.visible:
 		var zoom:=1.0 if preference_panel.reduced_motion else 1.01+minf(phase_age/250.0,0.025)
@@ -919,6 +919,18 @@ func _process(delta: float) -> void:
 
 func automatic_scene_enabled() -> bool:
 	return true
+
+func score_has_speech() -> bool:
+	return voice.player.playing and not voice.player.stream_paused
+
+func score_is_paused() -> bool:
+	return paused and modal!="music"
+
+func score_context() -> String:
+	return "command" if modal in ["decree","hidden_decree"] else "court"
+
+func room_is_paused() -> bool:
+	return muted or paused or not stage_group.visible or not modal.is_empty() or not preference_panel.environment_enabled
 
 func draw_map() -> void:
 	if view.is_empty():return
