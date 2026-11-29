@@ -39,9 +39,9 @@ class SpeechService:
   try:
    if job.exists() or not self.consume(client,len(text)):return None
    request={'model':MODEL,'text':text,'stream':False,'voice_setting':VOICES[actor],'audio_setting':{'sample_rate':32000,'bitrate':128000,'format':'mp3','channel':1},'language_boost':'Chinese','text_normalization_mode':'basic','output_format':'url'}
-   record={'id':uuid.uuid4().hex,'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'status':'submitting','actor':actor,'model':MODEL,'voice':VOICES[actor]['voice_id'],'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'characters':len(text),'post_attempts':1};job.write_text(json.dumps(record,ensure_ascii=False,indent=2))
+   record={'id':uuid.uuid4().hex,'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'status':'submitting','actor':actor,'model':MODEL,'voice':VOICES[actor]['voice_id'],'text_sha256':hashlib.sha256(text.encode()).hexdigest(),'characters':len(text),'post_attempts':1};job.write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf-8')
    cfg='url = "https://api.minimax.cn/v1/t2a_v2"\nheader = "Authorization: Bearer '+self.key+'"\nheader = "Content-Type: application/json"\ndata = '+json.dumps(json.dumps(request,ensure_ascii=False),ensure_ascii=False)+'\n'
-   response=subprocess.run(['curl','--config','-','--silent','--show-error','--connect-timeout','8','--max-time','18','--request','POST'],input=cfg,text=True,capture_output=True)
+   response=subprocess.run(['curl','--config','-','--silent','--show-error','--connect-timeout','8','--max-time','18','--request','POST'],input=cfg,text=True,encoding='utf-8',capture_output=True)
    if response.returncode or len(response.stdout)>5*1024*1024:
     record.update(status='transport_failed_no_retry',return_code=response.returncode);job.write_text(json.dumps(record,indent=2));return None
    data=json.loads(response.stdout)
@@ -55,7 +55,7 @@ class SpeechService:
     raw=download.stdout
    else:raw=bytes.fromhex(value)
    if not 256<len(raw)<2*1024*1024:raise ValueError('invalid audio response')
-   tmp=self.cache/(key+'.part');tmp.write_bytes(raw);os.replace(tmp,audio);record.update(status='complete',trace_id=data.get('trace_id'),extra_info=data.get('extra_info'),sha256=hashlib.sha256(raw).hexdigest());job.write_text(json.dumps(record,ensure_ascii=False,indent=2));return raw
+   tmp=self.cache/(key+'.part');tmp.write_bytes(raw);os.replace(tmp,audio);record.update(status='complete',trace_id=data.get('trace_id'),extra_info=data.get('extra_info'),sha256=hashlib.sha256(raw).hexdigest());job.write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding='utf-8');return raw
   except (ValueError,TypeError,KeyError,OSError):
    if job.exists():
     record.update(status='invalid_response_no_retry');job.write_text(json.dumps(record,indent=2))

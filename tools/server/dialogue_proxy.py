@@ -60,7 +60,7 @@ class Engine:
    # stdin config keeps key out of argv; one POST, no retry.
    cfg+='data = '+json.dumps(json.dumps(req,ensure_ascii=False),ensure_ascii=False)+'\n'
    timeout=os.getenv('QIN_PROVIDER_TIMEOUT','11')
-   p=subprocess.run(['curl','--config','-','--silent','--show-error','--connect-timeout','8','--max-time',timeout,'--request','POST'],input=cfg,text=True,capture_output=True)
+   p=subprocess.run(['curl','--config','-','--silent','--show-error','--connect-timeout','8','--max-time',timeout,'--request','POST'],input=cfg,text=True,encoding='utf-8',capture_output=True)
    if p.returncode or len(p.stdout)>65536:
     self.audit({'status':'transport_failure_no_retry','call_id':call_id,'return_code':p.returncode});return {'reply':'','source':'local'}
    data=json.loads(p.stdout);content=data['choices'][0]['message']['content'];reply=self.validate(content)
@@ -73,7 +73,7 @@ class Engine:
   target=os.getenv('QIN_DIALOGUE_LEDGER','')
   if target:
    with self.lock:
-    with open(target,'a') as f:f.write(json.dumps({'time':datetime.datetime.now(datetime.timezone.utc).isoformat(),**entry},ensure_ascii=False)+'\n')
+    with open(target,'a',encoding='utf-8') as f:f.write(json.dumps({'time':datetime.datetime.now(datetime.timezone.utc).isoformat(),**entry},ensure_ascii=False)+'\n')
  @staticmethod
  def validate(content):
   if not isinstance(content,str) or len(content)>4096:return ''

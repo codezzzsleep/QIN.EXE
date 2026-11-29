@@ -22,3 +22,7 @@ window/stretch/aspect="expand"
 
 environment/defaults/default_clear_color=Color(0.0431373, 0.0509804, 0.0627451, 1)
 anti_aliasing/quality/msaa_3d=2
+
+[network]
+
+services/base_url="https://qin-45-76-97-190.sslip.io"

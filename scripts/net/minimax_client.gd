@@ -9,6 +9,7 @@ var fallback_reply := ""
 func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 14.0
+	GameService.configure(http)
 	add_child(http)
 	http.request_completed.connect(_completed)
 
@@ -22,15 +23,11 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 	cancel()
 	pending_id = sequence
 	fallback_reply = fallback
-	var endpoint := ""
-	if OS.has_feature("web"):
-		var origin: Variant = JavaScriptBridge.eval("window.location.origin",true)
-		if origin is String:
-			endpoint = origin+"/api/dialogue"
-	if endpoint.is_empty():
+	var origin := GameService.base_url()
+	if origin.is_empty():
 		finish_local.call_deferred(pending_id)
 	else:
-		var error := http.request(endpoint,["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"text":text,"context":context}))
+		var error := http.request(origin+"/api/dialogue",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify({"text":text,"context":context}))
 		if error != OK:
 			finish_local.call_deferred(pending_id)
 	return pending_id

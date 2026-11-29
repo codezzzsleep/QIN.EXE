@@ -29,6 +29,7 @@ func _ready() -> void:
 	http = HTTPRequest.new()
 	http.timeout = 28.0
 	http.body_size_limit = 2 * 1024 * 1024
+	GameService.configure(http)
 	add_child(http)
 	http.request_completed.connect(_response)
 
@@ -49,12 +50,8 @@ func say(actor_id: String, text: String) -> void:
 	if paused_for_mute:
 		_set_status("muted")
 		return
-	# Native/offline authored dialogue remains voiced without a server or key.
-	if not OS.has_feature("web"):
-		_set_status("unavailable")
-		return
-	var origin: Variant = JavaScriptBridge.eval("window.location.origin",true)
-	if not origin is String:
+	var origin := GameService.base_url()
+	if origin.is_empty():
 		_set_status("unavailable")
 		return
 	pending_key = key
