@@ -8,7 +8,7 @@ config_version=5
 
 config/name="《大秦：2076》玄黑沙盘"
 config/description="2026 开源游戏开发大赛（OSGJ）望秦社参赛作品 · 主题「守·望」"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/imperial_chapter.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 
 [display]
