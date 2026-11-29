@@ -1,2 +1,6 @@
 /.godot/
 /export/
+
+# Python preview/proxy runtime caches
+**/__pycache__/
+*.py[cod]

@@ -36,4 +36,4 @@ touch "$project_dir/export/.gdignore"
 "$godot_bin" --headless --path "$project_dir" --export-release Web "$output_dir/index.html"
 
 printf '\n浏览器试玩：http://localhost:%s/（Ctrl+C 停止）\n' "${PORT:-8060}"
-exec python3 -m http.server "${PORT:-8060}" --bind "${BIND:-127.0.0.1}" --directory "$output_dir"
+exec python3 "$project_dir/tools/server/preview_server.py" --port "${PORT:-8060}" --bind "${BIND:-127.0.0.1}" --directory "$output_dir"

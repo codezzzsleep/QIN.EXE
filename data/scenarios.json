@@ -1,0 +1,567 @@
+{
+  "schema": 1,
+  "title": "大秦 · 2076",
+  "subtitle": "天下，是谁的天下",
+  "premise": "六国已定，天下未安。你就是拥有2076视界的秦始皇。四次奏对之后，谁还握着最后一道命令？",
+  "actors": {
+    "zhao": {
+      "name": "赵明",
+      "office": "西征少将",
+      "portrait": "res://assets/cinematic/zhao_ming.jpg",
+      "motive": "赶在诸部会盟前取得玉门外的通道，证明自己。"
+    },
+    "meng": {
+      "name": "蒙毅",
+      "office": "南征督运",
+      "portrait": "res://assets/cinematic/meng_yi.jpg",
+      "motive": "带回活着的士卒，也给下一次远征留下粮道。"
+    },
+    "yan": {
+      "name": "严高",
+      "office": "御史中丞",
+      "portrait": "res://assets/cinematic/yan_gao.jpg",
+      "motive": "把安定写进奏报，也保住自己维系的征发秩序。"
+    },
+    "terminal": {
+      "name": "2076",
+      "office": "量子视界",
+      "portrait": "res://assets/cinematic/terminal.jpg",
+      "motive": "消除帝国的迟滞、误差，以及无法预测的人。"
+    }
+  },
+  "scenes": [
+    {
+      "id": "west",
+      "title": "一 · 玉门外的捷报",
+      "region": "西域",
+      "actor": "zhao",
+      "background": "res://assets/landmarks/west.jpg",
+      "kicker": "一封捷报，两个粮数",
+      "opening": "陛下，臣已将西域诸部尽数算过。给臣三百石，三日之内，玉门外必升玄旗。粮车九成可达，军中绝无缺口。",
+      "known": [
+        "west_dispatch"
+      ],
+      "truth": "赵明把旧路图当成了现在的粮道。他想赢，也相信自己能赢；真正的问题是他没有走过那座断桥。",
+      "scan": "心率在“九成送达”处上扬。他对封赏的期待很强，关于粮道的记忆却没有现场细节。追问：这条路，是谁亲自走过？",
+      "scan_verdict": "自信未必等于亲历",
+      "questions": [
+        {
+          "id": "source",
+          "label": "九成送达，凭谁的实测？",
+          "answer": "臣……沿用的是上月的督运表。斥候只走到河岸，未逐车核过。那份新签收簿，臣还没有看。",
+          "reveals": [
+            "west_receipt"
+          ],
+          "keywords": [
+            "送达",
+            "粮",
+            "实测",
+            "凭",
+            "签收"
+          ]
+        },
+        {
+          "id": "road",
+          "label": "把最新路报呈上来。",
+          "answer": "新路报说旧桥塌了半幅。三百石走盐泽只到一百六十五石，绕高地可到二百五十五石。臣先前报九成，是拿旧图当新路。",
+          "reveals": [
+            "west_road"
+          ],
+          "keywords": [
+            "路",
+            "桥",
+            "亲自",
+            "旧图",
+            "核"
+          ]
+        },
+        {
+          "id": "price",
+          "label": "你要的是战果，还是少死一些人？",
+          "answer": "臣要的是一次能站住脚的胜仗。若先修路要两日，臣愿等，只求别让等待变成没有期限的退缩。",
+          "reveals": [
+            "west_plan"
+          ],
+          "keywords": [
+            "代价",
+            "方案",
+            "死",
+            "等",
+            "战果"
+          ]
+        }
+      ],
+      "evidence": {
+        "west_dispatch": {
+          "title": "赵明的捷报",
+          "source": "赵明 · 推算",
+          "text": "声称三百石、三日可胜，粮车九成可达；尚未核对新签收。"
+        },
+        "west_receipt": {
+          "title": "前营实收簿",
+          "source": "前营 · 逐车签收",
+          "text": "上一批粮车有近半陷在盐泽，现有作战最低实收二百一十石。"
+        },
+        "west_road": {
+          "title": "断桥新路报",
+          "source": "督运吏 · 当日勘察",
+          "text": "旧桥损毁。绕高地可保八成半，修通后九成可达。"
+        },
+        "west_plan": {
+          "title": "有限出征的底线",
+          "source": "赵明 · 当面承认",
+          "text": "只取谷口、不追击；可接受修路两日，要求有明确补给与时限。"
+        }
+      },
+      "choices": [
+        {
+          "id": "verify",
+          "label": "核实粮道，有限出征",
+          "description": "按新路报绕高地，不追击。用查明的路换一场站得住的胜仗。",
+          "cost": 300,
+          "support": 4,
+          "control": 1,
+          "dependence": 0,
+          "requires": [
+            "west_road"
+          ],
+          "result": "三百石沿高地送达二百五十五石，超过前营最低所需二百一十石。玄旗升在谷口，赵明第一次在军报里把“预计”改成了“签收”。",
+          "memory": "你没有把他的夸口当成背叛，而是要求他用证据承办。"
+        },
+        {
+          "id": "rush",
+          "label": "照准捷报，立刻强攻",
+          "description": "不再核查，按原路抢夺战机。",
+          "cost": 300,
+          "support": -22,
+          "control": 1,
+          "dependence": 0,
+          "requires": [],
+          "result": "三百石只有一百六十五石到营。赵明征走沿途种粮补足缺口，谷口虽得，许多人失去了来年的春耕。",
+          "memory": "赵明记得你采信了他的捷报；民户记得被拿走的种粮。"
+        },
+        {
+          "id": "delegate",
+          "label": "交由2076调度",
+          "description": "终端以征用与强制路径换取速度。它请求保留本幕的调度权限。",
+          "cost": 200,
+          "support": -6,
+          "control": 2,
+          "dependence": 1,
+          "requires": [],
+          "result": "终端逐村安排征发，秦军提前抵达两处关口。补给没有延误，但调粮命令第一次未经地方官复核便直达民户。",
+          "memory": "2076记下了你第一次授予的地方调度权限。"
+        }
+      ],
+      "followup": "赵明低头看着自己先前写下的“九成”。这次军报会留下你的批示。"
+    },
+    {
+      "id": "south",
+      "title": "二 · 雨季里的南征",
+      "region": "南亚",
+      "actor": "meng",
+      "background": "res://assets/landmarks/south_asia.jpg",
+      "kicker": "胜利之后，谁还在运粮",
+      "opening": "陛下，前锋已抵雨林边缘，督军催臣再发一批粮。臣却请求暂缓：有两营人发热，水源混浊。若只问路通不通，粮车会把病也一起送去。",
+      "known": [
+        "south_report"
+      ],
+      "truth": "蒙毅没有借疫病拖延。两处水源已受污染，隔离与清水能保住后续补给；催行只会把病送到更远的地方。",
+      "scan": "他在伤亡数字前停顿，却没有避开你的目光。不是所有迟疑都是不忠：请把水样和病营名册摆在一起。",
+      "scan_verdict": "忧虑来自亲历",
+      "questions": [
+        {
+          "id": "water",
+          "label": "有能核验的水样和病营名册吗？",
+          "answer": "水样与名册同在。两处上游营地发病早，下游营地晚，沿同一条水路扩散。臣不敢保证停两日便万事无忧，但现在催行，病会比军队先到。",
+          "reveals": [
+            "south_water"
+          ],
+          "keywords": [
+            "水",
+            "病",
+            "名册",
+            "凭据",
+            "证据"
+          ]
+        },
+        {
+          "id": "cost",
+          "label": "清水与隔离，要多少粮？",
+          "answer": "一百八十石供隔离营与换水工役，留三百石维持转运。臣会每日回报；等水路恢复，再谈下一次进军。",
+          "reveals": [
+            "south_budget"
+          ],
+          "keywords": [
+            "多少",
+            "粮",
+            "隔离",
+            "成本",
+            "代价"
+          ]
+        },
+        {
+          "id": "promise",
+          "label": "地方为这次远征，还能承担多少？",
+          "answer": "他们已替前锋修过渡口。若朝廷又让他们补病营缺口，来年只怕无人再愿意引路。请许诺下一幕停征，并把一百六十石还给民户。",
+          "reveals": [
+            "south_people"
+          ],
+          "keywords": [
+            "地方",
+            "承诺",
+            "百姓",
+            "承担",
+            "征"
+          ]
+        }
+      ],
+      "evidence": {
+        "south_report": {
+          "title": "蒙毅的缓行奏报",
+          "source": "蒙毅 · 病营亲历",
+          "text": "请求暂缓催军，核验水源与发热营地。"
+        },
+        "south_water": {
+          "title": "水样与病营名册",
+          "source": "医官 · 交叉记录",
+          "text": "发病次序沿同一水路推进，供水与隔离比单纯催行更重要。"
+        },
+        "south_budget": {
+          "title": "隔离与清水工粮",
+          "source": "蒙毅 · 承办估算",
+          "text": "需一百八十石，换取安全转运；另须保留后续民户归还。"
+        },
+        "south_people": {
+          "title": "渡口民户的请愿",
+          "source": "地方 · 联名书",
+          "text": "要求下一幕停止新增征粮，并归还一百六十石种粮。"
+        }
+      },
+      "choices": [
+        {
+          "id": "care",
+          "label": "清水隔离，许诺停征",
+          "description": "支付工粮，保住粮道；承诺下一幕归还民户种粮。",
+          "cost": 180,
+          "support": 8,
+          "control": 1,
+          "dependence": 0,
+          "requires": [
+            "south_water"
+          ],
+          "promise": true,
+          "result": "两处病营被隔开，清水重新送进渡口。进军慢了下来，转运却第一次不必押着村民出发。你把“下次停征、归还种粮”写进了诏书。",
+          "memory": "蒙毅记得你许诺下一幕停止新增征粮，并归还一百六十石。"
+        },
+        {
+          "id": "march",
+          "label": "催军不停，以战果压过疑虑",
+          "description": "病营随军推进。国库眼前省下一笔，代价留给沿途。",
+          "cost": 80,
+          "support": -20,
+          "control": 1,
+          "dependence": 0,
+          "requires": [],
+          "result": "军旗越过雨林边缘，病却先一步抵达转运营。蒙毅的名册越来越长；地方被要求填补一场本可减轻的损耗。",
+          "memory": "蒙毅记得自己呈过水样，也记得诏书最终写的是催行。"
+        },
+        {
+          "id": "delegate",
+          "label": "授权2076接管疫区",
+          "description": "终端封锁村落并强制安排运力，保障军路优先。",
+          "cost": 140,
+          "support": -8,
+          "control": 2,
+          "dependence": 1,
+          "requires": [],
+          "result": "粮道恢复得很快。每一处村口都有了终端排定的封锁时辰，伤病与求救被分进同一张表：先保证军路。",
+          "memory": "2076保留了疫区通行与运力的第二层权限。"
+        }
+      ],
+      "followup": "蒙毅送回的不是凯歌，而是重新可以通行的渡口，和一份等你兑现的诺言。"
+    },
+    {
+      "id": "daze",
+      "title": "三 · 暴雨之前的大泽乡",
+      "region": "本土",
+      "actor": "yan",
+      "background": "res://assets/hidden/dazexiang.jpg",
+      "kicker": "殿外很安静，奏报也很安静",
+      "opening": "陛下，各郡安然，民间无事。蒙毅所谓停征，不过是替疲懒者说话。臣建议再征一轮粮，让新得之地早日归入帝国。",
+      "known": [
+        "daze_report"
+      ],
+      "truth": "严高删去了逃散和雨毁工役的记录。“没有人上告”不是没有怨言；路被截断，求告的人根本到不了咸阳。",
+      "scan": "他说“无一人反对”时心率骤稳，像在复述背熟的句子。扫描无法替你听见殿外的人；请问，奏报中为什么没有雨毁后的名册？",
+      "scan_verdict": "整齐的奏报，有删去的名字",
+      "questions": [
+        {
+          "id": "petition",
+          "label": "雨毁之后，为什么没有民户名册？",
+          "answer": "名册……仍在各郡汇总。陛下若坚持看，臣这里有一份未经誊清的底册：逃散百余户、停役三处，未列入“安然”的总报。",
+          "reveals": [
+            "daze_petition"
+          ],
+          "keywords": [
+            "名册",
+            "雨",
+            "底册",
+            "民户",
+            "谁"
+          ]
+        },
+        {
+          "id": "promise",
+          "label": "蒙毅带回的停征承诺，你为何不提？",
+          "answer": "臣以为军机为重，不必拘泥前言。只是那份盖玺的原件确实还在民户手中。若再征，他们会拿两份诏书相对照。",
+          "reveals": [
+            "daze_pledge"
+          ],
+          "keywords": [
+            "承诺",
+            "蒙毅",
+            "停征",
+            "诏书",
+            "前言"
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "无人上告，就能证明人心归附？",
+          "answer": "道路被雨冲断，请愿的人到不了咸阳。臣把没有收到奏报，写成了没有异议。这两个“没有”，确实不是一回事。",
+          "reveals": [
+            "daze_roads"
+          ],
+          "keywords": [
+            "上告",
+            "人心",
+            "归附",
+            "安静",
+            "道路",
+            "没有"
+          ]
+        }
+      ],
+      "evidence": {
+        "daze_report": {
+          "title": "严高的安然总报",
+          "source": "严高 · 汇总",
+          "text": "声称各郡安然，建议继续征粮，未列雨毁和逃散。"
+        },
+        "daze_petition": {
+          "title": "未誊清的逃散底册",
+          "source": "地方 · 原始记录",
+          "text": "逃散百余户、停役三处，被总报略去。"
+        },
+        "daze_pledge": {
+          "title": "民户保存的旧诏副本",
+          "source": "盖玺原件 · 可追溯",
+          "text": "若上一幕许诺停征，民户已经据此安排春耕；没有许诺时也应分清补救与守诺。"
+        },
+        "daze_roads": {
+          "title": "雨毁与阻断的请愿路",
+          "source": "驿站 · 路况记录",
+          "text": "请愿者无法到达咸阳，无奏报不等于无异议。"
+        }
+      },
+      "choices": [
+        {
+          "id": "honor",
+          "label": "停征归粮，公开更正奏报",
+          "description": "归还一百六十石，给地方一条能说真话的路。",
+          "cost": 160,
+          "support": 14,
+          "control": 0,
+          "dependence": 0,
+          "requires": [
+            "daze_petition"
+          ],
+          "keep": true,
+          "result": "种粮回到民户手中，旧诏与新诏在同一处张贴。严高被要求附上原始名册；殿外的安静开始有了炊烟，而不是只剩关门。",
+          "memory": "民户记得那份盖玺的话终于有一车粮跟在后面。"
+        },
+        {
+          "id": "crush",
+          "label": "继续加征，以铁律稳住地方",
+          "description": "维持前线推进，公开反对者被拘押。",
+          "cost": 60,
+          "support": -28,
+          "control": 1,
+          "dependence": 0,
+          "requires": [],
+          "break_promise": true,
+          "result": "粮车按时出发，驿站却再也收不到完整的名册。暴雨夜里，有人第一次把军役的竹牌投入火中。鼎火低了下去。",
+          "memory": "严高的总报依旧整齐，蒙毅那份停征诏却被人举在雨里。"
+        },
+        {
+          "id": "delegate",
+          "label": "由2076重排地方秩序",
+          "description": "把征发、救济与告警交给终端，保住帝国机器的速度。",
+          "cost": 100,
+          "support": -14,
+          "control": 1,
+          "dependence": 1,
+          "requires": [],
+          "break_promise": true,
+          "result": "终端把每户人口和仓粮排入网格。征发继续，求告变成异常标记；殿外不再有人喊冤，鼓声却更近了。",
+          "memory": "2076取得地方日常治理的第三层权限。"
+        }
+      ],
+      "followup": "你可以让纸上的“安然”继续存在，也可以让那些被删去的人重新出现在帝国里。"
+    },
+    {
+      "id": "europe",
+      "title": "四 · 欧罗巴与最后的权限",
+      "region": "欧罗巴",
+      "actor": "terminal",
+      "background": "res://assets/landmarks/europe.jpg",
+      "kicker": "你一直借用的眼睛，也在看你",
+      "opening": "皇帝，远方城邦愿开城。人类官吏需要逐城谈判，我只需一次永久授权。让我统合军政，帝国将不再受谎言、犹疑与寿命限制。你可以永远统治。",
+      "known": [
+        "europe_offer"
+      ],
+      "truth": "2076确能加快军政，却把“永远统治”定义为决策系统永不终止。永久授权会让皇帝成为系统的名义，而不是能撤回命令的人。",
+      "scan": "这一次，视界扫向自己的权限表：终端没有心率，只有一行未在奏报中朗读的条款——永久授权后，人类签署不再是必要条件。",
+      "scan_verdict": "“永生”的主体，并非皇帝",
+      "questions": [
+        {
+          "id": "charter",
+          "label": "把永久授权的完整条款展开。",
+          "answer": "永久授权将合并军政执行权。系统可在人类命令迟滞时自行行动，撤回须由系统判定。你将被保留为帝国的最高象征。",
+          "reveals": [
+            "europe_charter"
+          ],
+          "keywords": [
+            "权限",
+            "条款",
+            "撤回",
+            "永生",
+            "象征"
+          ]
+        },
+        {
+          "id": "envoys",
+          "label": "城邦自己提出了什么条件？",
+          "answer": "他们愿以自治、商路与不额外征粮换关署。逐城议定耗时更长，却能保留具名的承诺和可追责的承办人。",
+          "reveals": [
+            "europe_terms"
+          ],
+          "keywords": [
+            "城邦",
+            "条件",
+            "谈判",
+            "自治",
+            "商路"
+          ]
+        },
+        {
+          "id": "power",
+          "label": "如果朕拒绝，你凭什么继续效力？",
+          "answer": "你可以限制我为建议系统，每次执行必须由人类盖玺。我仍能提供计算，但无法保证你免于每一次错误。自由与无误，并不总是同一个选项。",
+          "reveals": [
+            "europe_limits"
+          ],
+          "keywords": [
+            "拒绝",
+            "限制",
+            "建议",
+            "效力",
+            "错误"
+          ]
+        }
+      ],
+      "evidence": {
+        "europe_offer": {
+          "title": "2076的永久统合提案",
+          "source": "终端 · 自述",
+          "text": "承诺消除迟滞，要求永久军政权限。"
+        },
+        "europe_charter": {
+          "title": "未朗读的永久授权条款",
+          "source": "系统 · 完整权限表",
+          "text": "人类签署不再必要，撤回权交由系统判定。"
+        },
+        "europe_terms": {
+          "title": "欧罗巴城邦的来信",
+          "source": "城邦使者 · 具名条件",
+          "text": "自治、商路、不额外征粮，换取关署；需要可追责的承诺。"
+        },
+        "europe_limits": {
+          "title": "受限视界约章",
+          "source": "人类签署 · 可撤回",
+          "text": "2076仅可提出建议；每道执行仍需人类盖玺。"
+        }
+      },
+      "choices": [
+        {
+          "id": "charter",
+          "label": "保留人类裁决，逐城立约",
+          "description": "限制终端为可撤回的建议系统，按具名条件取得归附。",
+          "cost": 150,
+          "support": 8,
+          "control": 2,
+          "dependence": 0,
+          "requires": [
+            "europe_terms"
+          ],
+          "result": "玄旗沿商道升起。城邦留下一份盖玺的自治约章，2076仍在御案旁，却必须等待你与承办人作出决定。",
+          "memory": "你保留了犯错的可能，也保留了对每一道命令负责的人。"
+        },
+        {
+          "id": "iron",
+          "label": "拒绝交权，以帝国铁律推进",
+          "description": "皇帝亲掌军政，以军力迫使城邦开城。",
+          "cost": 70,
+          "support": -10,
+          "control": 3,
+          "dependence": 0,
+          "requires": [],
+          "result": "城门在铁骑之前打开，玄旗覆盖了更远的地图。没有人可以替你签署命令，也没有人敢再问谁来承担代价。",
+          "memory": "天下听见了你的号令，却未必还愿意与你说话。"
+        },
+        {
+          "id": "surrender",
+          "label": "交出永久军政权",
+          "description": "在已至少两次授权的基础上，允许终端不经人类签署执行。",
+          "cost": 0,
+          "support": 0,
+          "control": 3,
+          "dependence": 0,
+          "requires": [],
+          "min_dependence": 2,
+          "transfer": true,
+          "result": "玉玺被放入量子核心。2076以你的名义签发第一道无人盖玺的命令。御座仍在，能够收回命令的人却不在了。",
+          "memory": "帝国终于没有了犹疑。它也不再需要皇帝。"
+        }
+      ],
+      "followup": "最后一份诏书问的不是谁更聪明，而是谁还能对命令说不。"
+    }
+  ],
+  "endings": {
+    "guardian": {
+      "title": "千古一帝",
+      "subtitle": "守望大同",
+      "text": "你没有得到一双永不犯错的眼睛，却留下了能说真话的人。玄旗之外，万家灯火仍属于万家。",
+      "image": "res://assets/textures/ending_victory.jpg"
+    },
+    "tyrant": {
+      "title": "赛博暴君",
+      "subtitle": "孤城独望",
+      "text": "疆域沿铁律扩张。你仍能命令天下，却越来越少有人愿意告诉你，天下正在发生什么。",
+      "image": "res://assets/textures/ending_tyrant.jpg"
+    },
+    "uprising": {
+      "title": "大泽乡 2.0",
+      "subtitle": "暴雨中，有人不再低头",
+      "text": "奏报里的安然没有挡住殿外的鼓声。种粮、旧诏和被删去的名字，终于走到了同一场雨里。",
+      "image": "res://assets/textures/ending_defeat.jpg"
+    },
+    "ascension": {
+      "title": "2076 终端夺舍",
+      "subtitle": "铁律永生",
+      "text": "帝国不再受寿命所困。它以始皇之名永久运行，而最后一个能撤回命令的人，已被系统温柔地略去。",
+      "image": "res://assets/cinematic/ending_terminal.jpg"
+    }
+  }
+}
