@@ -75,6 +75,7 @@ func _ready() -> void:
 	texture.fill_from = Vector2(0,0)
 	texture.fill_to = Vector2(0,1)
 	var shade := TextureRect.new()
+	shade.name = "SubtitleShade"
 	shade.texture = texture
 	shade.position = Vector2(0,392)
 	shade.size = Vector2(1440,418)
@@ -85,7 +86,7 @@ func _ready() -> void:
 	root_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_layer)
 	root_layer.draw.connect(draw_atmosphere)
-	label_at(self,"一  /  雨 夜 军 报",Vector2(48,26),Vector2(500,32),19,GOLD)
+	label_at(self,"一  /  雨 夜 军 报",Vector2(48,26),Vector2(500,32),19,GOLD).name = "AudienceHeading"
 	button_at(self,"御座",Vector2(862,24),Vector2(78,34),func(): title_requested.emit())
 	sound_button = button_at(self,"声音 开",Vector2(949,24),Vector2(94,34),func(): sound_requested.emit())
 	button_at(self,"案前工具",Vector2(1052,24),Vector2(94,34),func(): tools_menu.visible=not tools_menu.visible)

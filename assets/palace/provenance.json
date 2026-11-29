@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "generation": "still material textures only; no3Dmodel/video/music generation",
+  "assets": [
+    {
+      "asset": "bronze_relief.jpg",
+      "model": "MiniMax-H3-Image",
+      "prompt": "Original texture for a fictional Qin palace3Dgame, restrained charcoal and dark antique gold, physically plausible surface, flat orthographic evenly lit material with no perspective, no lighting gradient, no letters/text/logo/watermark, not a screenshot, no humans. Square symmetrical Qin dynasty black bronze relief wall panel, central coiled abstract dragon and cloud geometry, thick shallow embossed cast-bronze contours with worn gold edges, dense sophisticated geometric border, low-relief carving on dark patinated bronze. The central motif fits fully inside a wide rectangular inner frame, sophisticated restrained imperial design, tangibly aged fine scratches and patina, no modern electronics.",
+      "request_identity": "111ed421-fdad-4ee4-a9a6-8cebbe9746e3",
+      "generated_at": "2026-11-29T08:37:39.671239+00:00",
+      "original_sha256": "ad156a469f3f64c390df64e642aec8c5e64a33b57020d893521f092a8dd66ac8",
+      "integrated_sha256": "ad156a469f3f64c390df64e642aec8c5e64a33b57020d893521f092a8dd66ac8",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 6645,
+        "input_tokens": 2549,
+        "output_tokens": 4096,
+        "input_tokens_details": {
+          "text_tokens": 2549,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4096
+        }
+      },
+      "use": "3Dpalace surface texture, not a background screenshot",
+      "review": "Integrated in the actual third-person palace; image review confirmed readable emperor/scene and muted robe texture. Original generated sources retained; stylized geometry remains a prototype."
+    },
+    {
+      "asset": "stone_floor.jpg",
+      "model": "MiniMax-H3-Image",
+      "prompt": "Original texture for a fictional Qin palace3Dgame, restrained charcoal and dark antique gold, physically plausible surface, flat orthographic evenly lit material with no perspective, no lighting gradient, no letters/text/logo/watermark, not a screenshot, no humans. Seamless square tile texture of four large blue-charcoal limestone palace floor slabs with fine subtle shallow joints forming a2by2grid, dry satin honed surface, restrained warm-grey tiny veins and slight weathering, no large cracks, no dirt piles, no props, no distinct puddles, tileable on all four edges.",
+      "request_identity": "77918460-4c82-4df5-a804-2e7585af7db8",
+      "generated_at": "2026-11-29T08:33:53.881928+00:00",
+      "original_sha256": "dd83abafa9f1c24d187959c23fdd7b568cbf79b042477701d945c695b0f5ba7a",
+      "integrated_sha256": "dd83abafa9f1c24d187959c23fdd7b568cbf79b042477701d945c695b0f5ba7a",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 6640,
+        "input_tokens": 2544,
+        "output_tokens": 4096,
+        "input_tokens_details": {
+          "text_tokens": 2544,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4096
+        }
+      },
+      "use": "3Dpalace surface texture, not a background screenshot",
+      "review": "Integrated in the actual third-person palace; image review confirmed readable emperor/scene and muted robe texture. Original generated sources retained; stylized geometry remains a prototype."
+    },
+    {
+      "asset": "imperial_brocade.jpg",
+      "model": "MiniMax-H3-Image",
+      "prompt": "A single seamless textile material swatch for a stylized Qin emperor black robe in a3Dgame. Orthographic flat fabric, deep charcoal near-black woven silk with subtle visible weave and restrained antique-gold embroidered cloud and small coiled dragon motifs arranged as repeating traditional geometric bands. Detailed silk and fine thin gold thread, mostly dark fabric, elegant formal imperial weight, no robe silhouette, no human, no objects, no raised3D shapes, no perspective, no words/text/logo/watermark, evenly diffuse light, tileable four edges. Black and muted bronze gold only.",
+      "request_identity": "5b7979e1-2dc6-4a72-9e8b-ea236752c93f",
+      "generated_at": "2026-11-29T08:40:47.301043+00:00",
+      "original_sha256": "d1431caca70e5d5ffe53692f375bae4b7e93c08b077f969072fe291bb7eb8c26",
+      "integrated_sha256": "d1431caca70e5d5ffe53692f375bae4b7e93c08b077f969072fe291bb7eb8c26",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 6720,
+        "input_tokens": 2624,
+        "output_tokens": 4096,
+        "input_tokens_details": {
+          "text_tokens": 2624,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4096
+        }
+      },
+      "use": "emperor robe silk material in real3Dscene",
+      "review": "Integrated in the actual third-person palace; image review confirmed readable emperor/scene and muted robe texture. Original generated sources retained; stylized geometry remains a prototype."
+    }
+  ]
+}

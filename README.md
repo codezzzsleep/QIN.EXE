@@ -2,7 +2,7 @@
 
 > 参赛队伍：望秦社 · [2026 开源游戏开发大赛（OSGJ）](https://2026gamejam.osgame.org/) · 主题「守·望」
 
-首幕现为 [雨夜军报](docs/RAIN_NIGHT_AUDIENCE.md)：赵明与蒙毅当面对质，你查验实际粮数、选择如何让人担责，再亲眼看到命令的代价。
+现在可以控制秦始皇在[第三人称朝堂](docs/THIRD_PERSON_PALACE.md)走动，镜头跟随人物。首幕仍是[雨夜军报](docs/RAIN_NIGHT_AUDIENCE.md)：靠近赵明接军报，到账案核粮数，再回御案下令。
 
 新游戏先进入五幅带配音的连环画序章，交代秦始皇、2076视界与命令的代价，再引入赵明的第一份奏报。可暂停、翻页、跳过、重看和刷新恢复；首幕引导随真实追问推进，详见 [四幕玩法](docs/CINEMATIC_CAMPAIGN.md)。
 
@@ -10,7 +10,7 @@
 
 你就是拥有2076视界的秦始皇。从玉门外的捷报、雨季里的病营，到大泽乡的沉默与终端的永久授权，四次奏对会决定谁掌握天下最后一道命令。
 
-- **电影式图片舞台**：全屏殿景、3:4人物立绘、字幕、扫描与盖玺动效，复用已有音轨；这一轮没有生成视频。
+- **能走动的第三人称朝堂**：可见皇帝、跟随镜头、转向与缩放；走近人物交谈、查验账案、回御案盖玺。连环画与战报沿用静态图片和配音，没有生成视频。
 - **奏报可以被查证**：每幕三条追问、已知案卷和一次有限扫描。人物有自己的动机，纸面上的安然不等于人心归附。
 - **诏令才执行**：先展诏、选定承办与代价、检视，再盖玺。自由回复不能改写粮数与疆域，重试或刷新不会重复结算。
 - **四种真正的终局**：明君、暴君、起义与终端夺舍；最后才揭示累计支持曲线和逐幕识人真相。
@@ -32,7 +32,7 @@
 
 * Windows 本机直接双击 `run_game.cmd` 自动导入资源并运行（支持 `D:\Tools\Godot`、`PATH` 或 `GODOT_EXE` 环境变量）。
 * 或使用 **Godot 4.2+** 打开 `project.godot` 按 `F5` 运行。
-* **首章操作**：点击召见、问话和证据按钮；输入后按 `Enter` 或点击“朕问”。诏令先检视再盖玺，`Esc` 关闭弹窗。
+* **朝堂操作**：`WASD` / 方向键或点击地面移动，按住右键转镜头，滚轮调远近；靠近金色标记按 `E` 交谈或查阅，也可点击“前往目标”行走。对话下方选择回应，`Esc` 返回行动；诏令先检视再盖玺。
 * **旧版卡牌快捷键**：`1 / 2 / 3` 选用手牌 · `R` 刷新终端 · `L` 查看机要战录 · `H` 推演简则 · `Esc` 取消瞄准/关闭弹窗；点击沙盘发光点弹出就地进攻牌，双击快速出兵。
 
 ## 浏览器试玩（本地 Web 版）
@@ -71,6 +71,7 @@ godot --headless --path . -s res://tests/run_chapter_tests.gd
 
 ```bash
 godot --headless --path . -s res://tests/run_scenario_tests.gd
+godot --headless --path . -s res://tests/run_palace_tests.gd
 godot --headless --path . -s res://tests/run_rain_audience_tests.gd
 godot --headless --path . -s res://tests/run_voice_tests.gd
 godot --headless --path . -s res://tests/run_prologue_tests.gd

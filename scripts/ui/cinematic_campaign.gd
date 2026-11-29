@@ -86,7 +86,7 @@ var guide: Control
 var guide_title: Label
 var guide_text: Label
 var guide_focus := Rect2()
-var rain_audience: RainAudience
+var rain_audience: ThirdPersonPalace
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
@@ -135,7 +135,7 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
-	rain_audience = RainAudience.new()
+	rain_audience = ThirdPersonPalace.new()
 	canvas.add_child(rain_audience)
 	rain_audience.action_requested.connect(on_rain_action)
 	rain_audience.title_requested.connect(show_title)
@@ -144,6 +144,8 @@ func _ready() -> void:
 	rain_audience.words_requested.connect(on_rain_words)
 	rain_audience.draft_requested.connect(on_rain_draft)
 	rain_audience.seal_requested.connect(on_rain_seal)
+	rain_audience.question_requested.connect(ask_action)
+	rain_audience.advance_requested.connect(advance_action)
 	rain_audience.voice.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
@@ -225,14 +227,14 @@ func build_title() -> void:
 	label(title_group,"大秦 · 2076",Vector2(88,175),Vector2(950,106),76)
 	label(title_group,"天下，是谁的天下",Vector2(95,294),Vector2(900,65),35,GOLD)
 	label(title_group,str(data["premise"]),Vector2(95,392),Vector2(715,110),24)
-	label(title_group,"先从一段故事开始。\n四幕奏对，决定天下，也决定谁握着命令。",Vector2(95,524),Vector2(750,70),19,MUTED)
-	start_button = button(title_group,"开启序章 · 天下未安 →",Vector2(92,630),Vector2(340,48),begin_prologue,true)
+	label(title_group,"你控制秦始皇，亲自走进朝堂。\n接军报 → 查粮数 → 回御案下令。",Vector2(95,524),Vector2(750,70),21,TEXT)
+	start_button = button(title_group,"开始故事 · 序章入殿 →",Vector2(92,630),Vector2(340,48),begin_prologue,true)
 	start_button.name = "StartCampaign"
 	button(title_group,"军粮首章",Vector2(465,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/imperial_chapter.tscn"))
 	button(title_group,"旧版沙盘",Vector2(660,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
-	button(title_group,"重温序章",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
-	button(title_group,"直接入殿 · 雨夜军报 →",Vector2(465,688),Vector2(365,42),start_game).name = "StartRainAudience"
-	label(title_group,"连环画序章 · 人物配音 · 可跳过与重看 · 离线也可完整通关",Vector2(95,742),Vector2(1140,32),15,MUTED)
+	button(title_group,"故事前情",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
+	label(title_group,"WASD移动 · 右键转镜头 · 靠近人物按 E",Vector2(465,693),Vector2(850,34),18,GOLD)
+	label(title_group,"第三人称朝堂 · 自己走动，与人物交谈 · 配音和故事可离线体验",Vector2(95,742),Vector2(1140,32),15,MUTED)
 
 func build_audience() -> void:
 	audience = group(canvas)
@@ -427,7 +429,7 @@ func show_title() -> void:
 	result_group.hide()
 	ending_group.hide()
 	background.texture = load("res://assets/cinematic/palace.jpg") if ResourceLoader.exists("res://assets/cinematic/palace.jpg") else load("res://assets/textures/bg_xianyang_desk.jpg")
-	start_button.text = "继续序章 →" if presentation.get("intro_active",false) else "开启序章 · 天下未安 →"
+	start_button.text = "继续序章 →" if presentation.get("intro_active",false) else "开始故事 · 序章入殿 →"
 	if not saved.is_empty() and not title_group.has_node("ContinueCampaign"):
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 
@@ -471,6 +473,7 @@ func start_game() -> void:
 	cancel_dialogue()
 	prologue.close()
 	rain_audience.close()
+	rain_audience.reset_navigation()
 	last_scene = -1
 	last_dialogue = ""
 	core.start(data)
@@ -485,9 +488,6 @@ func resume_game() -> void:
 		start_game()
 		return
 	title_group.hide()
-	if not core.active() and view["phase"] == "audience" and not view["draft"].is_empty():
-		selected = str(view["draft"]["choice"])
-		open_edict()
 
 func on_change(value: Dictionary) -> void:
 	view = value
@@ -495,7 +495,7 @@ func on_change(value: Dictionary) -> void:
 	refresh()
 
 func refresh() -> void:
-	if core.active():
+	if view["phase"] != "ending":
 		title_group.hide()
 		audience.hide()
 		result_group.hide()
@@ -767,7 +767,7 @@ func cancel_dialogue() -> void:
 
 func notify(text: String) -> void:
 	if is_instance_valid(rain_audience) and rain_audience.visible:
-		rain_audience.scene_hint.text = text
+		rain_audience.show_message(text)
 		return
 	toast.text = text
 	toast.show()
