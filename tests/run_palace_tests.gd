@@ -61,6 +61,7 @@ func run() -> void:
 	stage.set_conversation(false)
 	world.interact()
 	check(stage.paper.visible and stage.mode=="decree","standing at the imperial desk opens a real decree")
+	check(not stage.task_panel.visible,"objective strip never covers the decree title or seal panel")
 	stage.seal()
 	check(game.view["grain"]==1400 and not game.view["draft"].is_empty(),"reviewing a decree never spends grain")
 	stage.seal()
@@ -77,6 +78,8 @@ func run() -> void:
 	for scene_index in range(1,4):
 		check(stage.visible and world.active and int(game.view["scene_index"])==scene_index,"later audience %d keeps the third-person world" % scene_index)
 		for question_index in range(3):game.ask_action(question_index)
+		await process_frame
+		check(stage.options.position.y+stage.options.size.y<=806,"all four later-audience actions fit inside the design canvas")
 		check(stage.target_action==game.core.current_scene()["actor"],"later audience %d points to its own speaker" % scene_index)
 		stage.leave_conversation()
 		stage.set_goal("desk","御案","回御案")

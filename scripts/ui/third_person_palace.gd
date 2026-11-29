@@ -319,9 +319,9 @@ func leave_conversation() -> void:
 	set_conversation(false)
 
 func build_generic_actions() -> void:
-	dialog_background.position.y=499
-	dialog_background.size.y=288
-	speaker.position.y=512
+	dialog_background.position.y=475
+	dialog_background.size.y=328
+	speaker.position.y=488
 	for c in options.get_children():
 		options.remove_child(c)
 		c.queue_free()
@@ -332,8 +332,10 @@ func build_generic_actions() -> void:
 		b.custom_minimum_size=Vector2(1050,35)
 	var go:=button_at(options,"先回御案，比较命令的代价",Vector2.ZERO,Vector2(1050,35),func():leave_conversation();set_goal("desk","回御案 · 拟诏盖玺","走到御案按 E，核对命令和余粮，想好后再盖玺。"))
 	go.custom_minimum_size=Vector2(1050,35)
-	options.position.y=628
-	caption.position.y=544
+	# CJK font metrics make these rows 44 pixels tall, even when the requested
+	# minimum is smaller. Leave all four rows inside the 810-pixel design canvas.
+	options.position.y=609
+	caption.position.y=526
 	caption.size.y=77
 	caption.add_theme_font_size_override("font_size",22)
 	direction.hide()
@@ -352,6 +354,7 @@ func open_decree() -> void:
 	set_conversation(false)
 	world.blocked=true
 	mode="decree"
+	task_panel.hide()
 	interact_button.hide()
 	move_button.hide()
 	controls.hide()
@@ -452,6 +455,7 @@ func _process(delta: float) -> void:
 		message_age=maxf(0,message_age-delta)
 		if message_age==0:task_description.text="正在交谈：点击下方一句话回应；按 Esc 或“先走动看看”回到行动。" if dialog_open else waypoint_description
 	world.blocked=paused or mode!="walk" or paper.visible or free_panel.visible or tools_menu.visible
+	task_panel.visible=mode not in ["decree","report"]
 	world.input_enabled=not (get_viewport().gui_get_focus_owner() is LineEdit)
 	var target_name: String=PLACE_NAMES.get(target_action,"目标")
 	if world.can_interact():
