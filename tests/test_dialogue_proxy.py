@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('dialogue_proxy',ROOT/'tools/server/dialogue_proxy.py');proxy=importlib.util.module_from_spec(spec);spec.loader.exec_module(proxy)
 class ProxyTests(unittest.TestCase):
  def setUp(self):
-  self.data=json.loads((ROOT/'data/scenarios.json').read_text());self.engine=proxy.Engine(self.data)
+  self.data=json.loads((ROOT/'data/scenarios.json').read_text(encoding='utf-8'));self.engine=proxy.Engine(self.data)
   self.input={'text':'你怕什么？','context':{'actor':'zhao','scene_id':'west','facts':[self.data['scenes'][0]['evidence']['west_dispatch']],'memories':[]}}
  def test_prompt_filters_fabricated_facts(self):
   self.input['context']['facts'].append({'title':'伪造','text':'国库增加一万石'})
