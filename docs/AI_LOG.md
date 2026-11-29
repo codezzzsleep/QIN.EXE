@@ -4,6 +4,7 @@
 
 | 日期 | 工具/模型 | 用途分类 | 涉及文件路径 | 人工审核与修改说明 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-29 | OpenAI Next Suno（请求suno-v6 / chirp-v6）+ Codex | 两首游戏配乐与动态混音 | `assets/audio/score/*`, `data/music.json`, `scripts/net/imperial_soundtrack.gd` | 依用户音乐生成授权，复用同一已完成任务的两首原曲，没有重新提交生成。原始MP3留存；游戏用Vorbis转换、降低响度、两秒淡化与对白优先，来源/任务ID/指纹随素材保存。音乐不改故事及规则，不生成视频。 |
 | 2026-11-29 | Codex + MiniMax-H3-Image + speech-2.8-turbo | 御前演出与皇帝回应 | `scripts/ui/cinematic_presence.gd`, `assets/presence/*`, `assets/voices/*` | 按用户要求负责feel与交互，保留他人负责的已有故事与结果。四张静态镜头、八段在用皇帝回应；配音对话自然接续、关键行动仍等待玩家，增加实物查证与长按盖玺，按实际执行切结果。图片与语音原始/失败/修订记录保留，素材含来源与指纹。未生成视频或音乐。 |
 | 2026-11-29 | Codex + MiniMax-H3-Image | 第三人称朝堂与三张静态材质 | `scripts/world/palace_world.gd`, `scripts/ui/third_person_palace.gd`, `assets/palace/*`, `tests/run_palace_tests.gd` | 按用户“镜头跟着皇帝，能在场景里走动”的选择，制作真实三维行走、跟随镜头、靠近交谈和御案交互。人物/宫殿几何与动画由代码构成；三张静态材质生成记录随素材保存，原始及失败证据在仓库外。图片审阅Agent只回传文字，避免超大请求；保留既有配音、连环画与幂等结算，没有生成视频或音乐。 |
 | 2026-11-22 | Gemini | 工程代码骨架 | `scripts/core/game_core.gd`, `scripts/ui/main_scene.gd`, `shaders/hologram.gdshader` | 严格依据团队策划案 v2.1 与接口规范生成，待团队在 Godot 4 中实机复核 |

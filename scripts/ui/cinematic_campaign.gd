@@ -71,7 +71,7 @@ var active_request := 0
 var last_dialogue := ""
 var last_scene := -1
 var muted := false
-var ambience: AudioStreamPlayer
+var soundtrack: ImperialSoundtrack
 var uprising: AudioStreamPlayer
 var effects: AudioStreamPlayer
 var character_voice: CharacterVoice
@@ -391,6 +391,7 @@ func layout() -> void:
 	canvas.position = (size-BASE*factor)*0.5
 
 func _process(delta: float) -> void:
+	sync_soundtrack()
 	elapsed += delta
 	if not view.is_empty() and audience.visible:
 		actor.position.y = 75+sin(elapsed*1.4)*2.2
@@ -442,6 +443,7 @@ func replay_prologue() -> void:
 	open_prologue(true,0)
 
 func open_prologue(replay: bool, page: int) -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
 	cancel_dialogue()
 	rain_audience.close()
 	character_voice.stop()
@@ -472,6 +474,7 @@ func finish_prologue() -> void:
 	start_game()
 
 func start_game() -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
 	cancel_dialogue()
 	prologue.close()
 	rain_audience.close()
@@ -483,6 +486,7 @@ func start_game() -> void:
 	play("res://assets/audio/sfx_turn_chime.wav")
 
 func resume_game() -> void:
+	if is_instance_valid(soundtrack):soundtrack.unlock()
 	prologue.close()
 	last_dialogue = ""
 	if not core.restore(data,saved):
@@ -889,14 +893,10 @@ func draw_atmosphere() -> void:
 		canvas.draw_rect(guide_focus,Color(0.85,0.72,0.46,0.5+sin(elapsed*3)*0.25),false,2.0)
 
 func audio_setup() -> void:
+	soundtrack=ImperialSoundtrack.new()
+	add_child(soundtrack)
 	if DisplayServer.get_name() == "headless":
 		return
-	ambience = AudioStreamPlayer.new()
-	ambience.stream = preload("res://assets/audio/bgm_ambient.wav")
-	ambience.volume_db = -25
-	add_child(ambience)
-	ambience.finished.connect(func(): if not muted: ambience.play())
-	ambience.play()
 	uprising = AudioStreamPlayer.new()
 	uprising.stream = preload("res://assets/audio/sfx_uprising_loop.wav")
 	uprising.volume_db = -60
@@ -915,7 +915,7 @@ func play(path: String) -> void:
 
 func toggle_audio() -> void:
 	muted = not muted
-	for player in [ambience,uprising,effects]:
+	for player in [uprising,effects]:
 		if is_instance_valid(player):
 			player.stream_paused = muted
 	if is_instance_valid(character_voice):
@@ -924,6 +924,7 @@ func toggle_audio() -> void:
 		prologue.set_muted(muted)
 	if is_instance_valid(rain_audience):
 		rain_audience.set_muted(muted)
+	if is_instance_valid(soundtrack):soundtrack.set_muted(muted)
 	notify("殿内声音已关闭" if muted else "殿内声音已开启")
 
 func speak_current() -> void:
@@ -949,8 +950,24 @@ func on_voice_state(status: String) -> void:
 	if not is_instance_valid(voice_status):
 		return
 	voice_status.text = {"playing":"人物配音中","loading":"配音准备中","muted":"声音已静音","unavailable":"当前配音暂不可用","idle":""}.get(status,"")
-	if is_instance_valid(ambience):
-		ambience.volume_db = -34 if status == "playing" else -25
+
+func sync_soundtrack() -> void:
+	if not is_instance_valid(soundtrack):return
+	var voices: Array=[character_voice,prologue.narration,rain_audience.voice]
+	if rain_audience is CinematicPresence:voices.append(rain_audience.emperor)
+	var speaking_now:=false
+	for channel in voices:
+		if is_instance_valid(channel) and is_instance_valid(channel.player) and channel.player.playing and not channel.player.stream_paused:
+			speaking_now=true
+	soundtrack.set_speaking(speaking_now)
+	var scene_paused: bool=(prologue.visible and prologue.paused) or (rain_audience.visible and rain_audience.paused)
+	soundtrack.set_paused(scene_paused)
+	for player in [uprising,effects]:
+		if is_instance_valid(player):player.stream_paused=muted or scene_paused
+	var context: String="court"
+	if rain_audience.visible and (rain_audience.paper.visible or view.get("phase","")=="result"):context="command"
+	elif ending_group.visible and view.get("ending",{}).get("code","")=="guardian":context="command"
+	soundtrack.set_context(context)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(rain_audience) and rain_audience.visible:

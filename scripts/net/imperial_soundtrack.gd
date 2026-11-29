@@ -1,0 +1,119 @@
+class_name ImperialSoundtrack
+extends Node
+## Playback only: existing Suno assets, voice priority, two-player scene/loop fades.
+var manifest: Dictionary = {}
+var players: Array[AudioStreamPlayer] = []
+var tracks: Dictionary = {}
+var requested := "court"
+var current := ""
+var active_index := 0
+var outgoing_index := -1
+var crossfade_age := 0.0
+var crossfade_seconds := 2.0
+var speech_duck_db := 10.0
+var duck_amount := 0.0
+var speaking := false
+var paused := false
+var muted := false
+var unlocked := false
+var diagnostics_age := 0.0
+
+func _ready() -> void:
+	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
+	crossfade_seconds=float(manifest["crossfade_seconds"])
+	speech_duck_db=float(manifest["speech_duck_db"])
+	for key in manifest["tracks"]:
+		tracks[key]=load(str(manifest["tracks"][key]["path"])) as AudioStream
+	for i in range(2):
+		var player:=AudioStreamPlayer.new()
+		player.name="ScoreChannel%d" % i
+		player.volume_db=-80
+		add_child(player)
+		players.append(player)
+		player.finished.connect(on_finished.bind(i))
+
+func unlock() -> void:
+	if unlocked:return
+	unlocked=true
+	start_track(requested)
+
+func set_context(key: String) -> void:
+	if not tracks.has(key):return
+	requested=key
+	if unlocked and current!=requested:start_track(requested)
+
+func start_track(key: String, restart: bool=false) -> void:
+	if not unlocked or not tracks.has(key):return
+	if current==key and players[active_index].playing and not restart:return
+	var previous:=active_index
+	var next:=1-active_index
+	players[next].stop()
+	players[next].stream=tracks[key]
+	players[next].volume_db=-80
+	players[next].play()
+	players[next].stream_paused=paused or muted
+	outgoing_index=previous if players[previous].playing else -1
+	active_index=next
+	current=key
+	crossfade_age=0
+	apply_levels()
+
+func set_speaking(value: bool) -> void:
+	speaking=value
+
+func set_paused(value: bool) -> void:
+	if paused==value:return
+	paused=value
+	apply_pause()
+
+func set_muted(value: bool) -> void:
+	if muted==value:return
+	muted=value
+	apply_pause()
+
+func apply_pause() -> void:
+	for player in players:player.stream_paused=muted or paused
+
+func _process(delta: float) -> void:
+	if unlocked and not muted and not paused:
+		var target:=1.0 if speaking else 0.0
+		var response:=0.10 if speaking else 0.65
+		duck_amount=lerpf(duck_amount,target,1-exp(-delta/response))
+		crossfade_age=minf(crossfade_age+delta,crossfade_seconds)
+		if outgoing_index>=0 and crossfade_age>=crossfade_seconds:
+			players[outgoing_index].stop()
+			outgoing_index=-1
+		apply_levels()
+		var active:=players[active_index]
+		if active.playing and active.stream!=null and outgoing_index<0 and crossfade_age>=crossfade_seconds:
+			if active.get_playback_position()>=active.stream.get_length()-crossfade_seconds:
+				start_track(current,true)
+	diagnostics_age+=delta
+	if diagnostics_age>=0.25:
+		diagnostics_age=0
+		trace()
+
+func apply_levels() -> void:
+	if current.is_empty():return
+	var level:=float(manifest["tracks"][current]["volume_db"])-speech_duck_db*duck_amount
+	var blend:=clampf(crossfade_age/crossfade_seconds,0,1)
+	players[active_index].volume_db=level+linear_to_db(maxf(0.0001,sin(blend*PI*0.5)))
+	if outgoing_index>=0:
+		var outgoing_key: String="court" if players[outgoing_index].stream==tracks["court"] else "command"
+		var outgoing_level:=float(manifest["tracks"][outgoing_key]["volume_db"])-speech_duck_db*duck_amount
+		players[outgoing_index].volume_db=outgoing_level+linear_to_db(maxf(0.0001,cos(blend*PI*0.5)))
+
+func on_finished(index: int) -> void:
+	if index==active_index and unlocked:start_track(requested,true)
+
+func trace() -> void:
+	if not OS.has_feature("web"):return
+	var channels:=[]
+	for player in players:
+		channels.append({"playing":player.playing,"paused":player.stream_paused,"db":player.volume_db,"position":player.get_playback_position(),"track":str(player.stream.resource_path) if player.stream!=null else ""})
+	JavaScriptBridge.eval("window.qinScore=%s;" % JSON.stringify({"context":requested,"track":current,"title":manifest.get("tracks",{}).get(current,{}).get("title",""),"unlocked":unlocked,"speaking":speaking,"duck":duck_amount,"muted":muted,"paused":paused,"crossfade":crossfade_age,"channels":channels}),true)
+
+func _exit_tree() -> void:
+	for player in players:
+		player.stop()
+		player.stream=null

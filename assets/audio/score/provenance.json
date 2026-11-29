@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "generation": "Two clips from one recorded Suno task; no new generation for integration",
+  "originals": "Retained privately with API responses and hashes",
+  "assets": [
+    {
+      "asset": "imperial_decree.ogg",
+      "title": "Imperial Decree",
+      "use": "御案、发令与结果",
+      "generator": "OpenAI Next Suno API",
+      "model_requested": "suno-v6",
+      "mv_requested": "chirp-v6",
+      "provider_model_metadata": "Not returned; identity reflects request",
+      "task_id": "task_Bwboggw4ygYwUubywV46uzarVfitv6st",
+      "provider_clip_id": "e3d35842-60dd-4a15-96f4-769f38687374",
+      "prompt": "纯器乐游戏配乐，无人声、无歌词、无吟唱。架空大秦皇帝与未来AI共掌天下：低沉古琴、青铜编钟、克制战鼓与低音弦乐，少量暗色模拟合成器。开场庄严而有威势，对质渐紧，颁令时明确昂扬推进，尾声舒展便于淡出。约76BPM，旋律简洁有记忆点，音色精细，留出中文对白空间。避免流行歌曲结构、电子舞曲高潮和突然巨响。",
+      "original_sha256": "f1cb6d3151f8095ed8d0dafd75f5e4b6b32a107c3c5998950f4d13c6b1847993",
+      "integrated_sha256": "2844fca9e0425291abcd5f669fc4255a439e6b90538d52bc94cc463cdbda1726",
+      "duration": 178.8,
+      "processing": "Vorbis stereo44.1kHz quality4; loudness -20LUFS,targettruepeak-2dB; 0.35sfadein/0.8sfadeout; two-player2scrossfade in game",
+      "bytes": 2725288
+    },
+    {
+      "asset": "bronze_decree.ogg",
+      "title": "Bronze Decree",
+      "use": "序章与朝堂对白",
+      "generator": "OpenAI Next Suno API",
+      "model_requested": "suno-v6",
+      "mv_requested": "chirp-v6",
+      "provider_model_metadata": "Not returned; identity reflects request",
+      "task_id": "task_Bwboggw4ygYwUubywV46uzarVfitv6st",
+      "provider_clip_id": "7cb6fe4d-997c-4cf2-bee7-5aab13ee8b72",
+      "prompt": "纯器乐游戏配乐，无人声、无歌词、无吟唱。架空大秦皇帝与未来AI共掌天下：低沉古琴、青铜编钟、克制战鼓与低音弦乐，少量暗色模拟合成器。开场庄严而有威势，对质渐紧，颁令时明确昂扬推进，尾声舒展便于淡出。约76BPM，旋律简洁有记忆点，音色精细，留出中文对白空间。避免流行歌曲结构、电子舞曲高潮和突然巨响。",
+      "original_sha256": "877bd966772d0383f9aedda5ec129184fcdd7177c906c52764be69e19b0bf449",
+      "integrated_sha256": "dafa6e7dc2382fa85696c6ba682c6547c36f9d9fe63fe42e524dbe2940056531",
+      "duration": 210.0,
+      "processing": "Vorbis stereo44.1kHz quality4; loudness -20LUFS,targettruepeak-2dB; 0.35sfadein/0.8sfadeout; two-player2scrossfade in game",
+      "bytes": 3168079
+    }
+  ]
+}
