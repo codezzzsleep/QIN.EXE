@@ -542,15 +542,15 @@ func refresh_guide() -> void:
 	var known: Array = view["known"]
 	if not known.has("west_receipt"):
 		guide_title.text = "第一问 · 问清来处"
-		guide_text.text = "先听完奏报。\n点下方第一句，追问“九成”从何而来。"
+		guide_text.text = "先听完奏报。\n点第一句：九成从何而来？"
 		guide_focus = Rect2(298,705,274,44)
 	elif not known.has("west_road"):
 		guide_title.text = "第二问 · 对照新路"
-		guide_text.text = "旧表不等于今日实测。\n点第二句，看看粮车要走的路。"
+		guide_text.text = "旧表不是今日实测。\n点第二句，呈上新路报。"
 		guide_focus = Rect2(578,705,274,44)
 	else:
 		guide_title.text = "由你裁决 · 展诏"
-		guide_text.text = "现在你有了新路报。\n可继续追问，或展诏比较代价，再盖玺。"
+		guide_text.text = "新路报已经查明。\n展诏看代价，想好再盖玺。"
 		guide_focus = Rect2(1153,376,242,65)
 
 func dismiss_guide() -> void:
