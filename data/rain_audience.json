@@ -245,7 +245,8 @@
           ]
         }
       ],
-      "prop": "route"
+      "prop": "route",
+      "route_note": "高地绕行也须两日，不能赶在会盟前到谷口。"
     },
     "price": {
       "shot": "zhao_doubt",

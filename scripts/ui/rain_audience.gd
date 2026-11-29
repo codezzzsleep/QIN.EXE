@@ -286,7 +286,7 @@ func setup_prop(kind: String) -> void:
 		prop_body.text = "发出   三百石\n实收   一百六十五石\n最低所需   二百一十石"
 	elif kind == "route":
 		prop_title.text = "当日勘察 · 断桥新路"
-		prop_body.text = "原路   165石，今夜可行\n高地   255石，需绕行\n修桥   270石，须等两日"
+		prop_body.text = "原路   165石，今夜可行\n高地   255石，也须两日\n修桥   270石，须等两日"
 	prop.queue_redraw()
 
 func build_actions(node: Dictionary) -> void:
