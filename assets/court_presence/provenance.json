@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "purpose": "Existing public/private authored treatment reaction, presentation only",
+  "assets": [
+    {
+      "asset": "zhao_public.jpg",
+      "model": "MiniMax-H3-Image",
+      "prompt": "Original cinematic historical science-fiction game still, fictional ancient Qin221BCE, photorealistic premium human historical drama, real35mmfilm photography and convincing skin/cloth, restrained natural adult emotion. Widescreen16:9. Deep blue rainy-night palace background and soft amber brazier light grazing face, dark lacquer/bronze, no cartoon3Dvideogame rendering/no modern items/no UI/watermarks/readable text. Keep face in upper-middle, bottom26percent dark clean floor or unfocused robe for game subtitles. No face scars added. Reference1isZhaoMing,young clean-shaven Chinese Qin commander with dark hair/topknot, distinctive calm eyes and charcoal Qin lamellar armor. Preserve exact identity and costume from reference, no new beard/no hat/no extra facial scars. Medium-close waist-up shot at kneeling height inside grand Qin hall, Zhao centered slightly left, shoulders subtly drawn inward, gaze drops for a moment toward the open bamboo receipt below frame: he has just been asked to account for his mistaken report in front of the court. Expression is restrained caught shame, jaw tight, lips gently pressed, wet eyes reflecting fire but NO tears/no exaggerated grimace. Another older grey-bearded minister very soft out-of-focus in background right. Camera feels like the emperor observing the uncomfortable silence BEFORE Zhao answers. Visible human neck/shoulders, hands outside frame. Coherent single scene. Face chest and body true proportions. Rich detailed face at upper center, discreet cinematic composition.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "request_identity": "47d6d170-8293-4885-80ff-0d9603fee3e2",
+      "provider_request_id": "075b6beaa324c8e584785321ab830425",
+      "sha256": "f0a75dfa4baa35bd28783f9fe0c1e40f8ac6064d0c26b9b02876b69f1aff7fe5",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 10383,
+        "input_tokens": 6303,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3549,
+          "image_tokens": 2754
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Distinct public/private reaction, acceptable identity; subtle brow/skin continuity differences retained, captions use lower gradient.",
+      "generation": "still image, no video"
+    },
+    {
+      "asset": "zhao_private.jpg",
+      "model": "MiniMax-H3-Image",
+      "prompt": "Original cinematic historical science-fiction game still, fictional ancient Qin221BCE, photorealistic premium human historical drama, real35mmfilm photography and convincing skin/cloth, restrained natural adult emotion. Widescreen16:9. Deep blue rainy-night palace background and soft amber brazier light grazing face, dark lacquer/bronze, no cartoon3Dvideogame rendering/no modern items/no UI/watermarks/readable text. Keep face in upper-middle, bottom26percent dark clean floor or unfocused robe for game subtitles. No face scars added. Reference1isZhaoMing,young clean-shaven Chinese Qin commander with dark hair/topknot, distinctive calm eyes and charcoal Qin lamellar armor. Preserve exact identity and costume from reference, no new beard/no hat/no extra scars. Medium-close waist-up shot at kneeling height inside SAME rain-night Qin palace with blurred bronze pillars and rain door far background. Zhao centered slightly left turns eyes gently UP toward the seated emperor just outside frame: he has just been given one chance to correct his military report privately. Expression mixes surprise/relief/resolve: relaxed brow, a restrained breath released, mouth closed, no grin. Shoulders become a little straighter while remaining kneeling, natural dignity not heroic propaganda. Soft warm light on his eyes, cool background. The moment someone trusts him AND expects his own signature. No extra person in foreground, no hands, no dialogue lettering. Face at upper center, bottom dark robe/floor safe for subtitles.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE/assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "request_identity": "bf1b0df9-684b-43b5-9326-22575da56974",
+      "provider_request_id": "075b6bff61a77e7a7f64a0ff291c225b",
+      "sha256": "7ffb456e8fc2aef52ede49bd6ca6f53a835471e8c372514a6d0b30c54d3ac08f",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 9748,
+        "input_tokens": 5668,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 2914,
+          "image_tokens": 2754
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Distinct public/private reaction, acceptable identity; subtle brow/skin continuity differences retained, captions use lower gradient.",
+      "generation": "still image, no video"
+    }
+  ],
+  "environment": {
+    "asset": "rain_room.ogg",
+    "source": "local deterministic pink-noise synthesis with ffmpeg lavfi",
+    "seed": 221076,
+    "duration_seconds": 24,
+    "sample_rate": 44100,
+    "channels": 2,
+    "filter": "highpass350Hz,lowpass5200Hz,gain0.10,80msedgefade",
+    "model_calls": 0,
+    "music": false,
+    "intended_use": "quiet rain/room texture, not authored music",
+    "sha256": "72d41220f37251428592f1bc568459df3058055d2bce7c85ff82d2a513a2106f"
+  }
+}

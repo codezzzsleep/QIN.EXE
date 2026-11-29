@@ -15,7 +15,7 @@ func _ready() -> void:
 		online_enabled=true
 	else:
 		origin=DEFAULT_ORIGIN
-		var override:=OS.get_environment("QIN_API_ORIGIN")
+		var override:=OS.get_environment("QIN_API_ORIGIN") if OS.has_environment("QIN_API_ORIGIN") else ""
 		if not override.is_empty() and valid_origin(override):origin=override.trim_suffix("/")
 		if FileAccess.file_exists(SETTINGS_PATH):
 			var settings: Variant=JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))

@@ -27,6 +27,8 @@ def build(output: Path, label: str, godot: str) -> dict:
     dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
     if dirty:
         raise SystemExit('Commit the reviewable source before making a release.')
+    (ROOT / 'export').mkdir(exist_ok=True)
+    (ROOT / 'export/.gdignore').touch()
     if output.exists():
         raise SystemExit(f'Refusing to overwrite a retained build: {output}')
     output.mkdir(parents=True)

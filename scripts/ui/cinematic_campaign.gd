@@ -95,6 +95,7 @@ var guide_focus := Rect2()
 @export var experimental_experience := false
 @export var use_imperial_stage := false
 @export var use_imperial_words := false
+@export var use_court_presence := false
 var rain_audience
 var desktop_options: DesktopOptions
 var options_owner := ""
@@ -147,7 +148,7 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
-	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else ImperialWords.new() if use_imperial_words else ImperialStage.new() if use_imperial_stage else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
+	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else CourtPresence.new() if use_court_presence else ImperialWords.new() if use_imperial_words else ImperialStage.new() if use_imperial_stage else ImperialAgency.new() if experimental_experience else CinematicPresence.new()
 	canvas.add_child(rain_audience)
 	rain_audience.action_requested.connect(on_rain_action)
 	rain_audience.title_requested.connect(show_title)
