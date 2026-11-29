@@ -97,6 +97,16 @@ func draw_mission() -> void:
 func project_labels() -> void:
  if not is_instance_valid(field) or mode!="mission" or mission.definition.get("kind","")=="circuit":return
  var occupied: Array[Rect2]=[]
+ var models: Array[Rect2]=[]
+ var actors:=field.actors
+ for i in range(actors.wagon_bodies.multimesh.visible_instance_count):
+  var t: Transform3D=actors.wagon_bodies.multimesh.get_instance_transform(i)
+  var at:=canvas_point(field.camera.unproject_position(t*Vector3(0,.7,0)))
+  models.append(Rect2(at-Vector2(37,44),Vector2(74,88)))
+ for id in actors.crews:
+  var at:=canvas_point(field.camera.unproject_position(actors.crews[id]["root"].position+Vector3(0,.65,.3)))
+  models.append(Rect2(at-Vector2(42,48),Vector2(84,96)))
+ var offsets: Array[Vector2]=[Vector2(-57,-73),Vector2(-57,-112),Vector2(35,-90),Vector2(-149,-90),Vector2(-57,-151),Vector2(50,-130),Vector2(-164,-130),Vector2(-57,34)]
  for b in controls:
   if not is_instance_valid(b) or not play_layer.is_ancestor_of(b):continue
   var id: String=b.get_meta("action_id","")
@@ -104,11 +114,17 @@ func project_labels() -> void:
   var key:=id.get_slice(":",1);var p:=map_point(key)+Vector2(-108,-90) if key=="start" else map_point(key)+Vector2(-57,-73)
   b.visible=BOARD_RECT.grow(-9).has_point(p+Vector2(57,15))
   if not b.visible:continue
-  p.x=clampf(p.x,BOARD_RECT.position.x+10,BOARD_RECT.end.x-124)
-  p.y=clampf(p.y,BOARD_RECT.position.y+67,BOARD_RECT.end.y-89)
-  var rect:=Rect2(p,Vector2(114,30))
-  for other in occupied:
-   if rect.intersects(other.grow(3)):rect.position.y+=33
+  var rect:=Rect2(p,Vector2(114,30));var best_cost:=INF
+  for offset in offsets:
+   var candidate:=Rect2(map_point(key)+offset,rect.size)
+   candidate.position.x=clampf(candidate.position.x,BOARD_RECT.position.x+10,BOARD_RECT.end.x-124)
+   candidate.position.y=clampf(candidate.position.y,BOARD_RECT.position.y+67,BOARD_RECT.end.y-89)
+   var cost: float=offset.distance_to(Vector2(-57,-73))*.01
+   for other in occupied:
+    if candidate.intersects(other.grow(4)):cost+=1000
+   for model in models:
+    if candidate.intersects(model):cost+=1000
+   if cost<best_cost:rect=candidate;best_cost=cost
   occupied.append(rect);b.position=rect.position;b.size=rect.size
   if b.has_meta("terrain_styled"):continue
   b.set_meta("terrain_styled",true)
@@ -223,6 +239,9 @@ func _input(event: InputEvent) -> void:
      if over_field_button(p):return
      var unit:=field.pick_unit(local)
      if not unit.is_empty():select_unit(unit);dragged_unit=unit;get_viewport().set_input_as_handled();return
+     var destination:=field.pick_node(local)
+     if not destination.is_empty():
+      selected_node=destination;field.set_selected(selected_unit,destination);draw_mission();get_viewport().set_input_as_handled();return
     elif not event.pressed and not dragged_unit.is_empty():
      var unit:=dragged_unit;dragged_unit=""
      var destination:=field.pick_node(local) if BOARD_RECT.has_point(p) else ""
@@ -262,4 +281,8 @@ func trace() -> void:
   var point: Vector2=canvas.get_global_transform()*screen
   units[id]={"x":point.x,"y":point.y,"world":[at.x,at.y,at.z]}
  var a:=field.actors
- JavaScriptBridge.eval("window.qinTerrain=%s" % JSON.stringify({"visible":mode=="mission" and play_layer.visible,"selected_unit":selected_unit,"drag_unit":dragged_unit,"moving":a.moving(),"travel":a.travel,"dispatch":a.dispatch_age,"paused":field.paused,"prepared_visible":field.visible_preparations,"units":units,"model_carts":a.wagon_bodies.multimesh.visible_instance_count,"model_sacks":a.sacks.multimesh.visible_instance_count,"model_troops":a.escort["bodies"].multimesh.visible_instance_count,"lost_sacks":a.lost_cargo.multimesh.visible_instance_count,"zoom":field.zoom,"angle":field.orbit_angle,"follow":field.follow_convoy,"fluid":fluid_quality,"frames":frame_count,"mean_fps":float(frame_count)/frame_total if frame_total>0 else 0,"max_frame_seconds":max_frame}),true)
+ var places: Dictionary={}
+ for site in mission.definition["nodes"]:
+  var at: Vector2=canvas.get_global_transform()*canvas_point(field.camera.unproject_position(field.node_position(site["id"])+Vector3(0,.18,0)))
+  places[site["id"]]={"x":at.x,"y":at.y}
+ JavaScriptBridge.eval("window.qinTerrain=%s" % JSON.stringify({"visible":mode=="mission" and play_layer.visible,"selected_unit":selected_unit,"drag_unit":dragged_unit,"moving":a.moving(),"travel":a.travel,"dispatch":a.dispatch_age,"paused":field.paused,"prepared_visible":field.visible_preparations,"units":units,"nodes":places,"model_carts":a.wagon_bodies.multimesh.visible_instance_count,"model_sacks":a.sacks.multimesh.visible_instance_count,"model_troops":a.escort["bodies"].multimesh.visible_instance_count,"lost_sacks":a.lost_cargo.multimesh.visible_instance_count,"zoom":field.zoom,"angle":field.orbit_angle,"follow":field.follow_convoy,"fluid":fluid_quality,"frames":frame_count,"mean_fps":float(frame_count)/frame_total if frame_total>0 else 0,"max_frame_seconds":max_frame}),true)
