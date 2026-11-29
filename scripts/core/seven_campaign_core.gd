@@ -9,7 +9,7 @@ var state: Dictionary = {}
 
 func start(definition: Dictionary) -> void:
 	data=definition.duplicate(true)
-	state={"schema":SCHEMA,"outline":OUTLINE,"revision":0,"run":str(Time.get_unix_time_from_system()).sha256_text().left(12),"phase":"map","chapter":0,"completed":[],"grain":2400,"support":64,"support_curve":[64],"terminal":0,"iron":0,"known":[],"offered":[],"asked":[],"scans":{},"anomalies":[],"reversal":false,"companion":"","companion_used":false,"roster":[],"recruits":{},"hidden":{},"flags":{},"history":[],"executed":{},"operation_seq":0,"draft":{},"dialogue":[],"interlude":"","recruit":"","recruit_round":0,"recruit_score":0,"ending":{}}
+	state={"schema":SCHEMA,"outline":OUTLINE,"revision":0,"run":str(Time.get_unix_time_from_system()).sha256_text().left(12),"phase":"map","chapter":0,"completed":[],"grain":2400,"support":64,"support_curve":[64],"terminal":0,"iron":0,"known":[],"offered":[],"asked":[],"scans":{},"anomalies":[],"reversal":false,"companion":"","companion_used":false,"roster":[],"recruits":{},"hidden":{},"flags":{},"history":[],"executed":{},"operation_seq":0,"draft":{},"dialogue":[],"interlude":"","recruit":"","recruit_round":0,"recruit_score":0,"ending":{},"court_memory":[]}
 	_emit()
 
 func _emit() -> void:
@@ -118,8 +118,10 @@ func can_confront() -> bool:
 		if proof not in state["known"]:return false
 	return true
 
-func confront(revision: int=-1) -> Dictionary:
+func confront(revision: int=-1,approach: String="public") -> Dictionary:
 	if not valid_revision(revision) or not can_confront():return fail("先实际查明足够凭据，再举证对质。")
+	if approach not in ["public","private","firm"]:return fail("先决定如何让他回应眼前的凭据。")
+	state.get_or_add("court_memory",[]).append({"chapter":int(state["chapter"]),"actor":chapter()["reversal"]["actor"],"approach":approach,"evidence":state["known"].duplicate()})
 	state["phase"]="reversal"
 	state["reversal"]=true
 	state["dialogue"]=[chapter()["reversal"].duplicate(true)]
@@ -202,6 +204,8 @@ func confirm(id: String,revision: int) -> Dictionary:
 	event["companion"]=state["companion"]
 	event["companion_used"]=state["companion_used"]
 	event["evidence"]=state["known"].duplicate()
+	for memory in state.get("court_memory",[]):
+		if int(memory["chapter"])==int(state["chapter"]):event["approach"]=memory["approach"]
 	state["history"].append(event)
 	state["completed"].append(chapter()["id"])
 	state["phase"]="result"
@@ -325,7 +329,10 @@ func dialogue_context() -> Dictionary:
 	var actor: String=state["dialogue"][-1]["actor"] if not state["dialogue"].is_empty() else chapter()["actor"]
 	var facts: Array=[]
 	for id in state["known"]:facts.append(id)
-	return {"campaign":"seven","chapter":chapter()["id"],"actor":actor,"evidence":facts,"asked":state["asked"].duplicate(),"reversal":state["reversal"],"companion":state["companion"],"revision":state["revision"]}
+	var encounters: Array=[]
+	for memory in state.get("court_memory",[]):
+		encounters.append({"chapter":data["chapters"][int(memory["chapter"])]["id"],"actor":memory["actor"],"approach":memory["approach"]})
+	return {"campaign":"seven","chapter":chapter()["id"],"actor":actor,"evidence":facts,"asked":state["asked"].duplicate(),"reversal":state["reversal"],"companion":state["companion"],"revision":state["revision"],"encounters":encounters}
 
 func record_reply(text: String,reply: String,actor: String,revision: int) -> bool:
 	if state["phase"]!="audience" or not valid_revision(revision) or reply.strip_edges().is_empty() or reply.length()>600 or text.length()>400:return false
@@ -392,7 +399,12 @@ func restore(definition: Dictionary,saved: Dictionary) -> bool:
 	for id in saved["roster"]:
 		if not definition["advisers"].has(id):return false
 	if saved["phase"]=="ending" and saved["ending"].get("code","") not in definition["endings"]:return false
+	if not saved.get("court_memory",[]) is Array:return false
+	for memory in saved.get("court_memory",[]):
+		if not memory is Dictionary or int(memory.get("chapter",-1))<0 or int(memory.get("chapter",7))>int(saved["chapter"]) or memory.get("approach","") not in ["public","private","firm"]:return false
+		if memory.get("actor","")!=definition["chapters"][int(memory["chapter"])]["reversal"]["actor"]:return false
 	data=definition.duplicate(true)
 	state=saved.duplicate(true)
+	state.get_or_add("court_memory",[])
 	campaign_changed.emit(snapshot())
 	return true

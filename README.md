@@ -1,10 +1,12 @@
-# 《大秦：2076》· 七关远征
+# 《大秦：2076》· 御前回声
 
 > 望秦社 · 2026 开源游戏开发大赛（OSGJ） · 主题「守·望」
 
+这一轮从“点选后直接给答案”推进到“皇帝先说出你的话，人物再看着你回应”。玉门关加入取证见证、三种质询方式与不同个人回应；落玺后跟着传令使出宫，听前线回书，看到真实耗粮与留下的记忆。详见[御前回声](docs/IMPERIAL_PARTICIPATION.md)。
+
 你是拥有 2076 未来视界的秦始皇。亲自质询群臣、查验凭据、当堂拆穿谎言，再落玺让命令成为现场。
 
-当前默认体验按[七关策划大纲](docs/daqin_2076_game_design_outline.md)依次推进：西域与中亚 → 北方草原 → 西亚与北非 → 南亚与大洋 → 欧罗巴 → 美洲 → 悖论核心。通过一关，沙盘插上玄旗，下一块大陆才会开放。
+七关故事按[七关策划大纲](docs/daqin_2076_game_design_outline.md)依次推进：西域与中亚 → 北方草原 → 西亚与北非 → 南亚与大洋 → 欧罗巴 → 美洲 → 悖论核心。通过一关，沙盘插上玄旗，下一块大陆才会开放。
 
 图片、人物配音和引擎镜头构成短剧演出，当前不生成或播放视频。沿用两首既有 Suno 配乐，音乐入口可单独试听与调整音量；浏览器长配乐由媒体流播放，避免连续切场重复复制整首音频。
 
@@ -20,19 +22,19 @@
 
 ## 浏览器与 Windows
 
-两端共用 `scenes/seven_campaign.tscn`、剧情数据与固定素材。浏览器用于方便试玩；Windows 发行包解压后双击 `QIN2076.exe`，无需安装 Godot 或 Python。`F11` 切换全屏，`Esc` 收起面板或暂停，音乐与演出偏好在设置中调整。
+两端共用 `scenes/imperial_participation.tscn`、剧情数据与固定素材。浏览器用于方便试玩；Windows 发行包解压后双击 `QIN2076.exe`，无需安装 Godot 或 Python。`F11` 切换全屏，`Esc` 收起面板或暂停，音乐与演出偏好在设置中调整。
 
 固定流程、选项和随包配音可离线游玩。自由问答由 MiniMax 扮演当前人物，网络失败时明确提示并保留本地选项；AI 不执行诏令、不生成证据。密钥只在服务端。Windows 默认关闭联网问答，可在设置中开启。七关进度、音量和演出偏好独立保存；两端各保存在本机，不自动同步。
 
 开发环境使用 Godot **4.5.1**，打开 `project.godot` 按 `F5`。Windows 源码运行可双击 `run_game.cmd` 并配置 Godot。导出匹配的两端发行包：
 
 ```bash
-python3 tools/build_release.py --output export/seven-preview --label seven-preview
+python3 tools/build_release.py --output export/participation-preview --label participation-preview
 ```
 
 发行工具要求工作区干净，会记录源码提交、引擎版本、文件指纹与 Windows ZIP 校验。构建成功不代替目标平台体验验收。
 
-用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
+原七关入口保留在 `scenes/seven_campaign.tscn`。用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
 
 Windows 桌面版默认离线，固定剧情配音和两首音乐已随包提供。可在“游玩设置”开启 AI 人物问答，使用现有游戏服务处理自由问话与新增回复配音；无网络或服务超时时回退本地回复，仍可完成剧情。客户端不需要填写模型密钥。`F11` 可切换全屏。
 

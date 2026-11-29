@@ -17,6 +17,11 @@ PUBLIC_MOTIVES = {
     'navigator': '希望真实的船和人都有抵达与返程的机会。',
     'yan': '在意自己呈报地方情况的考绩，不愿失去皇帝的信任。',
 }
+APPROACH_MEMORIES = {
+    'public': '皇帝曾把已查明的凭据摆在众人面前，请你当堂作答。',
+    'private': '皇帝曾让你近前，留出亲口交代实情的余地。',
+    'firm': '皇帝曾止住空泛保证，要你对亲历与签名逐项负责。',
+}
 
 
 class SevenEngine(dialogue_proxy.Engine):
@@ -55,6 +60,23 @@ class SevenEngine(dialogue_proxy.Engine):
         if context.get('reversal') is True:
             authored.append(chapter['reversal'])
         lines = [line['text'] for line in authored if line['actor'] == actor_id]
+        encounters = context.get('encounters', [])
+        if not isinstance(encounters, list) or len(encounters) > 7:
+            raise ValueError('invalid encounter memory')
+        memories = []
+        current_index = self.data['chapters'].index(chapter)
+        for encounter in encounters:
+            if not isinstance(encounter, dict) or set(encounter) != {'chapter', 'actor', 'approach'}:
+                raise ValueError('invalid encounter memory')
+            prior = next((c for c in self.data['chapters'] if c['id'] == encounter['chapter']), None)
+            if not prior or self.data['chapters'].index(prior) > current_index:
+                raise ValueError('unreached encounter')
+            if prior is chapter and context.get('reversal') is not True:
+                raise ValueError('unreached confrontation')
+            if encounter['actor'] != prior['reversal']['actor'] or encounter['approach'] not in APPROACH_MEMORIES:
+                raise ValueError('invalid encounter identity')
+            if encounter['actor'] == actor_id:
+                memories.append(APPROACH_MEMORIES[encounter['approach']])
         system = (
             '你在架空秦朝七关互动短剧中扮演' + actor['name'] + '，身份：' + actor['office'] + '。'
             '动机：' + motive + '。玩家是秦始皇。只返回JSON对象{"reply":"..."}，以人物口吻用40到160字中文回应。'
@@ -64,7 +86,7 @@ class SevenEngine(dialogue_proxy.Engine):
             '这是历史科幻架空，不冒充真实史实。回应有人的情绪与立场，避免报告式分析或接口术语。'
         )
         user = {'战区': chapter['region'], '时间': chapter['time'], '既有台词': lines,
-                '已经实际查明的凭据': facts, '皇帝的质询': text}
+                '已经实际查明的凭据': facts, '你实际经历的问话方式': memories, '皇帝的质询': text}
         return {'model': self.model, 'messages': [{'role': 'system', 'content': system},
                                                 {'role': 'user', 'content': json.dumps(user, ensure_ascii=False)}],
                 'max_tokens': 1800, 'reasoning_effort': 'low', 'temperature': 0.55}

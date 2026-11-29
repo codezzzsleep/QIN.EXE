@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "title": "朕的话，天下的回声",
+  "characters": {
+    "courier": {
+      "name": "传令使",
+      "office": "奉玺传诏"
+    }
+  },
+  "opening": {
+    "emperor": "赵明，先让朕听清楚。你说的捷报，拿什么作保？",
+    "frontline": "玉门之外，粮车停在断桥前。营里的人还不知道，御前这一句话，会把他们带向哪条路。"
+  },
+  "approaches": {
+    "public": {
+      "title": "把凭据摆在众人面前",
+      "line": "当着诸臣，把这两份凭据读清楚。让每一个签名，都对得起前线的人。",
+      "caption": "当堂说明 · 众人见证",
+      "memory": "你让他在诸臣面前读出凭据。此后，他的解释有了共同的见证。"
+    },
+    "private": {
+      "title": "让他走近，亲口交代",
+      "line": "走近些，朕听你说。先把实情交出来，给人留面子，不能给谎话留地方。",
+      "caption": "近前问话 · 留下坦白的余地",
+      "memory": "你留了近前解释的余地。此后，他记得自己有过一次亲口说真话的机会。"
+    },
+    "firm": {
+      "title": "止住辩解，限他逐项回应",
+      "line": "收起漂亮话。朕只问你亲见过什么，哪一项能由你自己签名负责？",
+      "caption": "逐项追责 · 不再接受空泛保证",
+      "memory": "你止住了空泛保证。此后，他知道只有具名、可核对的回答才有用。"
+    }
+  },
+  "chapters": {
+    "west": {
+      "reaction": "zhao_exposed",
+      "question_shot": "emperor_question",
+      "opening_shot": "zhao_boast",
+      "proofs": {
+        "receipt": {
+          "actor": "meng",
+          "text": "这一本，臣愿具名。发出三百石，实收一百三十二；不是纸上的九成，是营里每个人签下的粮。",
+          "image": "meng_presents",
+          "question": "蒙毅，把前营真正收到的，读给朕听。"
+        },
+        "scan": {
+          "actor": "emperor",
+          "text": "一段心率，不能替朕断人。但他说新路已通，却答不出自己看见过什么。赵明，朕要你的实话。",
+          "image": "emperor_question"
+        },
+        "road": {
+          "actor": "zhao",
+          "text": "这份是今日的路报。桥还没有全通。臣该先把这张新图摆在陛下面前，而不是先把捷报写好。",
+          "image": "zhao_confess",
+          "question": "把今日的路报留下。朕要凭它来定令。"
+        },
+        "trade": {
+          "actor": "meng",
+          "text": "陛下愿让互市与返程都写进约里，商人便有理由带粮走这条路。臣请他们，也把名字写下来。",
+          "image": "meng_witness",
+          "question": "把商队的来路和归途，都写进这道军令。"
+        }
+      }
+    },
+    "steppe": {
+      "reaction": "steppe_reaction",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/steppe.jpg",
+      "proofs": {}
+    },
+    "markets": {
+      "reaction": "merchant_reaction",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/markets.jpg",
+      "proofs": {}
+    },
+    "monsoon": {
+      "reaction": "meng_rain_reaction",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/monsoon.jpg",
+      "proofs": {}
+    },
+    "europe": {
+      "reaction": "roman_reaction",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/europe.jpg",
+      "proofs": {}
+    },
+    "americas": {
+      "reaction": "navigator_reaction",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/americas.jpg",
+      "proofs": {}
+    },
+    "paradox": {
+      "reaction": "terminal_pressure",
+      "question_shot": "emperor_question",
+      "opening_shot": "res://assets/seven/paradox.jpg",
+      "proofs": {}
+    }
+  },
+  "west_responses": {
+    "public": {
+      "actor": "zhao",
+      "text": "众目之下，臣不能再拿旧图遮住今日的路。请诸位看清这份新报，臣愿把自己的名字押在实情下面。",
+      "image": "zhao_confess"
+    },
+    "private": {
+      "actor": "zhao",
+      "text": "陛下肯让臣近前，臣就不再躲了。新路，臣没有亲验。给臣再出征的机会，臣会先带回能核对的回信。",
+      "image": "zhao_trusted"
+    },
+    "firm": {
+      "actor": "zhao",
+      "text": "臣不能再保证一个没有亲见的九成。旧图是臣呈的，误报也是臣的责任。请陛下先看新报，再决定是否还用臣。",
+      "image": "zhao_exposed"
+    }
+  },
+  "results": {
+    "courier": {
+      "actor": "courier",
+      "text": "诏令已收。臣把这枚封记送到前营，沿路所经，逐站具名回报。",
+      "image": "courier_receives"
+    },
+    "depart": {
+      "actor": "historian",
+      "text": "御案上的一句话，离开宫门，越过驿站。直到真实的人接到它，命令才走完了第一段路。",
+      "image": "courier_ride"
+    },
+    "west": {
+      "iron": {
+        "actor": "zhao",
+        "text": "谷口拿下了，粮路却不是从此不再付代价。陛下，臣会把留下的人、损坏的车，一并写进军报。",
+        "image": "frontline_iron",
+        "headline": "谷口已开，代价也留在现场"
+      },
+      "steady": {
+        "actor": "meng",
+        "text": "桥修好了。两日没有捷报，前营的人却等到了车。陛下，臣记下的是到了多少，不是纸上发出多少。",
+        "image": "frontline_steady",
+        "headline": "粮车越桥，等候的人有了回信"
+      },
+      "delegate": {
+        "actor": "terminal",
+        "text": "重排已经完成。此段粮路权限已记入终端，请求保留后续自动调度。",
+        "image": "frontline_delegate",
+        "headline": "粮车转向，调度权也转了手"
+      },
+      "gold": {
+        "actor": "zhao",
+        "text": "商队带着粮到了，谷口没有再填进人命。臣终于有一份不用遮住实收的军报，可以呈给陛下。",
+        "image": "frontline_gold",
+        "headline": "商队抵营，你定下的约有人接住了"
+      }
+    }
+  }
+}

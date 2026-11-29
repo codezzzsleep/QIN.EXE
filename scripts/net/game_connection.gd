@@ -32,12 +32,12 @@ func endpoint(route: String) -> String:
 	if not online_enabled or origin.is_empty() or route not in ["dialogue","speech","seven-dialogue","seven-speech"]:return ""
 	return origin.trim_suffix("/")+"/api/"+route
 
-func configure_seven() -> void:
-	settings_namespace="seven"
+func configure_seven(campaign_namespace: String="seven") -> void:
+	settings_namespace=campaign_namespace
 	online_enabled=OS.has_feature("web")
 	var raw: String=""
 	if OS.has_feature("web"):
-		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('qin.seven.connection.v1')||''}catch(e){return ''}})()",true)
+		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||''}catch(e){return ''}})()" % JSON.stringify(connection_key()),true)
 		if browser is String:raw=browser
 	elif FileAccess.file_exists(settings_path()):raw=FileAccess.get_file_as_string(settings_path())
 	var settings: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
@@ -47,13 +47,17 @@ func configure_seven() -> void:
 		if override.strip_edges().to_lower()=="offline":online_enabled=false
 
 func settings_path() -> String:
+	if settings_namespace=="participation":return "user://participation_connection_v1.json"
 	return "user://seven_connection_v1.json" if settings_namespace=="seven" else SETTINGS_PATH
+
+func connection_key() -> String:
+	return "qin.participation.connection.v1" if settings_namespace=="participation" else "qin.seven.connection.v1"
 
 func set_online(value: bool) -> void:
 	online_enabled=value
 	var raw:=JSON.stringify({"schema":1,"online_enabled":value})
-	if OS.has_feature("web") and settings_namespace=="seven":
-		JavaScriptBridge.eval("try{localStorage.setItem('qin.seven.connection.v1',%s)}catch(e){}" % JSON.stringify(raw),true)
+	if OS.has_feature("web") and settings_namespace in ["seven","participation"]:
+		JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(connection_key()),JSON.stringify(raw)],true)
 	if not OS.has_feature("web"):
 		var file:=FileAccess.open(settings_path(),FileAccess.WRITE)
 		if file:file.store_string(raw)
