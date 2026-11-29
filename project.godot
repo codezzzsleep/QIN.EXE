@@ -6,9 +6,9 @@ config_version=5
 
 [application]
 
-config/name="大秦：2076 · 七关远征"
+config/name="大秦：2076 · 御前回声"
 config/description="2026 开源游戏开发大赛（OSGJ）望秦社参赛作品 · 主题「守·望」"
-run/main_scene="res://scenes/seven_campaign.tscn"
+run/main_scene="res://scenes/imperial_participation.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 
 [autoload]

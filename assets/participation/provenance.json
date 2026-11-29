@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "mode": "user-authorized MiniMax API",
+  "model": "MiniMax-H3-Image",
+  "video_generation": false,
+  "images": [
+    {
+      "path": "assets/participation/emperor_address.jpg",
+      "sha256": "5e70d4852aff6243354c035695afd8c9f987e04df776a54e240a17efef441c7e",
+      "generation_name": "emperor_address",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Establish the frontal identity of this emperor whose reference shows ONLY his shoulder and back: a Chinese man aged about45, strong composed brow, dark eyes, neat short black beard, black hair under a traditional flat Qin ritual crown with subtle hanging beads; black and restrained gold robes matching the back-view reference. Medium close three-quarter angle: he leans forward from a bronze desk, lifts one hand and calls a general below camera right to account. Controlled authority, not shouting. His whole face and crown must fit inside frame. This frontal face is an original design, not claimed to be recoverable from the source.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/presence/presence.jpg",
+          "sha256": "3d87653bdc9ab66250f7ee0aa6a3cf7effe36e99e6e5062ef25bc77b65a62fb8"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/emperor_question.jpg",
+      "sha256": "94210e3284ebf197008bab7906fa355d3db81d25d43ca2897db9071ba84d488d",
+      "generation_name": "emperor_question",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Exactly the same emperor, frontal face, crown, black/gold robe and age as the reference. He holds the edge of a bamboo ledger against a desk and looks up at an off-camera general with restrained disbelief. Natural hand on the ledger. A precise question followed by tense silence. Waist-up three-quarter shot.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "generated-emperor_address",
+          "sha256": "5e70d4852aff6243354c035695afd8c9f987e04df776a54e240a17efef441c7e"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/emperor_decree.jpg",
+      "sha256": "6e37a570890528a665a66bc9ff5109c539cf368e42fdd6ea80fabee10bdccb93",
+      "generation_name": "emperor_decree_highseal_v2",
+      "prompt": "Use case: historical-scene, cinematic 16:9 Qin alternate-history photorealistic film still. Exact same45year emperor identity, black/gold robe, flat crown and short beard from reference. CHEST-UP medium shot seen across a HIGH imperial desk. His face/crown AND BOTH HANDS and a supported small square jade seal pressing a blank bamboo command MUST ALL fit in UPPER55% of canvas. Place the seal contact point at x60%, y46% of full frame, above the lower subtitle zone. The high desk naturally reaches his chest; no disconnected arms, no floating desk, normal natural human proportions. Lower35% is continuous dark front panel of the same wooden desk, no important props. Emperor calmly completes his decree; strong restrained authority, candlelit bronze background, no court crowd. No writing, fake glyphs, watermark, black stripe, duplicate blurred padding, extra fingers or exposed deep cleavage.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "generated-emperor_address",
+          "sha256": "5e70d4852aff6243354c035695afd8c9f987e04df776a54e240a17efef441c7e"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/zhao_boast.jpg",
+      "sha256": "ccdf053ee1fabf1683fbd13dc53473075190f482bf41672b948adaa02ee073f1",
+      "generation_name": "zhao_boast_v2",
+      "prompt": "Use case: historical-scene. Cinematic live-action alternate Qin historical drama, 1280x720. Preserve the supplied young general exactly: short forehead/brow scar ONLY, no cheek scar, same black under-robe, black/brown lamellar armor and hairstyle, no new wound or makeup. Faces entirely in upper58%; full head and hair bun inside image with margin; lower30% naturally dark clothes for subtitles. No text, logos, watermark, frame, no deformed fingers. He presents a folded blank route map with eager confidence and a restrained smile toward emperor off-camera left. Chest-up three-quarter shot. Black under-robe must remain black, not red; consistent dark armor and slight brow scar.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "generated-zhao_exposed",
+          "sha256": "4d474eb41a18919ee87ab0a97316b1c88b5d855ae385c161e480ba93eadce208"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/zhao_exposed.jpg",
+      "sha256": "4d474eb41a18919ee87ab0a97316b1c88b5d855ae385c161e480ba93eadce208",
+      "generation_name": "zhao_exposed",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. The same young general Zhao Ming sees an original supply ledger. Confidence drains from his face; lips part, eyes flick toward the desk and fingers tighten on a folded map. Preserve face, brow scar and dark armor. Close three-quarter shot, emperor off-camera left. No melodramatic tears or screaming.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/zhao_confess.jpg",
+      "sha256": "9a83f4e393cc990bd034536ced762fea5d7e7375bcba1a045de77d235e720e01",
+      "generation_name": "zhao_confess_v2",
+      "prompt": "Use case: historical-scene. Cinematic live-action alternate Qin historical drama, 1280x720. Preserve the supplied young general exactly: short forehead/brow scar ONLY, no cheek scar, same black under-robe, black/brown lamellar armor and hairstyle, no new wound or makeup. Faces entirely in upper58%; full head and hair bun inside image with margin; lower30% naturally dark clothes for subtitles. No text, logos, watermark, frame, no deformed fingers. He kneels upright beside imperial desk, admitting his misleading report, shoulders humbled, face ashamed but composed, eyes lowered to a bamboo log supported by two natural hands. Intimate three-quarter chest-up shot at emperor eye height. Short original brow mark remains subtle; absolutely no long scar from temple to cheek.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "generated-zhao_exposed",
+          "sha256": "4d474eb41a18919ee87ab0a97316b1c88b5d855ae385c161e480ba93eadce208"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/zhao_trusted.jpg",
+      "sha256": "dc98a5a118679e038ce6306de7bdab7dab5322f42b6e0e8ea20f4becec6389a5",
+      "generation_name": "zhao_trusted",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Same young general Zhao Ming looks back toward emperor, sober and resolute after being given space to tell truth. He holds original bamboo ledger, a modest bowed head with steady eyes, no smile. Accountable trust, not celebration. Tight waist-up shot; preserve scar, age and armor.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/meng_presents.jpg",
+      "sha256": "2a2d1ed587b679553ed21f02963d560a0999e8df51a88bd9d2eecdaabb46234e",
+      "generation_name": "meng_presents",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Mature Qin minister Meng Yi, grey beard and simple cloth cap from reference, steps forward and opens a supported bamboo ledger on the imperial desk. Calm but firm as the real signatures are finally requested. Face and ledger high, writing indistinct. Three-quarter close shot.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/meng_witness.jpg",
+      "sha256": "2a2d1ed587b679553ed21f02963d560a0999e8df51a88bd9d2eecdaabb46234e",
+      "generation_name": "meng_presents",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Mature Qin minister Meng Yi, grey beard and simple cloth cap from reference, steps forward and opens a supported bamboo ledger on the imperial desk. Calm but firm as the real signatures are finally requested. Face and ledger high, writing indistinct. Three-quarter close shot.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "prior_completed_image_reused": true
+    },
+    {
+      "path": "assets/participation/proof_receipt.jpg",
+      "sha256": "86e847e3660affced4b95936e33a63eb1488fdb87649451a22cd42c0a1f34be0",
+      "generation_name": "proof_receipt",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Object close shot: broad opened Qin bamboo ledger on dark wooden imperial desk, tied route maps, bronze tally and grain bowl beside it. One natural hand points to a column, another steadies the document. No legible digits or writing: the game renders exact evidence separately. Clean perspective, candle-lit wood, props in upper half.",
+      "references": [],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/courier_receives.jpg",
+      "sha256": "d079b35d7e2c0d9796d2836ab466a4fd874f99bb84570b975ccdb53bbb2df325",
+      "generation_name": "courier_receives",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. A kneeling young Qin military courier accepts a sealed bamboo command from the emperor black/gold sleeve at a wooden desk. Courier face in upper third, command supported by natural hands. A private decision becoming public action. Tactile seal cord, bronze lamp and dark hall.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/presence/command_table.jpg",
+          "sha256": "7d156ff5533d47cd41e7b9e664aaa3e10208c957e065d0a7e11a1a68a964282b"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/courier_ride.jpg",
+      "sha256": "7b2ddddb2b530f0b411fbf884ef59662dd66d43b8b977028637f2a24d557c663",
+      "generation_name": "courier_ride",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Qin imperial courier rides one dark horse out through a desert frontier gate at night, torchlight behind, cloak in wind, sealed command safely in leather case. Coherent horse and rider limbs. Clear motion from palace toward distant supply road, lower dark sandy foreground empty.",
+      "references": [],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/frontline_wait.jpg",
+      "sha256": "cfde37c3efbcbd4b4417bb77709bde05cd1e42eeb1c2457b8fe320c2c438e8e5",
+      "generation_name": "frontline_wait_v2",
+      "prompt": "Use case: historical-scene. ONE seamless cinematic 16:9 photograph, continuous perspective from top to bottom. No padding, no collage, no blurred duplicate strip, no horizontal seam, no image border, no black stripe. At a modest ancient Qin frontier outpost beyond Yumen, one weary young quartermaster and two living soldiers wait beside a stalled wooden grain cart and an almost empty pottery cooking bowl. The quartermaster face is the focal point at upper third, eyes looking toward a distant road. Ancient bronze oil dish or a simple small fire only; absolutely no glass lantern, kerosene lamp or modern object. Desert dusk, realistic cloth, wood and metal, quiet human hardship, no gore. Camera chest height, whole continuous foreground of sand, face fully visible. Leave bottom25% only naturally lower-detail sandy foreground within the SAME photograph; no artificial blur. Photorealistic historical Chinese short-drama still with muted warm/cool contrast, no written words, watermark, UI, deformed fingers or duplicated people.",
+      "references": [],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/frontline_gold.jpg",
+      "sha256": "8dc92ced76ecd8d1744d3e0ee8c714da5c3451c0614c6995f400170ae745f45b",
+      "generation_name": "frontline_gold",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Morning beyond Yumen: local caravan merchants guide mules carrying grain sacks through highland bypass while Qin soldiers escort them through an open gate. Quartermaster and merchant share respectful nod beside supported sacks. Concrete shared relief and movement, modest Qin black flag far behind, not a victory poster.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/outcomes/west_gold.jpg",
+          "sha256": "f6ab302917faad9b1741d126ccba88c0d24b08e4c52cc6c331b2208171b32089"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/frontline_steady.jpg",
+      "sha256": "f5b562cce7429aa78e3673cdd6d367885bcfb900e1eb8dcc297272ee3777e565",
+      "generation_name": "frontline_steady_sealed_v4",
+      "prompt": "Photorealistic cinematic still, 16:9 ancient Qin historical drama. AFTER bridge repair, a single loaded ox-cart stands safely PARKED on a wide level dry road, all wheels and hooves clearly on solid land. Grain is in FIVE FULLY SEALED TIED CLOTH SACKS, all securely RESTING in the cart. No sack is open. NO LOOSE GRAIN ANYWHERE, no pouring, no unloading, no falling material, no one touches or handles a sack. An exhausted young quartermaster stands beside cart with empty hands at his sides, visibly relieved that supplies arrived. One older bridge worker with empty hands smiles modestly. A small complete timber bridge sits far in the background aligned with the road, not under the cart. Warm desert morning, honest human relief, tactile dust, cloth and wood, controlled high-quality film lighting. Faces and sealed sacks visible in upper65%; lower25% naturally quiet continuous road. No lanterns, candles, books, paper, writing, watermark, artificial black band or collage. Normal natural anatomy, coherent cart wheels and wooden support.",
+      "references": [],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/frontline_delegate.jpg",
+      "sha256": "af12a06f24cbad2dbd25c91d0ebdf8d032d880f09f4f0902dea0142ccb8444c5",
+      "generation_name": "frontline_delegate",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Qin supply station follows precise cyan projected route grid from one small bronze2076 device. Real ancient carts and soldiers are redirected by a quartermaster; one soldier hesitates at machine instructions. Efficient control replacing a human decision, not a cyberpunk city; no robots or readable UI.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/outcomes/west_delegate.jpg",
+          "sha256": "b32dcca63633afdc24b5ef7786cc33d827f480add2a8d6559edd9157231fd12c"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/steppe_reaction.jpg",
+      "sha256": "e9fd4ffbe2a6293bb050575ae9be55d9fcdbbb4333f14a3779df7cf03b98f681",
+      "generation_name": "steppe_reaction",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Main kneeling steppe envoy from reference seen close at snowy Qin camp table. Face tightens when matching tracks and signal knots are presented. A natural hand releases a knotted cord. Fear for people beneath hard pride. Preserve that envoy identity/clothes, blurred snowy tent behind.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/steppe.jpg",
+          "sha256": "c7428a37de3444c1c9c8a8f0a005a6f537c444b3233b40a5829a47efdf374001"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/merchant_reaction.jpg",
+      "sha256": "c49326504ae76dff4ed029c7c8e075910f64daf1907391cd938efe160626b66c",
+      "generation_name": "merchant_reaction",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Merchant spokesperson from reference seen close beside trade scales. Practiced smile vanishes as separate port contracts open. Eyes study off-camera emperor; one hand withdraws from a sealed grain-price offer. Sharp negotiation reversal, subtle expression, grain dock behind, preserve identity.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/markets.jpg",
+          "sha256": "e60c95a81eee6d77c61e573acd9083628c3315c2c80d56ac3cfbce5669828634"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/roman_reaction.jpg",
+      "sha256": "23612148e552849c955b51082d483f425960828cf4e726641bede4c1679dfb49",
+      "generation_name": "roman_reaction",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Roman senatorial envoy from reference seen close in Qin diplomatic hall; differently sealed scrolls laid before him. Aloof posture breaks into alert respect, jaw tight and eyes on off-camera emperor. Preserve mature face and Roman clothing, strong side light, no readable scrolls.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/europe.jpg",
+          "sha256": "2ab90b8b4e946daf84ccb58e36ff1213535da34d9a5f0f9ac7f5aa843a06b092"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/meng_rain_reaction.jpg",
+      "sha256": "2c03ddc1e3e289d722a383f06e7a52fd9d9b7effb98d0b3f4ab9f390d4214a65",
+      "generation_name": "meng_rain_reaction",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Same grey-bearded minister Meng Yi from first reference in rain-dark military camp, listening as emperor asks about sick soldiers and water. Wet beard, fatigue and relief that human lives count. Close face high in frame, blurred tents and safely covered water vessel, preserve cap and face.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        },
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/monsoon.jpg",
+          "sha256": "86212da322d2aeff34971f2d3841c2418a7efcd59ef53289b9477134b1ec5d1f"
+        }
+      ],
+      "prior_completed_image_reused": false
+    },
+    {
+      "path": "assets/participation/navigator_reaction.jpg",
+      "sha256": "2f7de6249e8164545ed516d6976a42b75a2b00ef84ed88b4be7e0ab3c3f21b86",
+      "generation_name": "navigator_reaction",
+      "prompt": "Use case: historical-scene. Asset: 16:9 cinematic reaction shot for an interactive alternate-history Qin imperial drama. Photorealistic Chinese historical short drama, 50mm lens, tactile skin, silk, iron and bronze; controlled dark shadows and warm candlelight against cool ambient light. Preserve the reference subject's face/costume if visible, but change pose and camera. One emotionally readable focal subject. All faces and essential props in upper58%; naturally dark blurred ground/robe in lower30% for subtitles, no hard black bar. No typography, captions, logos, watermarks, UI, fake Chinese characters, collage, floating objects, extra limbs or deformed fingers. Gaze toward an off-camera counterpart, not a publicity portrait. Expedition navigator from reference looks up from real ship log. Sea wind and salt on weathered face; relief as emperor asks for living ships answers rather than completed map symbols. Harbor/rigging out of focus. Preserve face/costume, no modern navigation devices.",
+      "references": [
+        {
+          "role": "identity/style reference",
+          "asset": "assets/seven/americas.jpg",
+          "sha256": "b0528f8cb54bcf5051a8a23c22de387c85c281652e0ebc935282908468c2bdc2"
+        }
+      ],
+      "prior_completed_image_reused": false
+    }
+  ],
+  "prompts": [],
+  "note": "Original generated emperor frontal identity based on prior costume/back-view. Evidence text is separately rendered, never read from image glyphs.",
+  "reused_prior_assets": [
+    {
+      "path": "assets/participation/frontline_iron.jpg",
+      "source": "assets/seven/outcomes/west_iron.jpg"
+    },
+    {
+      "path": "assets/participation/terminal_pressure.jpg",
+      "source": "assets/seven/paradox.jpg"
+    }
+  ]
+}

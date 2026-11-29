@@ -1,0 +1,1028 @@
+{
+  "schema": 1,
+  "model": "speech-2.8-turbo",
+  "clips": {
+    "1e67cd21c214bfc581ba036c6421bde4e41aec10b6b606711df78a7267a23746": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:opening:emperor",
+      "actor": "emperor",
+      "text": "赵明，先让朕听清楚。你说的捷报，拿什么作保？",
+      "path": "res://assets/participation/voices/1e67cd21c214bfc581ba036c6421bde4e41aec10b6b606711df78a7267a23746.mp3",
+      "duration": 5.364,
+      "sha256": "4af5cbc4f1b851f4cf21c9b70726181cf0f5a33c1a0d25812d496e7541e29d32"
+    },
+    "39b29d99b4e74a8322223b11a65f997df56341e453714521d1d8561e5a0c07c3": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.97,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:opening:frontline",
+      "actor": "historian",
+      "text": "玉门之外，粮车停在断桥前。营里的人还不知道，御前这一句话，会把他们带向哪条路。",
+      "path": "res://assets/participation/voices/39b29d99b4e74a8322223b11a65f997df56341e453714521d1d8561e5a0c07c3.mp3",
+      "duration": 8.064,
+      "sha256": "64d9997ea4439711bf58f008454f1de6ab7d990aae2e6b0eb9e17cb33d9cf13a"
+    },
+    "9d46002c3efe5edb1cbbc8d2a0125adc0332181d585ec6fd971515177e075615": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:approach:public",
+      "actor": "emperor",
+      "text": "当着诸臣，把这两份凭据读清楚。让每一个签名，都对得起前线的人。",
+      "path": "res://assets/participation/voices/9d46002c3efe5edb1cbbc8d2a0125adc0332181d585ec6fd971515177e075615.mp3",
+      "duration": 6.768,
+      "sha256": "b8d15b6feab7ce2980164424491e3fe4d8ecf038113cb6ab0de0c846e656ac24"
+    },
+    "a7fdcac951427922eaf1595672ea31387588e420714cb4b90ec5ebc359d302d2": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:approach:private",
+      "actor": "emperor",
+      "text": "走近些，朕听你说。先把实情交出来，给人留面子，不能给谎话留地方。",
+      "path": "res://assets/participation/voices/a7fdcac951427922eaf1595672ea31387588e420714cb4b90ec5ebc359d302d2.mp3",
+      "duration": 7.056,
+      "sha256": "26fa2609564d4aeb020da3468e92c7c81ea7dede0e0917b01e935df7e3ac0699"
+    },
+    "207966e6476b261df8f445df7272166473d8cb414272a570d0d528f14ee2f54e": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:approach:firm",
+      "actor": "emperor",
+      "text": "收起漂亮话。朕只问你亲见过什么，哪一项能由你自己签名负责？",
+      "path": "res://assets/participation/voices/207966e6476b261df8f445df7272166473d8cb414272a570d0d528f14ee2f54e.mp3",
+      "duration": 6.768,
+      "sha256": "2d64ce9708158bd62d3b0470937001b7a29718c15ca72a43f27d67c1ccf0d268"
+    },
+    "e48dd49b8e1cb525ee071900d3bb5d06a971803e37e52e7ecd024dead1f638a8": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:question:grain",
+      "actor": "emperor",
+      "text": "把发出和实收的粮数，一并呈上。",
+      "path": "res://assets/participation/voices/e48dd49b8e1cb525ee071900d3bb5d06a971803e37e52e7ecd024dead1f638a8.mp3",
+      "duration": 3.564,
+      "sha256": "fe66407a770a7fc8ec19e4477db3b9e62856c4f9e25553632d75518fedb81cca"
+    },
+    "a20a95044356ba3cef484a59cac92c1a6bd8610480aaf5a7c1645e421b9e0316": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:question:road",
+      "actor": "emperor",
+      "text": "赵明，你亲眼见过哪一块桥板？",
+      "path": "res://assets/participation/voices/a20a95044356ba3cef484a59cac92c1a6bd8610480aaf5a7c1645e421b9e0316.mp3",
+      "duration": 4.068,
+      "sha256": "70f1a420b89a7e37f77e8270770d387ca6b67cba0d09dc14846e98be84c280f7"
+    },
+    "97450a9cd16a3eb127095b62e5ac06b7afaa26d4ec5fa3c8e280e8e3cd87cb67": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:question:trade",
+      "actor": "emperor",
+      "text": "高地既有商队，为何不能借商道破局？",
+      "path": "res://assets/participation/voices/97450a9cd16a3eb127095b62e5ac06b7afaa26d4ec5fa3c8e280e8e3cd87cb67.mp3",
+      "duration": 4.14,
+      "sha256": "8fc14a2213271ab81b5fd639d605880e8e78c6b6b23a9dbee0e9d1a21d4a37c1"
+    },
+    "386f7af7cff425a027db4efce8cb4d7a64d6dd5a2394ad6ed956e8cc25722310": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 今夜抢谷口。",
+      "path": "res://assets/participation/voices/386f7af7cff425a027db4efce8cb4d7a64d6dd5a2394ad6ed956e8cc25722310.mp3",
+      "duration": 4.536,
+      "sha256": "767c8273fed76184e5f2af6dcd644c75eae47798108066bce0591193ed425f10"
+    },
+    "c59664afdf78a1f15b70e9a0c058c1604204bb5c6584c502b6519a5aeb218cd7": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：修桥稳进 · 先保人和粮。",
+      "path": "res://assets/participation/voices/c59664afdf78a1f15b70e9a0c058c1604204bb5c6584c502b6519a5aeb218cd7.mp3",
+      "duration": 4.752,
+      "sha256": "8c21647e97dfc4a45cfd25e61cd633f1bb8484bb1728c67d7fb4b3499749cd02"
+    },
+    "ddd2a558bc25034655ab53a2a29c52e46c99b9ceae6b8d9d2ef9ac535790f600": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 即时重排粮路。",
+      "path": "res://assets/participation/voices/ddd2a558bc25034655ab53a2a29c52e46c99b9ceae6b8d9d2ef9ac535790f600.mp3",
+      "duration": 5.148,
+      "sha256": "fed79b12208b64d7901581317e7b594201256178a1372462ab42a34f72bce900"
+    },
+    "a860a52d0d6d370cb23ffc201dd04953bc86941630b3626cdab348b3b981c51d": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:west:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：以商养战 · 绕道奇袭。",
+      "path": "res://assets/participation/voices/a860a52d0d6d370cb23ffc201dd04953bc86941630b3626cdab348b3b981c51d.mp3",
+      "duration": 4.068,
+      "sha256": "9a2192649fca5e1e50e247ea6b568747aa6dae954e0f6a6778c12a61eb0d474e"
+    },
+    "ad93ff5d5fbe4cc9246d38ba6b2aa1daaae25435ed8d7e4990e3712416a50455": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:question:tracks",
+      "actor": "emperor",
+      "text": "护送妇孺，为何马蹄朝着粮道？",
+      "path": "res://assets/participation/voices/ad93ff5d5fbe4cc9246d38ba6b2aa1daaae25435ed8d7e4990e3712416a50455.mp3",
+      "duration": 3.456,
+      "sha256": "661a0aecf856c8e715e67f4c5599c71b1c4535d9f1a13d589214b4d13b9060b1"
+    },
+    "0e9170837b510b36541c9b3835b114fa1eb7e56b68221cf72d4f12eaf1950e4f": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:question:families",
+      "actor": "emperor",
+      "text": "分开问降兵：他们还在怕谁？",
+      "path": "res://assets/participation/voices/0e9170837b510b36541c9b3835b114fa1eb7e56b68221cf72d4f12eaf1950e4f.mp3",
+      "duration": 3.24,
+      "sha256": "41a12dc0d71cc69eb68521783ccda796a3ea398a8ff4246778342fc98e4c892c"
+    },
+    "36b6fa197d9070f7b01df9e98203cb2685efe13b54802e1c287b74508081056f": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:question:signal",
+      "actor": "emperor",
+      "text": "把结绳与烽号一并核对。",
+      "path": "res://assets/participation/voices/36b6fa197d9070f7b01df9e98203cb2685efe13b54802e1c287b74508081056f.mp3",
+      "duration": 3.06,
+      "sha256": "a1857e1d9f49fc5af66b688b291b1e691aa2b1d40565d00acf3ec5b7ac5f555a"
+    },
+    "13e2f1b3a6854a3c13e3a36b2398dbf7594fe0a051fc9133b395fd4322748b0e": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 封营夺马。",
+      "path": "res://assets/participation/voices/13e2f1b3a6854a3c13e3a36b2398dbf7594fe0a051fc9133b395fd4322748b0e.mp3",
+      "duration": 4.068,
+      "sha256": "e3c2880280def5a7c67387d633cc6bf5515fbb9a75f157e11a199232f3cccc73"
+    },
+    "b65c47c6b459d5c29a0787477506536b012859af5bdb51c9d87ab6900684dd9e": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：稳进妥协 · 分营换俘。",
+      "path": "res://assets/participation/voices/b65c47c6b459d5c29a0787477506536b012859af5bdb51c9d87ab6900684dd9e.mp3",
+      "duration": 4.248,
+      "sha256": "3c581996bc82c2411685a9455e849616e9141505a8a9a9f9e57fdd0c5f1ef6f7"
+    },
+    "1845dea3605716670a72f5bfe54c8b25de66367e2a9ee49fce84b33eb4b3ab43": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 统一封控骑队。",
+      "path": "res://assets/participation/voices/1845dea3605716670a72f5bfe54c8b25de66367e2a9ee49fce84b33eb4b3ab43.mp3",
+      "duration": 5.256,
+      "sha256": "4953e2191d4544ffacba7b5e9d2c8fed3a9b5f64e0005681cdead997570810a3"
+    },
+    "5734f73db5bbf4b4fe67e1f8ee5a6cb5a2dc3ad1a12634e73ef578ccfa62f7d9": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:steppe:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：断烽护属 · 收编铁骑。",
+      "path": "res://assets/participation/voices/5734f73db5bbf4b4fe67e1f8ee5a6cb5a2dc3ad1a12634e73ef578ccfa62f7d9.mp3",
+      "duration": 4.248,
+      "sha256": "888b638742eeec32abd5291c83ed804d1edb8ec817011ba41c3d798349337b26"
+    },
+    "e5cd13966b296a67a75ab3cdddc9f46a13ab4d0948cdff4c7030e9fe6b547af7": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:question:ledger",
+      "actor": "emperor",
+      "text": "全海断粮，为何三座粮仓同时改价？",
+      "path": "res://assets/participation/voices/e5cd13966b296a67a75ab3cdddc9f46a13ab4d0948cdff4c7030e9fe6b547af7.mp3",
+      "duration": 4.248,
+      "sha256": "922194fffc1002fb30305e04ab21801339d4a666676ae8dab8f5b7632d577ddc"
+    },
+    "b5cf2ef7f25c75f98fcb01f36ad356a39b2675e7b36a3baadc21a162e4729f32": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:question:ports",
+      "actor": "emperor",
+      "text": "把“只有你们能走”写进可核对的路契。",
+      "path": "res://assets/participation/voices/b5cf2ef7f25c75f98fcb01f36ad356a39b2675e7b36a3baadc21a162e4729f32.mp3",
+      "duration": 3.636,
+      "sha256": "a9c26e501795d8d5fd707227b3ea4ecd08980006d38b91ba39c1d615d29dc0db"
+    },
+    "01c3ce38b37ab8e326c1620f5546a18c4c5ac78d5f0f0e501f6b1df3c921221f": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 封仓征粮。",
+      "path": "res://assets/participation/voices/01c3ce38b37ab8e326c1620f5546a18c4c5ac78d5f0f0e501f6b1df3c921221f.mp3",
+      "duration": 4.068,
+      "sha256": "ab3630afd9567837dd48cba51022ddba53de2f002a7c9c3b657b0caf419b7568"
+    },
+    "c59be8323f1551b396b2398c41f55800daf528ecdf262f2fac45ae58a26cf2c0": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：稳进妥协 · 高价换粮。",
+      "path": "res://assets/participation/voices/c59be8323f1551b396b2398c41f55800daf528ecdf262f2fac45ae58a26cf2c0.mp3",
+      "duration": 4.14,
+      "sha256": "b5ebc85340d71a8a6e99b70c645c54d66a28696539df2e74b6adf63d73ba26a8"
+    },
+    "15c27f9c02e3ac770eb0d6c4b97eb2f206a7ecdc851ffe3410dfd8dc7fe78502": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 接管港口定价。",
+      "path": "res://assets/participation/voices/15c27f9c02e3ac770eb0d6c4b97eb2f206a7ecdc851ffe3410dfd8dc7fe78502.mp3",
+      "duration": 4.86,
+      "sha256": "3a33b30c50f3d50cbb2131147c0713fc412de71a7f7ee87c7df79f930613db43"
+    },
+    "ab149f036ba7493a9dffafab64526a7075c40eaf4091e648dbd460a34f5a6963": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:markets:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：万港同契 · 互市破局。",
+      "path": "res://assets/participation/voices/ab149f036ba7493a9dffafab64526a7075c40eaf4091e648dbd460a34f5a6963.mp3",
+      "duration": 4.464,
+      "sha256": "210bc75504c8748deb1974ba130b23bf0ad51e34792a43f1c5be93c6136d2b45"
+    },
+    "027ac7eeaf95d4596fabe3d612ca37ef7c95f1f53344e7b4eb7e618c57c92652": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:question:water",
+      "actor": "emperor",
+      "text": "把发热的先后和取水点摆在同一张图上。",
+      "path": "res://assets/participation/voices/027ac7eeaf95d4596fabe3d612ca37ef7c95f1f53344e7b4eb7e618c57c92652.mp3",
+      "duration": 4.032,
+      "sha256": "144749908481a466bc77d6b5e7988a7808dde7d91fa452925877897aedb4086a"
+    },
+    "8d21ffbb34dfadf588de34589e6c4bf961b87e93ba349a636fdc3f77a60cd42b": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:question:ships",
+      "actor": "emperor",
+      "text": "船队若留下，能给人争取多久？",
+      "path": "res://assets/participation/voices/8d21ffbb34dfadf588de34589e6c4bf961b87e93ba349a636fdc3f77a60cd42b.mp3",
+      "duration": 3.348,
+      "sha256": "2fb54eec1d69f19d37f8d385990836f4b22eccf2681e4ced6eb60aa66bcb9a05"
+    },
+    "0fb15a8766bc5a1a36dfa8714b77bfbb65c8a7a07b1b7f6ed3f5cc9102a9a02c": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:question:covenant",
+      "actor": "emperor",
+      "text": "让地方有理由替朕引路，而不只是服役。",
+      "path": "res://assets/participation/voices/0fb15a8766bc5a1a36dfa8714b77bfbb65c8a7a07b1b7f6ed3f5cc9102a9a02c.mp3",
+      "duration": 4.464,
+      "sha256": "c5d30f9f295039ee322da9f8096699ff22ad71948790dd106afdec8591d2b23c"
+    },
+    "b2061d331558a79bb4dd4c5c7fbae2fda69e29cadeee9fcfd10a96927a8217ba": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 催军不停。",
+      "path": "res://assets/participation/voices/b2061d331558a79bb4dd4c5c7fbae2fda69e29cadeee9fcfd10a96927a8217ba.mp3",
+      "duration": 4.068,
+      "sha256": "08d21ce980a16658cbb41ea5f7f74f019c54865aa9f2f467f4776cc9ef546ce2"
+    },
+    "7deef0ede5f6083512059568b5c683b5713360d349d4aaa6dcddc0aad134a81d": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：稳进治疫 · 留船换水。",
+      "path": "res://assets/participation/voices/7deef0ede5f6083512059568b5c683b5713360d349d4aaa6dcddc0aad134a81d.mp3",
+      "duration": 3.852,
+      "sha256": "cf4099d1b683102a2055aec67d585115bf40704c32c2a46da51cfc926c973795"
+    },
+    "6fc604c3894f2cc42a9b0c0dba781a3bced8222597a2fe20998ac1640512063e": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 封区保军路。",
+      "path": "res://assets/participation/voices/6fc604c3894f2cc42a9b0c0dba781a3bced8222597a2fe20998ac1640512063e.mp3",
+      "duration": 5.364,
+      "sha256": "c3952971aed586b2e512f058c7496b9f0a2a1d0006211b58d78e48baa80c5535"
+    },
+    "bde926a840d25f076a0f3c61e065e9e5455e711528dee236d066269707ee2b33": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:monsoon:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：商船运药 · 清水立信。",
+      "path": "res://assets/participation/voices/bde926a840d25f076a0f3c61e065e9e5455e711528dee236d066269707ee2b33.mp3",
+      "duration": 3.852,
+      "sha256": "7b53297f996fb117834cfb3b6f27ddb00364a49c5697bde17ed2f54fb3d6c258"
+    },
+    "7f17cdb067036b540878b4d93c272aa6a80ed2b308f0249f25e0dc3cd70444e8": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:question:letters",
+      "actor": "emperor",
+      "text": "同一日的两枚封泥，为何写着相反的命令？",
+      "path": "res://assets/participation/voices/7f17cdb067036b540878b4d93c272aa6a80ed2b308f0249f25e0dc3cd70444e8.mp3",
+      "duration": 4.14,
+      "sha256": "3fd53f811e94b4f23d0f441d13e074ba7322d1eeae601cba22efb4163ae22206"
+    },
+    "fd07432a673d2f7f5d62093d260f0df7f61572e4f12c86bed7f02d662a33e647": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:question:voting",
+      "actor": "emperor",
+      "text": "谁怕互市，谁又靠封港获利？",
+      "path": "res://assets/participation/voices/fd07432a673d2f7f5d62093d260f0df7f61572e4f12c86bed7f02d662a33e647.mp3",
+      "duration": 3.96,
+      "sha256": "b0550fbb32421fa81b7c91eeb8370ccaab71f7cf5ea29f0afc06cd8f12dff193"
+    },
+    "4c60fd2039828992f3ba74c55475588197ddf408a5b0720c8ff5190f0da4e99c": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:question:charter",
+      "actor": "emperor",
+      "text": "朕要共同的规矩，不要所有城邦只剩同一张脸。",
+      "path": "res://assets/participation/voices/4c60fd2039828992f3ba74c55475588197ddf408a5b0720c8ff5190f0da4e99c.mp3",
+      "duration": 4.752,
+      "sha256": "0d706c8265a72d43a037fff86cd618c7591a801bace5602e22810022dff22882"
+    },
+    "156344a009f317ac2532aa35e7c37e7bb405f3266627a924461668101922ea19": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 兵临诸城。",
+      "path": "res://assets/participation/voices/156344a009f317ac2532aa35e7c37e7bb405f3266627a924461668101922ea19.mp3",
+      "duration": 4.248,
+      "sha256": "6041ffd67c7ca65a627c662b89df448b9e8b04e06d8707bea4d00f8ad5c4bafb"
+    },
+    "cf1cd3636d17f86dacab13d61d31af8ed2041e572c2f0e19488440e9eaa346f9": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：稳进妥协 · 分城议约。",
+      "path": "res://assets/participation/voices/cf1cd3636d17f86dacab13d61d31af8ed2041e572c2f0e19488440e9eaa346f9.mp3",
+      "duration": 4.068,
+      "sha256": "f287fc55f8f0dbee860ecde9720bbb95a0829b1d3fc3d2aba525b5a1040106c9"
+    },
+    "d55e93ec3ca94c596d1460077835a6dd544cfc9bff5fdc916e29610c7cb51282": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 统一谈判权限。",
+      "path": "res://assets/participation/voices/d55e93ec3ca94c596d1460077835a6dd544cfc9bff5fdc916e29610c7cb51282.mp3",
+      "duration": 4.716,
+      "sha256": "7fb46f63d3f93c87579cc87e7f182d8e95a8b6d1a64f9323470dd6777b4140d1"
+    },
+    "46e0ccf647c7814976491285627b2a106f014c8ab638a601dd275a9a2a66d01d": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:europe:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：当堂拆函 · 逐城立约。",
+      "path": "res://assets/participation/voices/46e0ccf647c7814976491285627b2a106f014c8ab638a601dd275a9a2a66d01d.mp3",
+      "duration": 4.068,
+      "sha256": "dd9382d02ae5a0ad197204337f2d393ad0ba647d867878ce81575cf80fc2de2b"
+    },
+    "3ec018be7fd3c24c2e1d57c5f2d0f06ff2fd883ef12642b46994fb8ec9f271be": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:question:soundings",
+      "actor": "emperor",
+      "text": "朕要船的回信，不要已经完成的图标。",
+      "path": "res://assets/participation/voices/3ec018be7fd3c24c2e1d57c5f2d0f06ff2fd883ef12642b46994fb8ec9f271be.mp3",
+      "duration": 3.744,
+      "sha256": "1eea571a4542877335e48061fe2a6df6c81457e6965aba01e0c000c717795603"
+    },
+    "63c6b31f38da660740890e63ce9a034238db4ab80ced44b65469a7e5539679fa": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:question:city_terms",
+      "actor": "emperor",
+      "text": "让城邦自己说：愿意交换什么，不愿交出什么？",
+      "path": "res://assets/participation/voices/63c6b31f38da660740890e63ce9a034238db4ab80ced44b65469a7e5539679fa.mp3",
+      "duration": 4.752,
+      "sha256": "8ec96f19b75699b72a8a904316b77bd32b20d8d6b256d644118c008d20457c4c"
+    },
+    "c14d1ec35f8b8cd3f9f376da0c5d1f1d71074cdd282e94bff4e064ca8725c3cc": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:question:route",
+      "actor": "emperor",
+      "text": "把军令写成船能走、双方能守的航路。",
+      "path": "res://assets/participation/voices/c14d1ec35f8b8cd3f9f376da0c5d1f1d71074cdd282e94bff4e064ca8725c3cc.mp3",
+      "duration": 4.248,
+      "sha256": "c8c134eb8898ae9ffb48119aff96d0765b83b02ea713150784065d28f7656d3d"
+    },
+    "e738e5a40f8830a8e5f8774410b84468a54a3a6eb1d83ffb862188cc13167fff": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：铁血强攻 · 征船夺港。",
+      "path": "res://assets/participation/voices/e738e5a40f8830a8e5f8774410b84468a54a3a6eb1d83ffb862188cc13167fff.mp3",
+      "duration": 3.96,
+      "sha256": "2ebfe7a5f1a381debb520431d3d844c43a5519d0e1dd1d0a5ff87c660ced013e"
+    },
+    "2ea094f8b7f130a5f90f4afa05812cf2a1061e28b36dd3e53f2d9ab90a848adb": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：稳进妥协 · 分段换粮。",
+      "path": "res://assets/participation/voices/2ea094f8b7f130a5f90f4afa05812cf2a1061e28b36dd3e53f2d9ab90a848adb.mp3",
+      "duration": 4.248,
+      "sha256": "6db255f96004081c794db642e1835d421589ae1b0b3fed0fd5c370456f65169a"
+    },
+    "9f577f6b26ef6eeeb5dcf9f0e199c66961bdaac0181f62d9b58d14ad23609157": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：2076接管 · 效率统航。",
+      "path": "res://assets/participation/voices/9f577f6b26ef6eeeb5dcf9f0e199c66961bdaac0181f62d9b58d14ad23609157.mp3",
+      "duration": 4.644,
+      "sha256": "94ed0721c75fad58df07b53993c5910caa82b70dc02236d77b2b78a5cd35a425"
+    },
+    "3f8e9d1e4ad0be35dcea428a0285ce2742d74c41607178bf9734d16c494d5201": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:americas:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：跨洋直航 · 互济新大陆。",
+      "path": "res://assets/participation/voices/3f8e9d1e4ad0be35dcea428a0285ce2742d74c41607178bf9734d16c494d5201.mp3",
+      "duration": 4.248,
+      "sha256": "dc03137652f35e78eebd9642b2e56be5cece117bce34da21b36d023b09673780"
+    },
+    "02166d568b086c7283f9ae281123453f12f619bda2a8cdb3e5611bd02c621206": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:question:permissions",
+      "actor": "emperor",
+      "text": "把朕每一次交出的权限，逐项读出来。",
+      "path": "res://assets/participation/voices/02166d568b086c7283f9ae281123453f12f619bda2a8cdb3e5611bd02c621206.mp3",
+      "duration": 3.852,
+      "sha256": "9864a9d3efe8084b6b335aa213ec82427e67c0c10e560b78c81fe4b5fe84ddce"
+    },
+    "742bd3056fd23f73d3cb15dfb8824d62f5bbc36a7db4fa4884349ac247629af2": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:question:council",
+      "actor": "emperor",
+      "text": "让所有入幕之人具名：谁来复核，谁能撤回？",
+      "path": "res://assets/participation/voices/742bd3056fd23f73d3cb15dfb8824d62f5bbc36a7db4fa4884349ac247629af2.mp3",
+      "duration": 4.752,
+      "sha256": "7374f91fb45d0641388373c6aefca21b175be61e7dbd87c44f46d5693b9712b9"
+    },
+    "e8cfabb0aca1e774f8043f3258ec6837d33a26cd5ac9a18ce246e58fb4d23a4d": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:question:origin",
+      "actor": "emperor",
+      "text": "若人类的犹疑是缺陷，你为何仍要朕亲手授权？",
+      "path": "res://assets/participation/voices/e8cfabb0aca1e774f8043f3258ec6837d33a26cd5ac9a18ce246e58fb4d23a4d.mp3",
+      "duration": 5.256,
+      "sha256": "205863e5789f3df58c0e8e7d2d622d1461c06591527baead62042b4d0e3d8572"
+    },
+    "c74459cdfed94cec0888c07ca8ea4c8c75ae453e6fb9721c912c1c81fb0d5085": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:decree:iron",
+      "actor": "emperor",
+      "text": "传朕诏令：黑龙铁律 · 朕独掌天下。",
+      "path": "res://assets/participation/voices/c74459cdfed94cec0888c07ca8ea4c8c75ae453e6fb9721c912c1c81fb0d5085.mp3",
+      "duration": 4.356,
+      "sha256": "cc1380e0bf4894e9be713ab33dcb146576f5f8e9b53827ab2ab7572b89f2325a"
+    },
+    "7d5655e292f6abcab1fc3a4c23d1c8ea32ea74b2228e8f7ed87feb1562cd2ff5": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:decree:steady",
+      "actor": "emperor",
+      "text": "传朕诏令：人类裁决 · 终端退为史官。",
+      "path": "res://assets/participation/voices/7d5655e292f6abcab1fc3a4c23d1c8ea32ea74b2228e8f7ed87feb1562cd2ff5.mp3",
+      "duration": 4.356,
+      "sha256": "287031e3d5a8f37b51a92504452ecdfb9eed95a2a71d57b851cb4add1ebedacd"
+    },
+    "6f82a161d6f1a1f5a776062ad51e33e529c12b5465b2e64eb23d1900f87795cd": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:decree:delegate",
+      "actor": "emperor",
+      "text": "传朕诏令：永久授权 · QIN.EXE。",
+      "path": "res://assets/participation/voices/6f82a161d6f1a1f5a776062ad51e33e529c12b5465b2e64eb23d1900f87795cd.mp3",
+      "duration": 4.752,
+      "sha256": "ed91d548a25f316d5e1a5c4e2d351f7cd073e7a2acac65eeefcbc9c1367bd6ea"
+    },
+    "dfabc38f7c330f168679365d0e867345aaa7004a85102aefa119976cf8ef9805": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:paradox:decree:gold",
+      "actor": "emperor",
+      "text": "传朕诏令：守望两千年 · 名臣协同反制。",
+      "path": "res://assets/participation/voices/dfabc38f7c330f168679365d0e867345aaa7004a85102aefa119976cf8ef9805.mp3",
+      "duration": 5.04,
+      "sha256": "46fd5310b11c76af58d652816881710b87471110991f28f71a7d857ed27004ca"
+    },
+    "6bf07aee185898c06dec7ba62024d1fd7708452d7bcace19ec6b2938b7608887": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof:receipt",
+      "actor": "meng",
+      "text": "这一本，臣愿具名。发出三百石，实收一百三十二；不是纸上的九成，是营里每个人签下的粮。",
+      "path": "res://assets/participation/voices/6bf07aee185898c06dec7ba62024d1fd7708452d7bcace19ec6b2938b7608887.mp3",
+      "duration": 9.036,
+      "sha256": "dc346f936144c30d52b54a2f0fd0afa71b17dc2d0d2d2a7c22415e373f6e36cf"
+    },
+    "cc9ebee8f534483f19a14224906f15e18f5971b0c624071858980b08e04e0214": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof-question:receipt",
+      "actor": "emperor",
+      "text": "蒙毅，把前营真正收到的，读给朕听。",
+      "path": "res://assets/participation/voices/cc9ebee8f534483f19a14224906f15e18f5971b0c624071858980b08e04e0214.mp3",
+      "duration": 4.248,
+      "sha256": "5cdada4b88087fff7df8ab09abaa3d73bb56c95852226978ffae94f53ccf913b"
+    },
+    "9e923a0b8bafbdf4fef7629cc5aa9717f2ed5309fc3823f5097f3505cceca43a": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof:scan",
+      "actor": "emperor",
+      "text": "一段心率，不能替朕断人。但他说新路已通，却答不出自己看见过什么。赵明，朕要你的实话。",
+      "path": "res://assets/participation/voices/9e923a0b8bafbdf4fef7629cc5aa9717f2ed5309fc3823f5097f3505cceca43a.mp3",
+      "duration": 9.54,
+      "sha256": "f585edc7bf1b354902d37811b8325e83f15957e52300d6b0dbe00a56b1a83001"
+    },
+    "933f0f7d525fdd450239f3e2809e8ece27d961093c9901692064601367ac0fe6": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.02,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof:road",
+      "actor": "zhao",
+      "text": "这份是今日的路报。桥还没有全通。臣该先把这张新图摆在陛下面前，而不是先把捷报写好。",
+      "path": "res://assets/participation/voices/933f0f7d525fdd450239f3e2809e8ece27d961093c9901692064601367ac0fe6.mp3",
+      "duration": 8.136,
+      "sha256": "0f7df7bfb617c738425ed945cc64a34919cf13421e5e38a92bde733b70acff02"
+    },
+    "64b513263746cbbcf29094a81584a71b63bf9782b03f7f59016d7973d2a1cbba": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof-question:road",
+      "actor": "emperor",
+      "text": "把今日的路报留下。朕要凭它来定令。",
+      "path": "res://assets/participation/voices/64b513263746cbbcf29094a81584a71b63bf9782b03f7f59016d7973d2a1cbba.mp3",
+      "duration": 3.96,
+      "sha256": "aa06600940fa38532c71a9fafbbc1b16a25f4e192b2763b1d967bfef75dee82e"
+    },
+    "293852039d555ecfbf73b7ac618eba8d05f760f2fec0d153833da574048b7f8b": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof:trade",
+      "actor": "meng",
+      "text": "陛下愿让互市与返程都写进约里，商人便有理由带粮走这条路。臣请他们，也把名字写下来。",
+      "path": "res://assets/participation/voices/293852039d555ecfbf73b7ac618eba8d05f760f2fec0d153833da574048b7f8b.mp3",
+      "duration": 8.748,
+      "sha256": "d176a8158c9275f5b9bdc4e25e229a0f6a3c2d98ad400cfe6b519ed678f074bc"
+    },
+    "2193a1ba7dbfb992a47d31747479e1265a449eab065a550e590b7cb575b8b846": {
+      "voice_setting": {
+        "voice_id": "male-qn-badao-jingpin",
+        "speed": 0.92,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:proof-question:trade",
+      "actor": "emperor",
+      "text": "把商队的来路和归途，都写进这道军令。",
+      "path": "res://assets/participation/voices/2193a1ba7dbfb992a47d31747479e1265a449eab065a550e590b7cb575b8b846.mp3",
+      "duration": 4.14,
+      "sha256": "372725b2fa88594547f061dbd52dc08f585cdc16b61b7cb27dc75ef5e6fc38ee"
+    },
+    "37a499c2d63f343561602b45052e08b85333b7f981a5cca8da6640ae9449a3a0": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.02,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:response:public",
+      "actor": "zhao",
+      "text": "众目之下，臣不能再拿旧图遮住今日的路。请诸位看清这份新报，臣愿把自己的名字押在实情下面。",
+      "path": "res://assets/participation/voices/37a499c2d63f343561602b45052e08b85333b7f981a5cca8da6640ae9449a3a0.mp3",
+      "duration": 9.54,
+      "sha256": "0f0459991cec348f707d77e9c78f12fe2a97481726ab9be9bb496a7312667836"
+    },
+    "8565a8435c48ed50719aed6d173663e7080492ad34e6f48800057332867e4356": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.02,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:response:private",
+      "actor": "zhao",
+      "text": "陛下肯让臣近前，臣就不再躲了。新路，臣没有亲验。给臣再出征的机会，臣会先带回能核对的回信。",
+      "path": "res://assets/participation/voices/8565a8435c48ed50719aed6d173663e7080492ad34e6f48800057332867e4356.mp3",
+      "duration": 9.648,
+      "sha256": "7f8f36464f96fdf4a4baf76fd9c6ef76b28067b741b545e783cc6766cf657d94"
+    },
+    "18f410c5c8e8ecd2f560086a5403c73e4e25658611fcf232c805a153f532ae7c": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.03,
+        "pitch": 1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:courier",
+      "actor": "courier",
+      "text": "诏令已收。臣把这枚封记送到前营，沿路所经，逐站具名回报。",
+      "path": "res://assets/participation/voices/18f410c5c8e8ecd2f560086a5403c73e4e25658611fcf232c805a153f532ae7c.mp3",
+      "duration": 5.76,
+      "sha256": "7c96d8b4ff2b0afa0fc11d0b39143bc6dbf0729ad8b2d5a92823ed0c1249d458"
+    },
+    "7027c4eb76f9793a363a0d02219d8fcf7b64685018e93d07375795b52806946d": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.97,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:depart",
+      "actor": "historian",
+      "text": "御案上的一句话，离开宫门，越过驿站。直到真实的人接到它，命令才走完了第一段路。",
+      "path": "res://assets/participation/voices/7027c4eb76f9793a363a0d02219d8fcf7b64685018e93d07375795b52806946d.mp3",
+      "duration": 7.956,
+      "sha256": "519ce34b95d4c35291b537fbfe4cabcd37395c8e7cd6aafe259d3998e04d92d5"
+    },
+    "cffd6384b08c630aa492f928e6712d9ed97d032b0d895c83134428ab8145c42c": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.02,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:field:iron",
+      "actor": "zhao",
+      "text": "谷口拿下了，粮路却不是从此不再付代价。陛下，臣会把留下的人、损坏的车，一并写进军报。",
+      "path": "res://assets/participation/voices/cffd6384b08c630aa492f928e6712d9ed97d032b0d895c83134428ab8145c42c.mp3",
+      "duration": 8.568,
+      "sha256": "2ed5622c355469da5d635f353b4e85022013b801320b6f36519c22f4c5182687"
+    },
+    "7ab671b33442d1167d9b59b0810b75d1f7190b63ef4569171f8d04058d6db4ee": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_News_Anchor",
+        "speed": 0.99,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:field:delegate",
+      "actor": "terminal",
+      "text": "重排已经完成。此段粮路权限已记入终端，请求保留后续自动调度。",
+      "path": "res://assets/participation/voices/7ab671b33442d1167d9b59b0810b75d1f7190b63ef4569171f8d04058d6db4ee.mp3",
+      "duration": 6.768,
+      "sha256": "9b08d8a0c695170ddcee07817639cd3ff706d200ff900300a546588814b1eaac"
+    },
+    "3f973de62978913e35df2daccd6c0d87cf41a5505dfab153f4962e85666dab12": {
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+        "speed": 1.02,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "label": "participation:field:gold",
+      "actor": "zhao",
+      "text": "商队带着粮到了，谷口没有再填进人命。臣终于有一份不用遮住实收的军报，可以呈给陛下。",
+      "path": "res://assets/participation/voices/3f973de62978913e35df2daccd6c0d87cf41a5505dfab153f4962e85666dab12.mp3",
+      "duration": 7.956,
+      "sha256": "0f501ac4b8772a90af63df8c4e7a0f491115b7f7eccafbdeef9071d5e14c6bde"
+    }
+  },
+  "unavailable": {
+    "254e93f17d3131dffe89a914c931dd8ccdba8c2a93d03062946ce796de4d51ac": {
+      "actor": "emperor",
+      "text": "商利可以谈，永久专营凭什么？",
+      "reason": "fixed_generation_recorded_no_runtime_resubmit"
+    },
+    "a5c7d9d2a7a5ec564acd975166db40ba6d9ae8c01bf7ac7e0a01d1e42bd120a7": {
+      "actor": "zhao",
+      "text": "臣不能再保证一个没有亲见的九成。旧图是臣呈的，误报也是臣的责任。请陛下先看新报，再决定是否还用臣。",
+      "reason": "fixed_generation_recorded_no_runtime_resubmit"
+    },
+    "79777e79fe1b8a594712f16481dab2fae34d1fe66fdf68bbd79e33a1ca43083f": {
+      "actor": "meng",
+      "text": "桥修好了。两日没有捷报，前营的人却等到了车。陛下，臣记下的是到了多少，不是纸上发出多少。",
+      "reason": "fixed_generation_recorded_no_runtime_resubmit"
+    }
+  }
+}

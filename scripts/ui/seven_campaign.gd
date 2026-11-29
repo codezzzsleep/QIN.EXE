@@ -739,11 +739,17 @@ func submit_words() -> void:
 		return
 	free_pending=true
 	expected_reply_revision=int(view["revision"])
-	expected_reply_actor=str(core.dialogue_context()["actor"])
+	expected_reply_actor=str(conversation_context()["actor"])
 	voice.stop()
 	notify("他在斟酌你的话。")
-	reply_request=client.request_reply(words,core.dialogue_context(),str(view["dialogue"][-1]["text"]))
+	reply_request=client.request_reply(words,conversation_context(),conversation_fallback())
 	client.set_meta("player_words",words)
+
+func conversation_context() -> Dictionary:
+	return core.dialogue_context()
+
+func conversation_fallback() -> String:
+	return str(view["dialogue"][-1]["text"])
 
 func on_reply(id: int,reply: String,source: String) -> void:
 	if id!=reply_request:return
@@ -892,8 +898,8 @@ func _process(delta: float) -> void:
 			result_art=false
 			dialogue_scroll.show()
 			actor_label.show()
-	if running and view.get("phase","")=="intro" and phase_age>=maxf(10.0,voice.player.stream.get_length() if voice.player.stream!=null else 10.0):perform(core.finish_intro())
-	if running and view.get("phase","")=="reversal" and phase_age>=maxf(7.0,voice.player.stream.get_length() if voice.player.stream!=null else 7.0):perform(core.finish_reversal())
+	if running and automatic_scene_enabled() and view.get("phase","")=="intro" and phase_age>=maxf(10.0,voice.player.stream.get_length() if voice.player.stream!=null else 10.0):perform(core.finish_intro())
+	if running and automatic_scene_enabled() and view.get("phase","")=="reversal" and phase_age>=maxf(7.0,voice.player.stream.get_length() if voice.player.stream!=null else 7.0):perform(core.finish_reversal())
 	if seal_holding:
 		seal_age+=delta
 		if is_instance_valid(seal_progress):seal_progress.value=seal_age
@@ -910,6 +916,9 @@ func _process(delta: float) -> void:
 	if diagnostics_age>=0.2:
 		diagnostics_age=0
 		trace()
+
+func automatic_scene_enabled() -> bool:
+	return true
 
 func draw_map() -> void:
 	if view.is_empty():return

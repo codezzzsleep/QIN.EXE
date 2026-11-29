@@ -65,6 +65,23 @@ class SevenDialogueTests(unittest.TestCase):
     def test_no_key_uses_original_local_reply_protocol(self):
         self.assertEqual(self.engine.generate(self.payload, 'offline'), {'reply': '', 'source': 'local'})
 
+    def test_character_can_remember_only_an_actual_encounter(self):
+        self.payload['context'].update(reversal=True, encounters=[{
+            'chapter': 'west', 'actor': 'zhao', 'approach': 'private'}])
+        prompt = self.engine.prompt(self.payload)['messages'][1]['content']
+        self.assertIn('留出亲口交代实情的余地', prompt)
+        self.payload['context']['actor'] = 'meng'
+        self.assertNotIn('留出亲口交代实情的余地', self.engine.prompt(self.payload)['messages'][1]['content'])
+
+    def test_future_or_unperformed_encounter_is_rejected(self):
+        self.payload['context']['encounters'] = [{'chapter': 'west', 'actor': 'zhao', 'approach': 'private'}]
+        with self.assertRaises(ValueError):
+            self.engine.prompt(self.payload)
+        self.payload['context'].update(reversal=True, encounters=[{
+            'chapter': 'europe', 'actor': 'roman', 'approach': 'public'}])
+        with self.assertRaises(ValueError):
+            self.engine.prompt(self.payload)
+
     def test_seven_context_reaches_the_shared_provider_transport(self):
         self.engine.key = 'test-only-not-a-credential'
         response = SimpleNamespace(returncode=0, stdout=json.dumps({
