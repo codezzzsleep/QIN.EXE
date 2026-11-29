@@ -43,6 +43,10 @@ def build(output: Path, label: str, godot: str) -> dict:
                                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             raise SystemExit(f'{preset} export failed; preserve the log in {output}')
+    exported_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    exported_dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
+    if exported_head != head or exported_dirty:
+        raise SystemExit('Source changed during export; retain these candidates and rebuild from a clean commit.')
     # This launcher opens the standalone game; the user does not need Godot/Python.
     (windows / 'Start-Game.cmd').write_bytes(
         b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0QIN2076.exe" --rendering-method gl_compatibility\r\n')

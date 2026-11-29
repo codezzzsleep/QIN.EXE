@@ -24,6 +24,9 @@ var token_age:=1.0
 var motion_age:=0.0
 var prologue_replay:=false
 var next_place_after_line:=""
+const SCENE_OFFSET := Vector2(0,82)
+var scene_hint: Label
+var actor_material: ShaderMaterial
 var scene_material: ShaderMaterial
 var dialogue_material: ShaderMaterial
 var convoy: Texture2D
@@ -148,36 +151,53 @@ func show_exploration(place: String="") -> void:
 		if item["id"]==place:location=item
 	place_id=location["id"]
 	clear(play_layer)
-	scene_back=image_at(play_layer,art_path(location["art"]),Vector2.ZERO,BASE)
+	scene_back=image_at(play_layer,art_path(location["art"]),SCENE_OFFSET,BASE)
 	scene_material=ShaderMaterial.new();scene_material.shader=load("res://shaders/expedition_living_scene.gdshader")
 	scene_back.material=scene_material
 	if core.chapter()["id"]=="west" and place_id=="command":
 		var actor_image:=image_at(play_layer,"res://assets/participation/zhao_boast.jpg",Vector2(92,126),Vector2(480,530))
 		actor_image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		var fade_material:=ShaderMaterial.new();fade_material.shader=load("res://shaders/cinematic_portrait.gdshader")
-		actor_image.material=fade_material
-	panel_at(play_layer,Vector2.ZERO,Vector2(1440,110),Color(0.025,0.04,0.045,0.9))
+		actor_material=ShaderMaterial.new();actor_material.shader=load("res://shaders/expedition_portrait.gdshader")
+		actor_image.material=actor_material
+	panel_at(play_layer,Vector2.ZERO,Vector2(1440,93),Color(0.025,0.04,0.045,0.9))
 	text_at(play_layer,core.chapter()["time"]+"  /  "+location["name"],Vector2(46,24),Vector2(880,33),18,JADE)
 	text_at(play_layer,"亲自看，亲自问，再让这道军令走通。",Vector2(46,62),Vector2(990,36),25,GOLD)
 	build_header(play_layer)
+	var marker_index:=0
 	for point in location["points"]:
+		marker_index+=1
 		var p: Dictionary=point.duplicate(true)
-		button(play_layer,"hotspot:"+p["id"],"◇  "+p["label"],Vector2(float(p["x"])*1440-150,float(p["y"])*810),Vector2(320,57),func():interact(p),true)
-	panel_at(play_layer,Vector2(25,650),Vector2(1390,142),Color(0.025,0.04,0.045,0.96))
+		var center: Vector2=Vector2(float(p["x"])*1440,float(p["y"])*810)+SCENE_OFFSET
+		var marker:=button(play_layer,"hotspot:"+p["id"],str(marker_index),center-Vector2(25,25),Vector2(50,50),func():interact(p))
+		marker.tooltip_text=p["label"]
+		for state_name in ["normal","hover","pressed","focus"]:
+			var style:=StyleBoxFlat.new();style.bg_color=Color(.025,.055,.06,.82);style.border_color=GOLD
+			style.set_border_width_all(2);style.set_corner_radius_all(25);marker.add_theme_stylebox_override(state_name,style)
+		marker.mouse_entered.connect(func():if is_instance_valid(scene_hint):scene_hint.text=p["label"])
+		marker.focus_entered.connect(func():if is_instance_valid(scene_hint):scene_hint.text=p["label"])
+	panel_at(play_layer,Vector2(25,711),Vector2(1390,80),Color(0.025,0.04,0.045,0.97))
+	scene_hint=text_at(play_layer,"点场景里的圆点，与人物交谈、查看原件或观察细节。",Vector2(47,667),Vector2(1320,34),19,GOLD)
+	scene_hint.add_theme_color_override("font_outline_color",Color.BLACK);scene_hint.add_theme_constant_override("outline_size",4)
 	var x:=47.0
 	for item in places:
 		var key: String=item["id"]
-		button(play_layer,"place:"+key,"前往 · "+item["name"],Vector2(x,672),Vector2(245,47),func():show_exploration(key),key==place_id)
-		x+=257
-	button(play_layer,"exp_questions","与眼前的人交谈",Vector2(850,672),Vector2(240,47),open_questions)
-	button(play_layer,"exp_decree","军令 · 亲自推演 →",Vector2(1103,672),Vector2(287,47),open_decree,true)
-	button(play_layer,"exp_case","案卷 · 找出矛盾",Vector2(47,736),Vector2(245,40),open_deduction)
-	button(play_layer,"exp_words","亲自开口  /",Vector2(305,736),Vector2(245,40),open_words)
-	button(play_layer,"exp_scan","查2076视界" if not view["scans"].has(core.chapter()["id"]) else "查看扫描原件",Vector2(563,736),Vector2(245,40),scan_or_read)
-	text_at(play_layer,"看不清的物件可以点开。推演失败可重来；正式军令由你盖玺。",Vector2(841,739),Vector2(535,45),16,MUTED)
+		button(play_layer,"place:"+key,item["name"],Vector2(x,729),Vector2(210,45),func():show_exploration(key),key==place_id)
+		x+=222
+	button(play_layer,"exp_actions","御前行动  ···",Vector2(763,729),Vector2(226,45),open_actions)
+	button(play_layer,"exp_decree","展诏 · 亲自推演 →",Vector2(1003,726),Vector2(387,51),open_decree,true)
 	play_layer.show();actions.hide();toolrow.hide();objective.hide();trail.hide();prompt.hide()
 	dialogue_scroll.hide();actor_label.hide()
 	save_journey()
+
+func open_actions() -> void:
+	show_modal("field_actions")
+	panel_at(modal_panel,Vector2(300,120),Vector2(840,590))
+	text_at(modal_panel,"下一步，由朕亲自来。",Vector2(341,157),Vector2(756,65),33,GOLD)
+	button(modal_panel,"exp_questions","与眼前的人交谈",Vector2(341,249),Vector2(756,64),open_questions)
+	button(modal_panel,"exp_case","案卷 · 把相关凭据摆到一起",Vector2(341,332),Vector2(756,64),open_deduction)
+	button(modal_panel,"exp_words","亲自开口 · 问自己的话",Vector2(341,415),Vector2(756,64),open_words)
+	button(modal_panel,"exp_scan","查2076视界" if not view["scans"].has(core.chapter()["id"]) else "查看扫描原件",Vector2(341,498),Vector2(756,64),scan_or_read)
+	button(modal_panel,"close_modal","回到现场",Vector2(341,617),Vector2(756,51),close_modal,true)
 
 func interact(point: Dictionary) -> void:
 	if paused:return
@@ -472,6 +492,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(scene_material):
 		scene_material.set_shader_parameter("scene_time",motion_age)
 		scene_material.set_shader_parameter("movement",0.0 if preference_panel.reduced_motion else 1.0)
+	if is_instance_valid(actor_material):actor_material.set_shader_parameter("scene_time",motion_age)
 	if is_instance_valid(dialogue_material):
 		dialogue_material.set_shader_parameter("scene_time",motion_age)
 		dialogue_material.set_shader_parameter("movement",0.0 if preference_panel.reduced_motion else 1.0)
@@ -479,7 +500,7 @@ func _process(delta: float) -> void:
 		var zoom:=1.0 if preference_panel.reduced_motion else 1.018
 		scene_back.scale=Vector2.ONE*zoom
 		var mouse:=canvas.get_local_mouse_position()/BASE-Vector2(0.5,0.5)
-		scene_back.position=-BASE*(zoom-1)*0.5+(Vector2.ZERO if preference_panel.reduced_motion else -mouse*7+Vector2(0,sin(motion_age*0.6)*1.2))
+		scene_back.position=SCENE_OFFSET-BASE*(zoom-1)*0.5+(Vector2.ZERO if preference_panel.reduced_motion else -mouse*7+Vector2(0,sin(motion_age*0.6)*1.2))
 	if mode=="mission" and play_layer.visible and is_instance_valid(mission_draw):mission_draw.queue_redraw()
 	if play_layer.visible and mode in ["explore","mission","loadout"]:
 		actions.hide();toolrow.hide();dialogue_scroll.hide();actor_label.hide()
