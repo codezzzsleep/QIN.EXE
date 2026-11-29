@@ -53,6 +53,7 @@ var staging: Tween
 var material_cache: Dictionary = {}
 var software_renderer := false
 var adapter := ""
+var waiting_for_discussion := false
 
 func _ready() -> void:
 	name = "WalkablePalace"
@@ -481,6 +482,7 @@ func build_navigation() -> void:
 			navigation_grid.set_point_solid(Vector2i(x,z),solid)
 
 func set_target(id: String) -> void:
+	if id!=target_id:waiting_for_discussion=false
 	target_id = id
 	var available := TARGETS.has(id)
 	marker.visible = available
@@ -513,6 +515,7 @@ func activate(value: bool) -> void:
 	active = value
 	set_physics_process(value)
 	if not value:
+		waiting_for_discussion = false
 		orbiting = false
 		walking_to_click = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -540,11 +543,15 @@ func start_walk(destination: Vector3, interaction: String="") -> void:
 
 func walk_to_target() -> void:
 	if not TARGETS.has(target_id):return
+	if not discussion_ready():
+		waiting_for_discussion=true
+		return
+	waiting_for_discussion=false
 	var destination: Vector3 = target_point(target_id)
 	if target_id == "accounts": destination=Vector3(5.3,0,-4.5)
 	if target_id == "desk": destination=Vector3(0,0,-8.2)
 	if target_id == "terminal": destination=Vector3(-5.8,0,-4.8)
-	if target_id in ["zhao","meng"]:
+	if actors.has(target_id):
 		var to_player := (player.position-destination).normalized()
 		if to_player.length()<0.1: to_player=Vector3.BACK
 		destination += to_player*1.35
@@ -593,11 +600,13 @@ func handle_mouse(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	time += delta
+	if waiting_for_discussion and discussion_ready() and not blocked:walk_to_target()
 	var axis := Vector2.ZERO
 	if not blocked and input_enabled:
 		axis = Vector2(float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	var direction := Vector3.ZERO
 	if axis.length()>0.01:
+		waiting_for_discussion=false
 		walking_to_click = false
 		destination_marker.hide()
 		direction = Vector3(axis.x,0,axis.y).rotated(Vector3.UP,yaw).normalized()

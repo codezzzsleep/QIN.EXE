@@ -102,6 +102,8 @@ func _ready() -> void:
 	free_panel.position.y = 211
 	tools_menu.position.y = 133
 	build_result_report()
+	examine_button.hide()
+	continue_cue.hide()
 	read_navigation()
 	set_conversation(false)
 	gui_input.connect(on_world_input)
@@ -305,6 +307,7 @@ func set_conversation(value: bool) -> void:
 	world.blocked=value
 	dialog_background.visible=value
 	for item in [speaker,caption,direction,options,leave_button]:item.visible=value
+	direction.visible=value and core!=null and core.active()
 	controls.visible=not value
 	move_button.visible=not value
 	interact_button.visible=not value

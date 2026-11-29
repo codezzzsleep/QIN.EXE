@@ -77,6 +77,13 @@ func run() -> void:
 		await process_frame
 	for scene_index in range(1,4):
 		check(stage.visible and world.active and int(game.view["scene_index"])==scene_index,"later audience %d keeps the third-person world" % scene_index)
+		stage.leave_conversation()
+		world.walk_to_target()
+		for i in range(600):
+			await physics_frame
+			if stage.dialog_open:break
+		check(stage.dialog_open,"actual walking approaches the correct speaker in audience %d without targeting their collision body" % scene_index)
+		check(not stage.direction.visible and not stage.examine_button.visible,"later audience %d has no old direction text or dispatch button over its dialogue" % scene_index)
 		for question_index in range(3):game.ask_action(question_index)
 		await process_frame
 		check(stage.options.position.y+stage.options.size.y<=806,"all four later-audience actions fit inside the design canvas")
