@@ -447,6 +447,8 @@ func narrow_note(text: String,pos: Vector2,dimensions: Vector2,font_size: int) -
 	var label:=text_at(container,text,Vector2.ZERO,dimensions,font_size)
 	label.autowrap_mode=TextServer.AUTOWRAP_ARBITRARY
 	label.clip_text=true
+	# text_at assigned size before text shaping; shrink the earlier minimum width.
+	label.size=dimensions
 	return label
 
 func draw_circuit() -> void:
