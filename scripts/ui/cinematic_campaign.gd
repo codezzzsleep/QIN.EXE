@@ -96,6 +96,9 @@ var guide_focus := Rect2()
 @export var use_imperial_stage := false
 @export var use_imperial_words := false
 var rain_audience
+var desktop_options: DesktopOptions
+var options_owner := ""
+var options_was_paused := false
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
@@ -163,6 +166,7 @@ func _ready() -> void:
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 	audio_setup()
 	build_music_controls()
+	build_desktop_options()
 	show_title()
 	get_viewport().size_changed.connect(layout)
 	layout()
@@ -428,6 +432,7 @@ func _process(delta: float) -> void:
 		curve.queue_redraw()
 
 func show_title() -> void:
+	if is_instance_valid(desktop_options) and desktop_options.visible:close_desktop_options()
 	if is_instance_valid(music_controls) and music_controls.visible:close_music_controls()
 	cancel_dialogue()
 	if is_instance_valid(rain_audience):
@@ -1048,6 +1053,10 @@ func preview_music(track: String) -> void:
 	soundtrack.set_context(track)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(rain_audience) and rain_audience.visible:
 		return
 	if is_instance_valid(prologue) and prologue.visible:
@@ -1058,3 +1067,51 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if audience.visible and not edict_modal.visible and not evidence_modal.visible:
 			subtitle.visible_characters = -1
+
+func build_desktop_options() -> void:
+	if OS.has_feature("web"):return
+	button(title_group,"游玩设置  ·  F11 全屏",Vector2(1080,85),Vector2(300,44),open_desktop_options)
+	desktop_options=DesktopOptions.new()
+	desktop_options.z_index=25
+	canvas.add_child(desktop_options)
+	desktop_options.close_requested.connect(close_desktop_options)
+	desktop_options.online_changed.connect(func(value: bool):
+		cancel_dialogue()
+		get_node("/root/GameConnection").set_online(value)
+		desktop_options.refresh()
+	)
+	desktop_options.fullscreen_requested.connect(toggle_fullscreen)
+	if rain_audience is CinematicPresence:
+		rain_audience.menu.size.y+=54
+		(rain_audience.menu.get_child(0) as Control).size=rain_audience.menu.size
+		rain_audience.button_at(rain_audience.menu,"游玩设置  ·  F11",Vector2(14,rain_audience.menu.size.y-52),Vector2(237,40),func():rain_audience.menu.hide();open_desktop_options())
+	var build_info: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/build.json")) if FileAccess.file_exists("res://data/build.json") else {}
+	var package_info:=OS.get_executable_path().get_base_dir().path_join("build.json")
+	if FileAccess.file_exists(package_info):
+		var package: Variant=JSON.parse_string(FileAccess.get_file_as_string(package_info))
+		if package is Dictionary:build_info=package
+	var version_text: String=str(build_info.get("label","体验探索"))+" · Windows x64" if build_info is Dictionary else "体验探索 · Windows x64"
+	if build_info is Dictionary and build_info.has("source_head"):version_text+=" · "+str(build_info["source_head"]).left(7)
+	label(title_group,version_text,Vector2(1080,139),Vector2(300,31),14,MUTED)
+
+func open_desktop_options() -> void:
+	if not is_instance_valid(desktop_options):return
+	options_owner="prologue" if prologue.visible else "audience" if rain_audience.visible else ""
+	options_was_paused=prologue.paused if options_owner=="prologue" else rain_audience.paused if options_owner=="audience" else false
+	if not options_was_paused:
+		if options_owner=="prologue":prologue.toggle_pause()
+		elif options_owner=="audience":rain_audience.toggle_pause()
+	desktop_options.refresh()
+	desktop_options.show()
+
+func close_desktop_options() -> void:
+	if not is_instance_valid(desktop_options) or not desktop_options.visible:return
+	desktop_options.hide()
+	if not options_was_paused:
+		if options_owner=="prologue" and prologue.paused:prologue.toggle_pause()
+		elif options_owner=="audience" and rain_audience.paused:rain_audience.toggle_pause()
+	options_owner=""
+
+func toggle_fullscreen() -> void:
+	if OS.has_feature("web"):return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)

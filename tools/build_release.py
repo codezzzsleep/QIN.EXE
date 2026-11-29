@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Export matched Windows/Web builds and a portable zip, with source and file hashes."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sha256(path: Path) -> str:
+    value = hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            value.update(block)
+    return value.hexdigest()
+
+
+def build(output: Path, label: str, godot: str) -> dict:
+    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
+    if dirty:
+        raise SystemExit('Commit the reviewable source before making a release.')
+    if output.exists():
+        raise SystemExit(f'Refusing to overwrite a retained build: {output}')
+    output.mkdir(parents=True)
+    version = subprocess.check_output([godot, '--version'], text=True).strip()
+    web = output / 'web'
+    windows = output / 'windows'
+    web.mkdir()
+    windows.mkdir()
+    for preset, target in [('Web', web / 'index.html'), ('Windows Desktop', windows / 'QIN2076.exe')]:
+        with (output / (preset.replace(' ', '-').lower() + '-export.log')).open('w') as log:
+            result = subprocess.run([godot, '--headless', '--path', str(ROOT), '--export-release', preset, str(target)],
+                                    cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        if result.returncode:
+            raise SystemExit(f'{preset} export failed; preserve the log in {output}')
+    # This launcher opens the standalone game; the user does not need Godot/Python.
+    (windows / 'Start-Game.cmd').write_bytes(
+        b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0QIN2076.exe" --rendering-method gl_compatibility\r\n')
+    (windows / 'Read-Me.txt').write_text(
+        f'大秦 · 2076 / {label}\n\n'
+        '解压整个目录后，双击 QIN2076.exe 或 Start-Game.cmd。无需安装 Godot 或 Python。\n'
+        'F11 切换全屏，Esc 关闭当前面板或暂停。所有固定剧情、配音、音乐均随包提供。\n'
+        '“游玩设置”可开启 AI 人物问答；默认离线，不需要填写任何密钥。联机时问题、当前台词与已查明凭据发到游戏服务，网络不可用仍可按原选项继续。\n'
+        '在人物说话时按 / 可以亲自问话；检视诏令后持续按住御玺才正式下令。\n'
+        '存档、音量与演出偏好保存在本机 Godot 用户目录，删除此免安装目录不会删除进度。\n'
+        '探索版与版本一使用不同的存档键；浏览器与 Windows 各保存各的进度。\n\n'
+        f'源码提交：{head}\n构建引擎：Godot {version}\n'
+        '本包未经代码签名。Windows 的签名提示不代表已做过你的电脑与输入法验收。\n', encoding='utf-8-sig')
+    shutil.copy2(ROOT / 'LICENSE', windows / 'LICENSE.txt')
+    # Fonts retain their licenses beside the portable distribution.
+    for license_file in (ROOT / 'assets/fonts').glob('*OFL.txt'):
+        shutil.copy2(license_file, windows / license_file.name)
+    info = {'schema': 1, 'label': label, 'source_head': head, 'godot_version': version,
+            'channel': 'exploration', 'api_key_in_client': False,
+            'native_online_default': False, 'story_source': 'unchanged authored JSON'}
+    for folder in (web, windows):
+        (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
+                     for p in sorted(windows.rglob('*')) if p.is_file()}
+    (windows / 'SHA256SUMS.txt').write_text(''.join(f"{v['sha256']}  {name}\n" for name, v in windows_files.items()))
+    archive = output / f'QIN2076-{label}-{head[:7]}-Windows-x64.zip'
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
+        for path in sorted(windows.iterdir()):
+            bundle.write(path, arcname='QIN2076/' + path.name)
+    with zipfile.ZipFile(archive) as bundle:
+        broken = bundle.testzip()
+        if broken:
+            raise SystemExit('Portable archive CRC check failed: ' + broken)
+    manifest = {**info, 'windows_files': windows_files,
+                'web_files': {p.name: {'bytes': p.stat().st_size, 'sha256': sha256(p)}
+                              for p in sorted(web.iterdir()) if p.is_file()},
+                'portable_zip': {'name': archive.name, 'bytes': archive.stat().st_size, 'sha256': sha256(archive)},
+                'windows_hardware_acceptance': 'requires separate actual target evidence'}
+    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps({'source_head': head, 'windows_zip': str(archive), 'web': str(web),
+                      'sha256': manifest['portable_zip']['sha256']}, ensure_ascii=False))
+    return manifest
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--label', required=True)
+    parser.add_argument('--godot', default=os.environ.get('GODOT_EXE', 'godot'))
+    options = parser.parse_args()
+    if any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-' for ch in options.label):
+        parser.error('Use an ASCII version label, for example presence-preview-1.')
+    build(options.output.resolve(), options.label, options.godot)

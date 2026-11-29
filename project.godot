@@ -11,6 +11,10 @@ config/description="2026 开源游戏开发大赛（OSGJ）望秦社参赛作品
 run/main_scene="res://scenes/imperial_words.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 
+[autoload]
+
+GameConnection="*res://scripts/net/game_connection.gd"
+
 [display]
 
 window/size/viewport_width=1280
@@ -20,5 +24,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.0431373, 0.0509804, 0.0627451, 1)
 anti_aliasing/quality/msaa_3d=2
