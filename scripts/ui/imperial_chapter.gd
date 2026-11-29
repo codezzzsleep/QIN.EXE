@@ -873,6 +873,8 @@ func _close_modal() -> void:
 		order_modal.hide()
 	if is_instance_valid(detail_modal):
 		detail_modal.hide()
+	if is_instance_valid(toast):
+		toast.position.y = 76
 	draft_identity = {}
 
 
