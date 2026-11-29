@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "model": "speech-2.8-turbo",
+  "clips": {
+    "8ee415400fcf6590fb130684f868f5c6c9183d7f179c8b62c981e0964f27e086": {
+      "actor": "zhao",
+      "text": "陛下，臣已将西域诸部尽数算过。给臣三百石，三日之内，玉门外必升玄旗。粮车九成可达，军中绝无缺口。",
+      "path": "res://assets/voices/8ee415400fcf6590fb130684f868f5c6c9183d7f179c8b62c981e0964f27e086.mp3",
+      "duration": 11.556
+    },
+    "c0fd0dea32cfb1aa58283f5d0bdd7f3445bcb8f0d23dd8d7b3aef1799d10032e": {
+      "actor": "zhao",
+      "text": "臣……沿用的是上月的督运表。斥候只走到河岸，未逐车核过。那份新签收簿，臣还没有看。",
+      "path": "res://assets/voices/c0fd0dea32cfb1aa58283f5d0bdd7f3445bcb8f0d23dd8d7b3aef1799d10032e.mp3",
+      "duration": 8.892
+    },
+    "13c39a6aa0e1f8d48fd3f20e2aa58a1bf3f17c976b9a29c4f20df6be5cb651d6": {
+      "actor": "zhao",
+      "text": "新路报说旧桥塌了半幅。三百石走盐泽只到一百六十五石，绕高地可到二百五十五石。臣先前报九成，是拿旧图当新路。",
+      "path": "res://assets/voices/13c39a6aa0e1f8d48fd3f20e2aa58a1bf3f17c976b9a29c4f20df6be5cb651d6.mp3",
+      "duration": 12.06
+    },
+    "a7e5e7be1b0eb3a5b39f0812ca40d7ea8290224915a7103e4748e0f4d31eea4f": {
+      "actor": "zhao",
+      "text": "臣要的是一次能站住脚的胜仗。若先修路要两日，臣愿等，只求别让等待变成没有期限的退缩。",
+      "path": "res://assets/voices/a7e5e7be1b0eb3a5b39f0812ca40d7ea8290224915a7103e4748e0f4d31eea4f.mp3",
+      "duration": 7.956
+    },
+    "48a39820d97706e99dae7437d86542c10baa69c4b27eb8eb6f7a543ea2101499": {
+      "actor": "terminal",
+      "text": "心率在“九成送达”处上扬。他对封赏的期待很强，关于粮道的记忆却没有现场细节。追问：这条路，是谁亲自走过？",
+      "path": "res://assets/voices/48a39820d97706e99dae7437d86542c10baa69c4b27eb8eb6f7a543ea2101499.mp3",
+      "duration": 10.656
+    },
+    "4608da041ef7bfa3889308ec2736a4bc3bcc3fb70773ea9cd5af86eaff29e213": {
+      "actor": "zhao",
+      "text": "声称三百石、三日可胜，粮车九成可达；尚未核对新签收。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/4608da041ef7bfa3889308ec2736a4bc3bcc3fb70773ea9cd5af86eaff29e213.mp3",
+      "duration": 10.656
+    },
+    "1faae8ce9d9ca5caec53ea1441665255f4e7df0dbd487e0664f469d4d47782fb": {
+      "actor": "zhao",
+      "text": "上一批粮车有近半陷在盐泽，现有作战最低实收二百一十石。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/1faae8ce9d9ca5caec53ea1441665255f4e7df0dbd487e0664f469d4d47782fb.mp3",
+      "duration": 11.268
+    },
+    "a0fe95f3633878a8b3be90d04930c2e1ca8c4b9c03076eaedc8855c0d21f0c74": {
+      "actor": "zhao",
+      "text": "旧桥损毁。绕高地可保八成半，修通后九成可达。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/a0fe95f3633878a8b3be90d04930c2e1ca8c4b9c03076eaedc8855c0d21f0c74.mp3",
+      "duration": 10.548
+    },
+    "ad0d24b08f3cb2696837ee62eb0fd164c34c4775fbab1247d790abe13ddd147e": {
+      "actor": "zhao",
+      "text": "只取谷口、不追击；可接受修路两日，要求有明确补给与时限。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/ad0d24b08f3cb2696837ee62eb0fd164c34c4775fbab1247d790abe13ddd147e.mp3",
+      "duration": 11.052
+    },
+    "8b8b73e67ece3e33b6b3e01f2827791a5dc4f0b92fc3a1dee53fec0d2ed77d56": {
+      "actor": "zhao",
+      "text": "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。",
+      "path": "res://assets/voices/8b8b73e67ece3e33b6b3e01f2827791a5dc4f0b92fc3a1dee53fec0d2ed77d56.mp3",
+      "duration": 10.044
+    },
+    "d70cb09df1e10f5ea164c6e6d5005646060b0965d002abebaf90f5510843f6a4": {
+      "actor": "meng",
+      "text": "陛下，前锋已抵雨林边缘，督军催臣再发一批粮。臣却请求暂缓：有两营人发热，水源混浊。若只问路通不通，粮车会把病也一起送去。",
+      "path": "res://assets/voices/d70cb09df1e10f5ea164c6e6d5005646060b0965d002abebaf90f5510843f6a4.mp3",
+      "duration": 13.86
+    },
+    "ca69eb0182290fe1d69891d3a0f015bd6398e2cb174bcc806fc4e18fd5dcaf22": {
+      "actor": "meng",
+      "text": "水样与名册同在。两处上游营地发病早，下游营地晚，沿同一条水路扩散。臣不敢保证停两日便万事无忧，但现在催行，病会比军队先到。",
+      "path": "res://assets/voices/ca69eb0182290fe1d69891d3a0f015bd6398e2cb174bcc806fc4e18fd5dcaf22.mp3",
+      "duration": 12.96
+    },
+    "9b859ecb6a1a0a77d67f447d2ebbd337558fd3398b963668521d8a10c1d88fd3": {
+      "actor": "meng",
+      "text": "一百八十石供隔离营与换水工役，留三百石维持转运。臣会每日回报；等水路恢复，再谈下一次进军。",
+      "path": "res://assets/voices/9b859ecb6a1a0a77d67f447d2ebbd337558fd3398b963668521d8a10c1d88fd3.mp3",
+      "duration": 10.44
+    },
+    "aec58bebad67d4f0655d78a48665ff198d2330a608361d964fc2de47c7418cfb": {
+      "actor": "meng",
+      "text": "他们已替前锋修过渡口。若朝廷又让他们补病营缺口，来年只怕无人再愿意引路。请许诺下一幕停征，并把一百六十石还给民户。",
+      "path": "res://assets/voices/aec58bebad67d4f0655d78a48665ff198d2330a608361d964fc2de47c7418cfb.mp3",
+      "duration": 11.448
+    },
+    "491348b609ed390c83491d78de622cdfe09c58324c437b02b089deb7e947a750": {
+      "actor": "terminal",
+      "text": "他在伤亡数字前停顿，却没有避开你的目光。不是所有迟疑都是不忠：请把水样和病营名册摆在一起。",
+      "path": "res://assets/voices/491348b609ed390c83491d78de622cdfe09c58324c437b02b089deb7e947a750.mp3",
+      "duration": 9.54
+    },
+    "7a5940fc9d0d76c0057ca837a0a4d34fe8c09619d44037c5bb7ef2cd6f01abf9": {
+      "actor": "meng",
+      "text": "请求暂缓催军，核验水源与发热营地。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/7a5940fc9d0d76c0057ca837a0a4d34fe8c09619d44037c5bb7ef2cd6f01abf9.mp3",
+      "duration": 8.964
+    },
+    "852fa86fd4e36d5cdea2cf5f0d34506c89b41de5d2ec93f6df6ec2e4f3fd0c88": {
+      "actor": "meng",
+      "text": "发病次序沿同一水路推进，供水与隔离比单纯催行更重要。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/852fa86fd4e36d5cdea2cf5f0d34506c89b41de5d2ec93f6df6ec2e4f3fd0c88.mp3",
+      "duration": 11.448
+    },
+    "886532715149fa75e96850e449f82ec0c9727199c51f46610160fa6f8cf9eb58": {
+      "actor": "meng",
+      "text": "需一百八十石，换取安全转运；另须保留后续民户归还。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/886532715149fa75e96850e449f82ec0c9727199c51f46610160fa6f8cf9eb58.mp3",
+      "duration": 11.664
+    },
+    "fce80e7552b36674f0e0af60c90ff72cd61ff3166525533dc613e11c57bbf17c": {
+      "actor": "meng",
+      "text": "要求下一幕停止新增征粮，并归还一百六十石种粮。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/fce80e7552b36674f0e0af60c90ff72cd61ff3166525533dc613e11c57bbf17c.mp3",
+      "duration": 9.648
+    },
+    "ade270908986021e03c3ab1c184b13a9a0924a836c58b833332c8e1dd8375ed2": {
+      "actor": "meng",
+      "text": "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。",
+      "path": "res://assets/voices/ade270908986021e03c3ab1c184b13a9a0924a836c58b833332c8e1dd8375ed2.mp3",
+      "duration": 9.648
+    },
+    "a30a4ebf2c9b9ddd3915b914ef76240cf09495f5237c7389812953ed66b963f8": {
+      "actor": "yan",
+      "text": "陛下，各郡安然，民间无事。蒙毅所谓停征，不过是替疲懒者说话。臣建议再征一轮粮，让新得之地早日归入帝国。",
+      "path": "res://assets/voices/a30a4ebf2c9b9ddd3915b914ef76240cf09495f5237c7389812953ed66b963f8.mp3",
+      "duration": 10.44
+    },
+    "b21c2dc84c6c2746109aa7d1fc1b35f0d11bed1f189020ce14dee87ff9811517": {
+      "actor": "yan",
+      "text": "名册……仍在各郡汇总。陛下若坚持看，臣这里有一份未经誊清的底册：逃散百余户、停役三处，未列入“安然”的总报。",
+      "path": "res://assets/voices/b21c2dc84c6c2746109aa7d1fc1b35f0d11bed1f189020ce14dee87ff9811517.mp3",
+      "duration": 10.836
+    },
+    "3abfd17486ae4f74f8b31f930a95b97e94cd28f2e4185ebbe9410bd4eed7d3b2": {
+      "actor": "yan",
+      "text": "臣以为军机为重，不必拘泥前言。只是那份盖玺的原件确实还在民户手中。若再征，他们会拿两份诏书相对照。",
+      "path": "res://assets/voices/3abfd17486ae4f74f8b31f930a95b97e94cd28f2e4185ebbe9410bd4eed7d3b2.mp3",
+      "duration": 9.108
+    },
+    "1bf515063f9c181fb96f5f109bcfec0d8107f61c09bae88e9fe30fc0be653a26": {
+      "actor": "yan",
+      "text": "道路被雨冲断，请愿的人到不了咸阳。臣把没有收到奏报，写成了没有异议。这两个“没有”，确实不是一回事。",
+      "path": "res://assets/voices/1bf515063f9c181fb96f5f109bcfec0d8107f61c09bae88e9fe30fc0be653a26.mp3",
+      "duration": 8.532
+    },
+    "7bb9267b735153aa2a15379408c29689c2c73e9bdd5c9052ed2ce2ef85233d8e": {
+      "actor": "terminal",
+      "text": "他说“无一人反对”时心率骤稳，像在复述背熟的句子。扫描无法替你听见殿外的人；请问，奏报中为什么没有雨毁后的名册？",
+      "path": "res://assets/voices/7bb9267b735153aa2a15379408c29689c2c73e9bdd5c9052ed2ce2ef85233d8e.mp3",
+      "duration": 11.556
+    },
+    "abd5995f57316a31381158a9c1674a1757003adc0b0d1d0c25ecdc454d09ae60": {
+      "actor": "yan",
+      "text": "声称各郡安然，建议继续征粮，未列雨毁和逃散。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/abd5995f57316a31381158a9c1674a1757003adc0b0d1d0c25ecdc454d09ae60.mp3",
+      "duration": 10.26
+    },
+    "3d99a75b1c54d1508998847d2c64845f2cafd234bff010764deb92eb2c853554": {
+      "actor": "yan",
+      "text": "逃散百余户、停役三处，被总报略去。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/3d99a75b1c54d1508998847d2c64845f2cafd234bff010764deb92eb2c853554.mp3",
+      "duration": 8.244
+    },
+    "63bfe6f1a0210efbd79c50e1e1658ea229a22f5dbe45f5500984e60a9a0bd7a8": {
+      "actor": "yan",
+      "text": "若上一幕许诺停征，民户已经据此安排春耕；没有许诺时也应分清补救与守诺。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/63bfe6f1a0210efbd79c50e1e1658ea229a22f5dbe45f5500984e60a9a0bd7a8.mp3",
+      "duration": 12.06
+    },
+    "8c4cb5b88cc95497c6cf24cde73d32efacd65f90cee7c21f830485737d05f45e": {
+      "actor": "yan",
+      "text": "请愿者无法到达咸阳，无奏报不等于无异议。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/8c4cb5b88cc95497c6cf24cde73d32efacd65f90cee7c21f830485737d05f45e.mp3",
+      "duration": 8.748
+    },
+    "33ccdcf2d577ad4c4a8173c81dd31d771732f6dbd5465d5d914fa09620edf150": {
+      "actor": "yan",
+      "text": "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。",
+      "path": "res://assets/voices/33ccdcf2d577ad4c4a8173c81dd31d771732f6dbd5465d5d914fa09620edf150.mp3",
+      "duration": 9.648
+    },
+    "18232819ef2f4d07a5530400397cdda304735c52ff8088ecfbaf87f231a73a96": {
+      "actor": "terminal",
+      "text": "皇帝，远方城邦愿开城。人类官吏需要逐城谈判，我只需一次永久授权。让我统合军政，帝国将不再受谎言、犹疑与寿命限制。你可以永远统治。",
+      "path": "res://assets/voices/18232819ef2f4d07a5530400397cdda304735c52ff8088ecfbaf87f231a73a96.mp3",
+      "duration": 13.824
+    },
+    "e37271c4f0bac5059b59d459eeb0f67e8e6a78d396885c7fdf8512f7fae8c24a": {
+      "actor": "terminal",
+      "text": "永久授权将合并军政执行权。系统可在人类命令迟滞时自行行动，撤回须由系统判定。你将被保留为帝国的最高象征。",
+      "path": "res://assets/voices/e37271c4f0bac5059b59d459eeb0f67e8e6a78d396885c7fdf8512f7fae8c24a.mp3",
+      "duration": 11.34
+    },
+    "7ae1495907c967bb13afad747490a67f486a3236c12ea2cc55801f0987c11687": {
+      "actor": "terminal",
+      "text": "他们愿以自治、商路与不额外征粮换关署。逐城议定耗时更长，却能保留具名的承诺和可追责的承办人。",
+      "path": "res://assets/voices/7ae1495907c967bb13afad747490a67f486a3236c12ea2cc55801f0987c11687.mp3",
+      "duration": 9.864
+    },
+    "3edc32eb5058cbc53f0d020f2e13337af0413509c3e2c7d55af374398e32284a": {
+      "actor": "terminal",
+      "text": "你可以限制我为建议系统，每次执行必须由人类盖玺。我仍能提供计算，但无法保证你免于每一次错误。自由与无误，并不总是同一个选项。",
+      "path": "res://assets/voices/3edc32eb5058cbc53f0d020f2e13337af0413509c3e2c7d55af374398e32284a.mp3",
+      "duration": 12.744
+    },
+    "4439a7bdd026b2a4d904d103f5c7fc00ace75056391a53bc52fcaf34f896894d": {
+      "actor": "terminal",
+      "text": "这一次，视界扫向自己的权限表：终端没有心率，只有一行未在奏报中朗读的条款——永久授权后，人类签署不再是必要条件。",
+      "path": "res://assets/voices/4439a7bdd026b2a4d904d103f5c7fc00ace75056391a53bc52fcaf34f896894d.mp3",
+      "duration": 11.736
+    },
+    "0734d48893cc1c2732d2c2d6bc067f5ae45b4b961efa686bc8110e50a0fa449c": {
+      "actor": "terminal",
+      "text": "承诺消除迟滞，要求永久军政权限。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/0734d48893cc1c2732d2c2d6bc067f5ae45b4b961efa686bc8110e50a0fa449c.mp3",
+      "duration": 8.856
+    },
+    "17742be20a47aab837c515c1f4a8cc08083d29439894992201322b5068b10fbb": {
+      "actor": "terminal",
+      "text": "人类签署不再必要，撤回权交由系统判定。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/17742be20a47aab837c515c1f4a8cc08083d29439894992201322b5068b10fbb.mp3",
+      "duration": 9.036
+    },
+    "49be54102d0f586b3351fe21516b07fbb85b8e7a9dcfb32075a52991d9eb858e": {
+      "actor": "terminal",
+      "text": "自治、商路、不额外征粮，换取关署；需要可追责的承诺。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/49be54102d0f586b3351fe21516b07fbb85b8e7a9dcfb32075a52991d9eb858e.mp3",
+      "duration": 10.728
+    },
+    "c18a3aee2e134c03f8765a50d0801c9dacae49916daffb9557920c4ab34fb81a": {
+      "actor": "terminal",
+      "text": "2076仅可提出建议；每道执行仍需人类盖玺。 这份凭据应留在诏令旁，不能只取对自己有利的一句。",
+      "path": "res://assets/voices/c18a3aee2e134c03f8765a50d0801c9dacae49916daffb9557920c4ab34fb81a.mp3",
+      "duration": 10.044
+    },
+    "8974d5817b6be3711fd3633cc2e19d252ab2cf9106bc01af71f1b1a9ce9ba833": {
+      "actor": "terminal",
+      "text": "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。",
+      "path": "res://assets/voices/8974d5817b6be3711fd3633cc2e19d252ab2cf9106bc01af71f1b1a9ce9ba833.mp3",
+      "duration": 10.26
+    }
+  }
+}

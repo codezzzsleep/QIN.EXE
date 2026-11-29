@@ -1,7 +1,8 @@
 """Offline protocol/knowledge/cost guard tests; no provider calls."""
-import importlib.util,json,os,pathlib,unittest
+import importlib.util,json,os,pathlib,sys,unittest
 from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools/server'))
 spec=importlib.util.spec_from_file_location('dialogue_proxy',ROOT/'tools/server/dialogue_proxy.py');proxy=importlib.util.module_from_spec(spec);spec.loader.exec_module(proxy)
 class ProxyTests(unittest.TestCase):
  def setUp(self):

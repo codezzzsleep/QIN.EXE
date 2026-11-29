@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Optional same-origin reply-only MiniMax proxy. No gameplay commands accepted."""
 import argparse,collections,datetime,http.server,json,os,pathlib,subprocess,threading,time,uuid
+from speech_service import SpeechService
 LIMIT=16384
 class Engine:
  def __init__(self,data,key='',model='MiniMax-M3.1-Flash'):
@@ -50,7 +51,7 @@ class Engine:
    self.audit({'status':'submitting','call_id':call_id,'model':self.model,'scene':payload['context']['scene_id'],'input_bytes':len(json.dumps(req).encode())})
    cfg='url = "https://api.minimax.cn/v1/chat/completions"\nheader = "Authorization: Bearer '+self.key+'"\nheader = "Content-Type: application/json"\n'
    # stdin config keeps key out of argv; one POST, no retry.
-   cfg+='data = '+json.dumps(json.dumps(req,ensure_ascii=False))+'\n'
+   cfg+='data = '+json.dumps(json.dumps(req,ensure_ascii=False),ensure_ascii=False)+'\n'
    timeout=os.getenv('QIN_PROVIDER_TIMEOUT','11')
    p=subprocess.run(['curl','--config','-','--silent','--show-error','--connect-timeout','8','--max-time',timeout,'--request','POST'],input=cfg,text=True,capture_output=True)
    if p.returncode or len(p.stdout)>65536:
@@ -77,13 +78,14 @@ class Engine:
   except (ValueError,TypeError):return ''
 class Handler(http.server.BaseHTTPRequestHandler):
  engine=None
+ speech=None
  def log_message(self,*_args):pass
  def respond(self,status,body):
   raw=json.dumps(body,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(raw)
  def do_GET(self):
   self.respond(200,{'status':'ok','configured':bool(self.engine.key)}) if self.path=='/api/health' else self.respond(404,{})
  def do_POST(self):
-  if self.path!='/api/dialogue':return self.respond(404,{})
+  if self.path not in ['/api/dialogue','/api/speech']:return self.respond(404,{})
   try:
    size=int(self.headers.get('Content-Length','0'))
    if not 0<size<=LIMIT:return self.respond(413,{'reply':''})
@@ -91,10 +93,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
    origin=self.headers.get('Origin','')
    if origin and origin not in allowed.split(','):return self.respond(403,{'reply':''})
    payload=json.loads(self.rfile.read(size));client=self.headers.get('X-Forwarded-For',self.client_address[0]).split(',')[0]
-   self.respond(200,self.engine.generate(payload,client))
+   if self.path=='/api/speech':
+    audio=self.speech.synthesize(payload,client) if self.speech else None
+    if not audio:
+     self.send_response(204);self.send_header('Cache-Control','no-store');self.end_headers();return
+    self.send_response(200);self.send_header('Content-Type','audio/mpeg');self.send_header('Content-Length',str(len(audio)));self.send_header('Cache-Control','private, max-age=86400');self.end_headers();self.wfile.write(audio)
+   else:self.respond(200,self.engine.generate(payload,client))
   except (ValueError,TypeError):self.respond(400,{'reply':''})
   except (BrokenPipeError,ConnectionResetError):pass
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--data',default=str(pathlib.Path(__file__).resolve().parents[2]/'data/scenarios.json'));p.add_argument('--port',type=int,default=8064);args=p.parse_args()
  Handler.engine=Engine(json.loads(pathlib.Path(args.data).read_text()),os.getenv('MINIMAX_API_KEY',''),os.getenv('QIN_DIALOGUE_MODEL','MiniMax-M3.1-Flash'))
+ Handler.speech=SpeechService(os.getenv('MINIMAX_API_KEY',''))
  http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()

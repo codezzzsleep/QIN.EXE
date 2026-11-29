@@ -67,7 +67,9 @@ godot --headless --path . -s res://tests/run_chapter_tests.gd
 
 ```bash
 godot --headless --path . -s res://tests/run_scenario_tests.gd
+godot --headless --path . -s res://tests/run_voice_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py
+python3 -m unittest discover -s tests -p test_speech_service.py
 ```
 
 以下 49 条旧版用例覆盖基础模式；不能据此认为战术模式的争辩、全部羁绊和终端 Boss 已完整验收。
@@ -83,4 +85,4 @@ python3 -m unittest discover -s tests -p test_dialogue_proxy.py
 
 ## 许可与素材来源
 
-项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md) 和 [assets/cinematic/provenance.json](assets/cinematic/provenance.json)。MIT声明不改变另行标明的第三方许可。
+项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片、人物配音与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md)、[图片来源](assets/cinematic/provenance.json) 和 [语音来源](assets/voices/provenance.json)。MIT声明不改变另行标明的第三方许可。

@@ -72,6 +72,10 @@ var muted := false
 var ambience: AudioStreamPlayer
 var uprising: AudioStreamPlayer
 var effects: AudioStreamPlayer
+var character_voice: CharacterVoice
+var voice_status: Label
+var voice_button: Button
+var voice_enabled := true
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
@@ -109,6 +113,9 @@ func _ready() -> void:
 	dialogue_client = ScenarioDialogueClient.new()
 	add_child(dialogue_client)
 	dialogue_client.reply_ready.connect(on_model_reply)
+	character_voice = CharacterVoice.new()
+	add_child(character_voice)
+	character_voice.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
 	if not saved.is_empty():
@@ -226,8 +233,13 @@ func build_audience() -> void:
 	speaker.queue_free()
 	var body := group(subtitle_panel)
 	body.custom_minimum_size = Vector2(830,193)
-	speaker = label(body,"",Vector2(22,17),Vector2(785,28),17,JADE)
+	speaker = label(body,"",Vector2(22,17),Vector2(470,28),17,JADE)
+	voice_status = label(body,"",Vector2(560,17),Vector2(245,28),16,JADE)
+	voice_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle = label(body,"",Vector2(22,55),Vector2(785,114),24,TEXT)
+	button(audience,"重听台词",Vector2(1155,518),Vector2(112,36),replay_voice).name = "ReplayVoice"
+	voice_button = button(audience,"配音 开",Vector2(1280,518),Vector2(112,36),toggle_voice)
+	voice_button.name = "ToggleVoice"
 	for i in range(3):
 		var index := i
 		var b := button(audience,"",Vector2(300+i*280,707),Vector2(270,40),func(): ask_action(index))
@@ -364,6 +376,8 @@ func _process(delta: float) -> void:
 
 func show_title() -> void:
 	cancel_dialogue()
+	if is_instance_valid(character_voice):
+		character_voice.stop()
 	close_modals()
 	title_group.show()
 	audience.hide()
@@ -376,11 +390,13 @@ func show_title() -> void:
 func start_game() -> void:
 	cancel_dialogue()
 	last_scene = -1
+	last_dialogue = ""
 	core.start(data)
 	title_group.hide()
 	play("res://assets/audio/sfx_turn_chime.wav")
 
 func resume_game() -> void:
+	last_dialogue = ""
 	if not core.restore(data,saved):
 		notify("上次记录不完整，保留旧记录并开启新局。")
 		start_game()
@@ -431,6 +447,10 @@ func refresh() -> void:
 		subtitle.text = subtitle_text
 		typing = 0
 		subtitle.visible_characters = 0
+		if view["phase"] == "audience":
+			speak_current()
+	if view["phase"] != "audience" and is_instance_valid(character_voice):
+		character_voice.stop()
 	if view["phase"] == "result":
 		background.texture = load(scene["background"])
 		var event: Dictionary = view["history"][-1]
@@ -463,6 +483,7 @@ func scan_action() -> void:
 
 func open_edict() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	if view.get("phase","") != "audience":
 		return
 	shade.show()
@@ -527,6 +548,7 @@ func advance_action() -> void:
 
 func open_evidence() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	for child in detail_rows.get_children():
 		detail_rows.remove_child(child)
 		child.queue_free()
@@ -556,6 +578,7 @@ func close_modals() -> void:
 
 func submit_words() -> void:
 	cancel_dialogue()
+	character_voice.stop()
 	var text := words.text.strip_edges()
 	var result := core.local_reply(text)
 	if not result.get("ok",false):
@@ -699,10 +722,38 @@ func play(path: String) -> void:
 
 func toggle_audio() -> void:
 	muted = not muted
-	for player in [ambience,uprising]:
+	for player in [ambience,uprising,effects]:
 		if is_instance_valid(player):
 			player.stream_paused = muted
+	if is_instance_valid(character_voice):
+		character_voice.mute(muted)
 	notify("殿内声音已关闭" if muted else "殿内声音已开启")
+
+func speak_current() -> void:
+	if not is_instance_valid(character_voice) or view.get("phase","") != "audience":
+		return
+	var message: Dictionary = view["dialogue"][-1]
+	var actor_id: String = "terminal" if str(message["speaker"]).begins_with("2076") else str(core.current_scene()["actor"])
+	character_voice.say(actor_id,str(message["text"]))
+
+func replay_voice() -> void:
+	speak_current()
+
+func toggle_voice() -> void:
+	voice_enabled = not voice_enabled
+	character_voice.set_enabled(voice_enabled)
+	voice_button.text = "配音 开" if voice_enabled else "配音 关"
+	if voice_enabled:
+		speak_current()
+	else:
+		voice_status.text = "配音已关闭"
+
+func on_voice_state(status: String) -> void:
+	if not is_instance_valid(voice_status):
+		return
+	voice_status.text = {"playing":"人物配音中","loading":"配音准备中","muted":"声音已静音","unavailable":"当前配音暂不可用","idle":""}.get(status,"")
+	if is_instance_valid(ambience):
+		ambience.volume_db = -34 if status == "playing" else -25
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

@@ -45,6 +45,16 @@
 
 本地 `./run_web.sh` 默认无需Key，使用带同源离线回复的静态预览服务。可选在线方式是在服务端设置 `MINIMAX_API_KEY`，模型由 `QIN_DIALOGUE_MODEL` 指定（默认MiniMax-M3.1-Flash）；永远不要将共享Key填进Godot项目或浏览器。独立代理默认只监听127.0.0.1:8064，可用反向代理映射同源API。默认每客户端每分钟4次、全服务每天40次付费请求、同时最多2次，均不重试POST。`QIN_DIALOGUE_DAILY_LIMIT`可在服务端调整，`QIN_DIALOGUE_LEDGER`可指向私有运行记录。生产部署还需依据实际公开访问量配置访问与配额管理。
 
+## 人物配音
+
+四名角色采用不同的 MiniMax `speech-2.8-turbo` 系统音色。40段固定开场、追问、证据、扫描和本地回退台词随游戏提供，离线可播放；字幕保持可读，无须等台词播完才能操作。这次仅调用语音合成，没有生成音乐或视频。音色、台词、来源与音频指纹见 `assets/voices/provenance.json`。
+
+御前奏对右侧提供“重听台词”和独立“配音 开/关”。重听复用已生成文件；更换台词、扫描、展诏、查证、换幕和离开场景会停止当前配音。人物说话时压低背景声，顶部声音开关同时静音人声、环境声和音效。配音操作不改变证据、进度或资源。
+
+在线自由回复可通过同源 `/api/speech` 合成人声，Key只留在服务端。成功音频按人物与完整台词缓存；默认每客户端每分钟4次、全服务每天最多4000字符、同时合成1条，单条最多600字符。`QIN_SPEECH_DAILY_CHARACTERS`调整字符上限；`QIN_SPEECH_CACHE`指定私有缓存目录，须保留该目录以跨重启延续配额与请求记录。不自动重试付费POST，已有未完成请求也不再次合成；无Key、超时、限额或失败时保留文字，游戏继续。客户端丢弃取消后的迟到音频。
+
+人物回应和语音请求都保留原始UTF-8中文。传输回归用真实curl向本地HTTP服务提交中文、引号、换行与表情，防止配置转义把文字变成被朗读的编码串；该检查不调用付费服务。
+
 ## 保存、历史版本与资产
 
 新四幕使用 `cinematic_campaign_v2.json` / `qin.campaign.v2`，与军粮首章和旧卡牌存档分开。同步浏览器副本与文件副本按保存时间恢复，防止画面已经结算但文件还没同步时快速刷新回退。每幕扫描、已知证据、草案、已执行操作编号和结果均保存。
@@ -55,7 +65,10 @@
 
 ```sh
 godot --headless --path . -s res://tests/run_scenario_tests.gd
+godot --headless --path . -s res://tests/run_voice_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py
+python3 -m unittest discover -s tests -p test_speech_service.py
+python3 -m unittest discover -s tests -p test_provider_transport.py
 ```
 
 行为验收覆盖四结局、扫描次数、资源与前置、版本过期、JSON恢复、防重复结算、真实曲线、隐藏信息、人物知识边界和过期模型回复；代理离线测试覆盖结构验证、无Key、非法输入、网络失败不重试与限流。
