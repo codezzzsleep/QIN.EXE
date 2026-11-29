@@ -16,6 +16,10 @@ func run() -> void:
 	game.start_game()
 	var stage: CourtPresence=game.rain_audience
 	check(stage is CourtPresence and stage.room_sound.playing,"actual cross-platform scene includes a local environment stream")
+	stage.toggle_words()
+	stage._process(0.1)
+	check(stage.room_sound.stream_paused,"typing a direct question freezes the environmental sound with the performance")
+	stage.toggle_words()
 	stage.voice_enabled=false
 	stage.emperor.set_enabled(false)
 	for treatment in ["public","private"]:

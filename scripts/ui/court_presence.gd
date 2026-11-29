@@ -88,7 +88,7 @@ func apply_preferences() -> void:
 
 func sync_room() -> void:
 	if not is_instance_valid(room_sound):return
-	room_sound.stream_paused=not visible or muted or paused or not preferences.environment_enabled
+	room_sound.stream_paused=not visible or muted or paused or modal in ["words","proof","evidence","intent","chronicle","preferences"] or not preferences.environment_enabled
 	room_sound.volume_db=-22 if modal=="decree" else -18
 
 func finish_reaction() -> void:
