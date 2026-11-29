@@ -15,6 +15,8 @@ func run() -> void:
 	var stage: CinematicPresence=game.rain_audience
 	check(stage.visible and stage.automatic,"new game enters directed scene with authored automatic pacing")
 	check(stage.art.ends_with("presence.jpg") and stage.options.get_child_count()==1,"opening establishes visible emperor and one tangible dispatch action")
+	await process_frame
+	check(stage.options.position.y+stage.options.size.y<=stage.auto_button.position.y and stage.auto_button.position.y+stage.auto_button.size.y<=810,"primary choices and automatic pacing control fit with separate hit areas")
 	stage.age=100
 	stage._process(0.1)
 	check(game.view["rain_night"]["beat"]=="arrival" and game.view["grain"]==1400,"autoplay never makes the first player decision or spends grain")
