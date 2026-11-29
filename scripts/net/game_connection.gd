@@ -42,6 +42,9 @@ func configure_seven() -> void:
 	elif FileAccess.file_exists(settings_path()):raw=FileAccess.get_file_as_string(settings_path())
 	var settings: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
 	if settings is Dictionary and settings.get("online_enabled") is bool:online_enabled=settings["online_enabled"]
+	if not OS.has_feature("web"):
+		var override:=OS.get_environment("QIN_API_ORIGIN") if OS.has_environment("QIN_API_ORIGIN") else OS.get_environment("QIN_SERVICE_URL")
+		if override.strip_edges().to_lower()=="offline":online_enabled=false
 
 func settings_path() -> String:
 	return "user://seven_connection_v1.json" if settings_namespace=="seven" else SETTINGS_PATH
