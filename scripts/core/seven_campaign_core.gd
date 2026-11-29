@@ -325,7 +325,7 @@ func dialogue_context() -> Dictionary:
 	var actor: String=state["dialogue"][-1]["actor"] if not state["dialogue"].is_empty() else chapter()["actor"]
 	var facts: Array=[]
 	for id in state["known"]:facts.append(id)
-	return {"campaign":"seven","chapter":chapter()["id"],"actor":actor,"evidence":facts,"reversal":state["reversal"],"companion":state["companion"],"revision":state["revision"]}
+	return {"campaign":"seven","chapter":chapter()["id"],"actor":actor,"evidence":facts,"asked":state["asked"].duplicate(),"reversal":state["reversal"],"companion":state["companion"],"revision":state["revision"]}
 
 func record_reply(text: String,reply: String,actor: String,revision: int) -> bool:
 	if state["phase"]!="audience" or not valid_revision(revision) or reply.strip_edges().is_empty() or reply.length()>600 or text.length()>400:return false

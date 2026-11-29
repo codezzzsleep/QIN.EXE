@@ -47,6 +47,21 @@ class SevenDialogueTests(unittest.TestCase):
         self.assertNotIn('臣知罪', early)
         self.assertIn('臣知罪', after)
 
+    def test_unheard_later_questions_do_not_spoil_the_reversal(self):
+        later = next(q for q in self.data['chapters'][0]['questions'] if q['id'] == 'road')
+        prompt = self.engine.prompt(self.payload)['messages'][1]['content']
+        self.assertNotIn(later['text'], prompt)
+        self.assertNotIn('旧图', json.dumps(self.engine.prompt(self.payload), ensure_ascii=False))
+        self.payload['context']['asked'] = ['road']
+        self.assertNotIn(later['text'], self.engine.prompt(self.payload)['messages'][1]['content'])
+        self.payload['context']['reversal'] = True
+        self.assertIn(later['text'], self.engine.prompt(self.payload)['messages'][1]['content'])
+
+    def test_unknown_heard_question_rejected(self):
+        self.payload['context']['asked'] = ['not-actually-authored']
+        with self.assertRaises(ValueError):
+            self.engine.prompt(self.payload)
+
     def test_no_key_uses_original_local_reply_protocol(self):
         self.assertEqual(self.engine.generate(self.payload, 'offline'), {'reply': '', 'source': 'local'})
 

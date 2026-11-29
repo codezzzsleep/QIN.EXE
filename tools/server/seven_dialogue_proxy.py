@@ -9,6 +9,14 @@ import dialogue_proxy
 import speech_service
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+PUBLIC_MOTIVES = {
+    'zhao': '想抢在会盟前立功，并保住皇帝对自己的信任。',
+    'steppe': '希望保住部众与家属，试探秦军是否值得信任。',
+    'merchant': '希望保住商利与商队安全，在契约上争取有利条件。',
+    'roman': '维护使团体面与城邦利益，不愿在谈判中被轻视。',
+    'navigator': '希望真实的船和人都有抵达与返程的机会。',
+    'yan': '在意自己呈报地方情况的考绩，不愿失去皇帝的信任。',
+}
 
 
 class SevenEngine(dialogue_proxy.Engine):
@@ -35,16 +43,23 @@ class SevenEngine(dialogue_proxy.Engine):
         if not isinstance(ids, list) or len(ids) > 8 or any(not isinstance(key, str) or key not in chapter['evidence'] for key in ids):
             raise ValueError('invalid evidence')
         actor = self.data['characters'][actor_id]
+        motive = PUBLIC_MOTIVES.get(actor_id, actor['motive'])
         facts = [{key: value for key, value in chapter['evidence'][proof].items() if key != 'anomaly'} for proof in ids]
+        asked = context.get('asked', [])
+        question_ids = {q['id'] for q in chapter['questions']}
+        if not isinstance(asked, list) or len(asked) > len(question_ids) or any(not isinstance(q, str) or q not in question_ids for q in asked):
+            raise ValueError('invalid heard questions')
         authored = [chapter['opening']]
-        authored += [{'actor': q['actor'], 'text': q['text']} for q in chapter['questions']]
+        authored += [{'actor': q['actor'], 'text': q['text']} for q in chapter['questions']
+                     if q['id'] in asked and (not q.get('after_reversal') or context.get('reversal') is True)]
         if context.get('reversal') is True:
             authored.append(chapter['reversal'])
         lines = [line['text'] for line in authored if line['actor'] == actor_id]
         system = (
             '你在架空秦朝七关互动短剧中扮演' + actor['name'] + '，身份：' + actor['office'] + '。'
-            '动机：' + actor['motive'] + '。玩家是秦始皇。只返回JSON对象{"reply":"..."}，以人物口吻用40到160字中文回应。'
+            '动机：' + motive + '。玩家是秦始皇。只返回JSON对象{"reply":"..."}，以人物口吻用40到160字中文回应。'
             '只依据眼前的已知凭据、既有台词和立场，不知道就承认未核实。不得创造证据、招募、疆域、粮数或已执行军令；'
+            '未提供的后续台词与案卷不得猜测或提前揭露。可以表达害怕、犹疑和立场，不能以自白代替尚未发生的举证反转。'
             '不得替皇帝选择诏令，正式执行仍须本人检视和盖玺。不得透露隐藏民心、结局条件或未查明事实。'
             '这是历史科幻架空，不冒充真实史实。回应有人的情绪与立场，避免报告式分析或接口术语。'
         )
