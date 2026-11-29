@@ -17,7 +17,7 @@
 
 完整剧本事实、四终局路线、AI边界和验收方法见 [docs/CINEMATIC_CAMPAIGN.md](docs/CINEMATIC_CAMPAIGN.md)。人物与剧情为架空演绎，6—10分钟为待真人验证的目标时长。
 
-上一版“第一道远征诏令”保留在 `scenes/imperial_chapter.tscn`，原卡牌场景为 `scenes/main.tscn`，均可从标题进入。主分支保持未合并，本分支供团队试玩反馈。
+上一版“第一道远征诏令”保留在 `scenes/imperial_chapter.tscn`，原卡牌场景为 `scenes/main.tscn`，均可从标题进入。桌面版与浏览器版共用主分支的场景和剧情数据。
 
 ## 旧版卡牌沙盘特色
 
@@ -45,7 +45,7 @@ Linux / macOS 安装 Python 3 后，在项目目录运行：
 
 脚本会导入资源、导出到 `export/web/` 并启动本地服务，浏览器访问 **http://localhost:8060/** 即可试玩。引擎不在 `PATH` 时可用 `GODOT_EXE=/path/to/godot ./run_web.sh` 指定；`PORT` 可更换端口。默认仅监听本机，接入 HTTPS 反向代理时可按需设置 `BIND`。
 
-Windows 也可在 **项目 → 导出 → Web** 导出 `export/web/index.html`，随后运行 `py -m http.server 8060 --directory export/web` 并访问同一地址。Web 版使用单线程模板，无需配置跨源隔离响应头。请通过 HTTP 服务打开，不能直接双击 HTML 文件；首次加载后点击游戏画面以启用声音。
+Windows 也可在 **项目 → 导出 → Web** 导出 `export/web/index.html`，随后运行 `py tools/server/preview_server.py --port 8060 --directory export/web` 并访问同一地址。Web 版使用单线程模板，无需配置跨源隔离响应头。请通过 HTTP 服务打开，不能直接双击 HTML 文件；首次加载后点击游戏画面以启用声音。
 
 部署到公网时需要 HTTPS；Godot 会拒绝通过普通 HTTP 公网地址启动。`localhost` 的本地 HTTP 试玩不受此限制。
 
