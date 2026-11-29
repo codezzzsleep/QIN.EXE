@@ -19,6 +19,7 @@ var stage_group: Control
 var ending_group: Control
 var ending_art: TextureRect
 var map_art: TextureRect
+var map_marks: Control
 var stage_art: TextureRect
 var portrait: TextureRect
 var stage_kicker: Label
@@ -79,6 +80,7 @@ var pause_buttons: Array[Button]=[]
 var room: AudioStreamPlayer
 var result_art := false
 var cancel_button: Button
+var council_detail: Label
 
 func _ready() -> void:
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://data/seven_campaign.json"))
@@ -125,7 +127,6 @@ func _ready() -> void:
 	desktop_options.online_changed.connect(func(value: bool):get_node("/root/GameConnection").set_online(value);desktop_options.refresh())
 	desktop_options.fullscreen_requested.connect(toggle_fullscreen)
 	room=AudioStreamPlayer.new()
-	if OS.has_feature("web"):room.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
 	room.stream=load("res://assets/court_presence/rain_room.ogg")
 	(room.stream as AudioStreamOggVorbis).loop=true
 	room.volume_db=-22
@@ -251,11 +252,12 @@ func build_map() -> void:
 	map_group.add_child(bg)
 	map_art=image_at(map_group,"res://assets/textures/sandtable_map.jpg",Vector2(0,112),Vector2(1060,596))
 	map_art.modulate=Color(0.75,0.75,0.75)
+	map_marks=group(map_group)
+	map_marks.draw.connect(draw_map)
 	text_at(map_group,"天下沙盘",Vector2(62,35),Vector2(900,55),32,GOLD)
 	map_caption=text_at(map_group,"",Vector2(64,91),Vector2(950,45),18)
 	build_header(map_group)
 	map_options=group(map_group)
-	map_group.draw.connect(draw_map)
 
 func build_stage() -> void:
 	stage_group=group(canvas)
@@ -415,7 +417,7 @@ func render_map() -> void:
 		button(map_options,"hidden:"+id,text,Vector2(hidden_x,725),Vector2(318,55),func():perform(core.enter_interlude(hidden_id)),id=="daze")
 		hidden_x+=334
 	if core.mandatory_crisis():notify("大泽乡急报未决。先让那里的人把话送到御前。")
-	map_group.queue_redraw()
+	map_marks.queue_redraw()
 
 func begin_chapter(index: int) -> void:
 	cancel_reply()
@@ -618,11 +620,12 @@ func open_council() -> void:
 	show_modal("council")
 	panel_at(modal_panel,Vector2(230,101),Vector2(980,623))
 	text_at(modal_panel,"最后一玺之前 · 听见每个在场的人",Vector2(272,143),Vector2(896,60),30,GOLD)
+	panel_at(modal_panel,Vector2(574,221),Vector2(594,412),Color("#17292b"))
+	council_detail=text_at(modal_panel,"先听谁的声音？\n\n选择一位在场名臣，听他如何看待终端的永久最高权限。",Vector2(605,248),Vector2(530,350),25,TEXT)
 	for i in range(view["roster"].size()):
 		var id: String=view["roster"][i]
 		var testimony: String=data["advisers"][id].get("testimony",data["advisers"][id]["general"])
-		var entry:=button(modal_panel,"council:"+id,str(data["advisers"][id]["name"])+" · "+testimony,Vector2(272,221+i*63),Vector2(896,56),func():voice.say(id,testimony);voice.player.stream_paused=muted)
-		entry.add_theme_font_size_override("font_size",17)
+		button(modal_panel,"council:"+id,str(data["advisers"][id]["name"])+" · 具名进言",Vector2(272,221+i*65),Vector2(277,55),func():council_detail.text=str(data["advisers"][id]["name"])+"\n\n"+testimony;voice.say(id,testimony);voice.player.stream_paused=muted)
 	button(modal_panel,"close_modal","他们都已在场。最后，仍由朕决定。",Vector2(272,660),Vector2(896,47),close_modal,true)
 
 func open_decree() -> void:
@@ -853,11 +856,14 @@ func _process(delta: float) -> void:
 		phase_age+=delta
 		map_age+=delta
 	if is_instance_valid(voice):
-		voice.player.stream_paused=muted or (paused or not modal.is_empty()) and modal!="council"
+		var speech_paused: bool=muted or (paused or not modal.is_empty()) and modal!="council" or view.get("phase","")=="result" and phase_age<2.0
+		if voice.player.stream_paused!=speech_paused:voice.player.stream_paused=speech_paused
 		soundtrack.set_speaking(voice.player.playing and not voice.player.stream_paused)
 		soundtrack.set_paused(paused and modal!="music")
 		if modal!="music":soundtrack.set_context("command" if modal in ["decree","hidden_decree"] else "court")
-	if is_instance_valid(room):room.stream_paused=muted or paused or not stage_group.visible or not modal.is_empty() or not preference_panel.environment_enabled
+	if is_instance_valid(room):
+		var room_paused: bool=muted or paused or not stage_group.visible or not modal.is_empty() or not preference_panel.environment_enabled
+		if room.stream_paused!=room_paused:room.stream_paused=room_paused
 	if stage_group.visible:
 		var zoom:=1.0 if preference_panel.reduced_motion else 1.01+minf(phase_age/250.0,0.025)
 		stage_art.scale=Vector2.ONE*zoom
@@ -872,7 +878,6 @@ func _process(delta: float) -> void:
 			stage_art.texture=load("res://assets/presence/departure.jpg")
 			dialogue_scroll.hide()
 			actor_label.hide()
-			voice.player.stream_paused=true
 			result_art=false
 		elif view.get("phase","")=="result":
 			dialogue_scroll.show()
@@ -900,7 +905,7 @@ func _process(delta: float) -> void:
 				else:close_modal();perform(core.confirm(hold_id,hold_revision))
 	toast_left=maxf(0,toast_left-delta)
 	if is_instance_valid(toast):toast.visible=toast_left>0
-	if map_group.visible:map_group.queue_redraw()
+	if map_group.visible:map_marks.queue_redraw()
 	diagnostics_age+=delta
 	if diagnostics_age>=0.2:
 		diagnostics_age=0
@@ -917,16 +922,16 @@ func draw_map() -> void:
 		var color:=GOLD if done else JADE if active else Color("#64635a")
 		if i<6 and i<view["completed"].size():
 			var next:=Vector2(points[i+1][0],points[i+1][1])*Vector2(1060.0/1440.0,596.0/810.0)+Vector2(0,112)
-			map_group.draw_line(point,next,Color(0.85,0.66,0.3,0.6),3,true)
+			map_marks.draw_line(point,next,Color(0.85,0.66,0.3,0.6),3,true)
 			var direction: Vector2=(next-point).normalized()
 			var tip: Vector2=next-direction*31
-			map_group.draw_colored_polygon(PackedVector2Array([tip,tip-direction.rotated(0.48)*19,tip-direction.rotated(-0.48)*19]),GOLD)
-		map_group.draw_circle(point,17 if active else 11,color,false,2,true)
-		if active:map_group.draw_circle(point,25+sin(map_age*2)*4,Color(0.5,0.8,0.73,0.3),false,1,true)
+			map_marks.draw_colored_polygon(PackedVector2Array([tip,tip-direction.rotated(0.48)*19,tip-direction.rotated(-0.48)*19]),GOLD)
+		map_marks.draw_circle(point,17 if active else 11,color,false,2,true)
+		if active:map_marks.draw_circle(point,25+sin(map_age*2)*4,Color(0.5,0.8,0.73,0.3),false,1,true)
 		if done:
-			map_group.draw_line(point,point+Vector2(0,-42),GOLD,3,true)
-			map_group.draw_colored_polygon(PackedVector2Array([point+Vector2(1,-42),point+Vector2(31,-38),point+Vector2(24,-23),point+Vector2(1,-27)]),Color("#11191a"))
-			map_group.draw_line(point+Vector2(3,-41),point+Vector2(28,-37),GOLD,1,true)
+			map_marks.draw_line(point,point+Vector2(0,-42),GOLD,3,true)
+			map_marks.draw_colored_polygon(PackedVector2Array([point+Vector2(1,-42),point+Vector2(31,-38),point+Vector2(24,-23),point+Vector2(1,-27)]),Color("#11191a"))
+			map_marks.draw_line(point+Vector2(3,-41),point+Vector2(28,-37),GOLD,1,true)
 
 func draw_ending_curve() -> void:
 	if view.is_empty() or view.get("phase","")!="ending":return
@@ -941,7 +946,7 @@ func draw_ending_curve() -> void:
 	for i in range(points.size()):
 		var point:=points[i]
 		ending_curve.draw_circle(point,5,GOLD)
-		ending_curve.draw_string(font,point+Vector2(-15,-13),str(curve[i]),HORIZONTAL_ALIGNMENT_CENTER,30,14,GOLD)
+		ending_curve.draw_string(font,point+Vector2(6 if i==0 else -15,-13),str(int(curve[i])),HORIZONTAL_ALIGNMENT_CENTER,30,14,GOLD)
 		var label: String="启程"
 		if i>0:
 			var event: Dictionary=view["history"][i-1]

@@ -29,7 +29,6 @@ func _ready() -> void:
 			manifest["unavailable"] = seven.get("unavailable",{})
 	player = AudioStreamPlayer.new()
 	player.name = "CharacterSpeech"
-	if OS.has_feature("web"):player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.volume_db = -1.0
 	add_child(player)
 	player.finished.connect(_finished)

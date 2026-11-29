@@ -37,5 +37,19 @@
       "processing": "Vorbis stereo44.1kHz quality4; loudness -20LUFS,targettruepeak-2dB; 0.35sfadein/0.8sfadeout; two-player2scrossfade in game",
       "bytes": 3168079
     }
+  ],
+  "web_media_copies": [
+    {
+      "path": "assets/audio/score/bronze_decree.stream",
+      "original": "assets/audio/score/bronze_decree.ogg",
+      "sha256": "dafa6e7dc2382fa85696c6ba682c6547c36f9d9fe63fe42e524dbe2940056531",
+      "purpose": "Exact compressed Ogg bytes packed as raw data for browser media playback; no new generation."
+    },
+    {
+      "path": "assets/audio/score/imperial_decree.stream",
+      "original": "assets/audio/score/imperial_decree.ogg",
+      "sha256": "2844fca9e0425291abcd5f669fc4255a439e6b90538d52bc94cc463cdbda1726",
+      "purpose": "Exact compressed Ogg bytes packed as raw data for browser media playback; no new generation."
+    }
   ]
 }

@@ -20,6 +20,7 @@ var diagnostics_age := 0.0
 var volume_percent := 75.0
 var music_enabled := true
 var settings_namespace := ""
+var web_music: JavaScriptObject
 const SETTINGS_PATH := "user://audio_settings_v1.json"
 const SETTINGS_STORAGE := "qin.audio.v1"
 
@@ -29,14 +30,14 @@ func _ready() -> void:
 	speech_duck_db=float(manifest["speech_duck_db"])
 	volume_percent=float(manifest.get("default_volume_percent",75))
 	read_settings()
+	if OS.has_feature("web"):
+		prepare_web_music()
+		return
 	for key in manifest["tracks"]:
 		tracks[key]=load(str(manifest["tracks"][key]["path"])) as AudioStream
 	for i in range(2):
 		var player:=AudioStreamPlayer.new()
 		player.name="ScoreChannel%d" % i
-		# Web sample playback copies an entire three-minute buffer on each resume.
-		# Stream long scores so repeated desk/audience transitions stay bounded.
-		if OS.has_feature("web"):player.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
 		player.volume_db=-80
 		add_child(player)
 		players.append(player)
@@ -45,6 +46,7 @@ func _ready() -> void:
 func unlock() -> void:
 	if unlocked:return
 	unlocked=true
+	if web_music!=null:web_music.unlock()
 	start_track(requested)
 
 func set_context(key: String) -> void:
@@ -54,6 +56,17 @@ func set_context(key: String) -> void:
 
 func start_track(key: String, restart: bool=false) -> void:
 	if not unlocked or not tracks.has(key):return
+	if web_music!=null:
+		if current==key and bool(web_music.playing(active_index)) and not restart:return
+		var previous:=active_index
+		var next:=1-active_index
+		web_music.start(next,key,paused or muted)
+		outgoing_index=previous if bool(web_music.playing(previous)) else -1
+		active_index=next
+		current=key
+		crossfade_age=0
+		apply_levels()
+		return
 	if current==key and players[active_index].playing and not restart:return
 	var previous:=active_index
 	var next:=1-active_index
@@ -119,6 +132,9 @@ func set_muted(value: bool) -> void:
 	apply_pause()
 
 func apply_pause() -> void:
+	if web_music!=null:
+		web_music.pause(paused or muted)
+		return
 	for player in players:player.stream_paused=muted or paused
 
 func _process(delta: float) -> void:
@@ -128,13 +144,17 @@ func _process(delta: float) -> void:
 		duck_amount=lerpf(duck_amount,target,1-exp(-delta/response))
 		crossfade_age=minf(crossfade_age+delta,crossfade_seconds)
 		if outgoing_index>=0 and crossfade_age>=crossfade_seconds:
-			players[outgoing_index].stop()
+			if web_music!=null:web_music.stop(outgoing_index)
+			else:players[outgoing_index].stop()
 			outgoing_index=-1
 		apply_levels()
-		var active:=players[active_index]
-		if active.playing and active.stream!=null and outgoing_index<0 and crossfade_age>=crossfade_seconds:
-			if active.get_playback_position()>=active.stream.get_length()-crossfade_seconds:
-				start_track(current,true)
+		if web_music!=null:
+			if bool(web_music.playing(active_index)) and outgoing_index<0 and crossfade_age>=crossfade_seconds:
+				if float(web_music.position(active_index))>=float(web_music.duration(active_index))-crossfade_seconds:start_track(current,true)
+		else:
+			var active:=players[active_index]
+			if active.playing and active.stream!=null and outgoing_index<0 and crossfade_age>=crossfade_seconds:
+				if active.get_playback_position()>=active.stream.get_length()-crossfade_seconds:start_track(current,true)
 	diagnostics_age+=delta
 	if diagnostics_age>=0.25:
 		diagnostics_age=0
@@ -144,10 +164,20 @@ func apply_levels() -> void:
 	if current.is_empty():return
 	var user_gain:=linear_to_db(maxf(0.0001,volume_percent/100.0))
 	if not music_enabled or volume_percent<=0:
+		if web_music!=null:
+			web_music.level(0,-80)
+			web_music.level(1,-80)
 		for player in players:player.volume_db=-80
 		return
 	var level:=float(manifest["tracks"][current]["volume_db"])+user_gain-speech_duck_db*duck_amount
 	var blend:=clampf(crossfade_age/crossfade_seconds,0,1)
+	if web_music!=null:
+		web_music.level(active_index,level+linear_to_db(maxf(0.0001,sin(blend*PI*0.5))))
+		if outgoing_index>=0:
+			var outgoing_key: String=str(web_music.track(outgoing_index))
+			var outgoing_level:=float(manifest["tracks"][outgoing_key]["volume_db"])+user_gain-speech_duck_db*duck_amount
+			web_music.level(outgoing_index,outgoing_level+linear_to_db(maxf(0.0001,cos(blend*PI*0.5))))
+		return
 	players[active_index].volume_db=level+linear_to_db(maxf(0.0001,sin(blend*PI*0.5)))
 	if outgoing_index>=0:
 		var outgoing_key: String="court" if players[outgoing_index].stream==tracks["court"] else "command"
@@ -160,11 +190,45 @@ func on_finished(index: int) -> void:
 func trace() -> void:
 	if not OS.has_feature("web"):return
 	var channels:=[]
+	if web_music!=null:channels=JSON.parse_string(str(web_music.snapshot()))
 	for player in players:
 		channels.append({"playing":player.playing,"paused":player.stream_paused,"db":player.volume_db,"position":player.get_playback_position(),"track":str(player.stream.resource_path) if player.stream!=null else ""})
 	JavaScriptBridge.eval("window.qinScore=%s;" % JSON.stringify({"context":requested,"track":current,"title":manifest.get("tracks",{}).get(current,{}).get("title",""),"unlocked":unlocked,"speaking":speaking,"duck":duck_amount,"muted":muted,"paused":paused,"music_enabled":music_enabled,"volume_percent":volume_percent,"crossfade":crossfade_age,"channels":channels}),true)
 
 func _exit_tree() -> void:
+	if web_music!=null:web_music.dispose()
 	for player in players:
 		player.stop()
 		player.stream=null
+
+func prepare_web_music() -> void:
+	# HTML media elements stream the bundled compressed tracks. Godot's Web
+	# sample backend copies full PCM buffers when resumed; its single-threaded
+	# stream backend cannot reliably produce output in this export template.
+	JavaScriptBridge.eval("""(()=>{
+if(window.qinMediaScore)window.qinMediaScore.dispose();
+const context=new (window.AudioContext||window.webkitAudioContext)(),urls={},channels=[];let disposed=false;
+for(let i=0;i<2;i++){
+ const audio=new Audio();audio.preload='auto';const gain=context.createGain();gain.gain.value=0;
+ const source=context.createMediaElementSource(audio);source.connect(gain);gain.connect(context.destination);
+ channels.push({audio,gain,source,key:'',db:-80,active:false});
+}
+window.qinMediaScore={
+ load(key,encoded,path){const raw=atob(encoded),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);urls[key]={url:URL.createObjectURL(new Blob([bytes],{type:'audio/ogg'})),path};},
+ unlock(){context.resume();},
+ start(i,key,paused){const c=channels[i];c.audio.pause();c.audio.src=urls[key].url;c.audio.currentTime=0;c.key=key;c.active=true;c.gain.gain.value=0;if(!paused)c.audio.play().catch(()=>{});},
+ playing(i){return channels[i].active;},
+ position(i){return channels[i].audio.currentTime;},
+ duration(i){return Number.isFinite(channels[i].audio.duration)?channels[i].audio.duration:1000000;},
+ track(i){return channels[i].key;},
+ stop(i){const c=channels[i];c.audio.pause();c.active=false;c.gain.gain.value=0;},
+ pause(value){for(const c of channels)if(c.active){if(value)c.audio.pause();else c.audio.play().catch(()=>{});}},
+ level(i,db){channels[i].db=db;channels[i].gain.gain.value=db<=-79?0:Math.pow(10,db/20);},
+ snapshot(){return JSON.stringify(channels.map(c=>({playing:c.active,paused:c.audio.paused,db:c.db,position:c.audio.currentTime,track:c.key?urls[c.key].path:'',error:c.audio.error?.code||0})));},
+ dispose(){if(disposed)return;disposed=true;for(const c of channels){c.audio.pause();c.audio.removeAttribute('src');c.audio.load();c.source.disconnect();c.gain.disconnect();}for(const item of Object.values(urls))URL.revokeObjectURL(item.url);context.close().catch(()=>{});}
+};})()""",true)
+	web_music=JavaScriptBridge.get_interface("qinMediaScore")
+	for key in manifest["tracks"]:
+		var path: String=manifest["tracks"][key]["path"]
+		tracks[key]=path
+		web_music.load(key,Marshalls.raw_to_base64(FileAccess.get_file_as_bytes(path.get_basename()+".stream")),path)
