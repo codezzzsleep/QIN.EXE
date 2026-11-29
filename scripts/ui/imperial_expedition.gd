@@ -105,9 +105,13 @@ func finish_prologue() -> void:
 	journey["intro_active"]=false;mode="";save_journey();render()
 
 func resume_game() -> void:
+	if saved.is_empty():new_game();return
 	var recovered: Dictionary=read_record(JOURNEY_SAVE,JOURNEY_KEY)
 	journey=recovered.duplicate(true)
-	super.resume_game()
+	soundtrack.unlock();line_signature=""
+	if not core.restore(data,saved):
+		notify("这份进度未通过核对，原记录仍保留。可回御座开始新的远征。")
+		return
 	journey=recovered
 	if journey.get("run","")!=view.get("run",""):
 		journey={"run":view["run"],"intro_active":false,"plans":{},"attempts":{},"notes":[]}

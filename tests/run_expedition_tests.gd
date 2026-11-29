@@ -42,6 +42,14 @@ func run() -> void:
 	var game: ImperialExpedition=load("res://scenes/imperial_expedition.tscn").instantiate()
 	root.add_child(game);await process_frame
 	game.get_node("/root/GameConnection").set_online(false)
+	game.saved={};game.resume_game()
+	check(game.prologue.visible and game.journey.get("intro_active",false),"continue without a save starts a recoverable new introduction")
+	game.prologue.finish();game.show_title()
+	var good_save: Dictionary=game.saved.duplicate(true)
+	var stored_before:=FileAccess.get_file_as_string(ImperialExpedition.EXP_SAVE)
+	game.saved["grain"]=-1;game.resume_game()
+	check(game.title_group.visible and FileAccess.get_file_as_string(ImperialExpedition.EXP_SAVE)==stored_before,"invalid campaign is rejected without replacing the original file or leaving title")
+	game.saved=good_save
 	game.new_game()
 	check(game.prologue.visible and game.prologue.panels[0]["text"].contains("六国") and game.view["grain"]==2400,"new game actually introduces unified Qin before any map or decree")
 	game.prologue.show_panel(2);game.show_title()
