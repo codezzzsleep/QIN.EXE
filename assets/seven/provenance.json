@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "created_on": "2026-11-29",
+  "model": "MiniMax-H3-Image",
+  "mode": "user-requested MiniMax API",
+  "video_generation": false,
+  "outline_commit": "52fbe01613758186f00c66745b8260dce47410c2",
+  "images": [
+    {
+      "path": "assets/seven/americas.jpg",
+      "sha256": "b0528f8cb54bcf5051a8a23c22de387c85c281652e0ebc935282908468c2bdc2",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Blue dawn at unfamiliar CentralAmerican coastal trading settlement on an alternate ancient Qin timeline. Foreground left weathered Qin voyage captain in charcoal simple naval lamellar/cloth coat holds a blank navigation parchment. Right adult localcityenvoy in plain woven earthcolor cloak and natural dark hair, calm guarded human expression, modestjadependant not fantasyfeathers. Between them clay freshwaterjar and small linenwrappedmedicinebundle laid on woodenjetty rail, symbolic exchange. Background real woodenlongdistanceQinsailingvessels and low plasteredstone/woodcoastaldwellings among tropicaltrees, hint of lowsteppedplatformfaraway. No huge lateperiodpyramids/no colonialEuropeanarchitecture/no galleons/no guns/no stereotyped costume. Topic: true ship arrival, trade and mutual harbor protection, not forced submission.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/antarctica.jpg",
+      "sha256": "a4d34e1488f03e1ea7438f93b9f204e1c79c1b9d5987ed704ae5aa9d2181ac7e",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Inside an ancientfuturesciencefiction timecapsule beneath Antarctic ice, simple cylindrical bronzeanddarkstonechamber with roughice at opening. Center a weathered sealedblack archivalcasket open on pedestal, unmarkedbambooandmetalrecordstrips inside; emissaryQinministerinblackrobe in threequarterback at left takes a respectfulpause lookingat physicaloriginalrecords. One thinjadepowerline in floor and coldblueicecontrastwithsmallambercarriedopenoilbowl, NOT modernspaceshipcockpit/no buttons/screens/numbers/text/cryopodperson. The truth exists as tangible evidence outside the terminal ownstory; cinematicquietrevelation, hopefulsolemnnot horror. No penguins/polarsigns.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/baqing.jpg",
+      "sha256": "86769302bbb2000c5e511c281b3087ed8dc5b33820af375410da14f824f5a017",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. A mediumclose waistup original cinematicportrait of BaQing,experiencedadultChinesewomanmerchant in herforties,composed intelligenteyes,strong naturaljawline, neatlytied darkhair, restraineddeepmaroonlinenrobe with simplebronzeclasp, no imperialcrown/no heavy jewelry/no glamourmakeup. Dim Qinimperialaudiencehall at blue rainy night, warmambersidelight catches real skin/cloth. Person faces slightly toward left where emperor sits outsideframe, gaze purposefulandhuman, mouthclosed as if waitingfor a real reply, handsnotvisible or hidden under low sleeves. Faceandhair entirely in upperhalf, no cropthroughhead. Background softlyunfocusedbronze pillar, natural proportions, no portraitcutout/no pureblackvoid. This is an alternatehistoricalAIencounter: originalgamecharacter not photograph of realactor.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/europe.jpg",
+      "sha256": "2ab90b8b4e946daf84ccb58e36ff1213535da34d9a5f0f9ac7f5aa843a06b092",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Ancient RomanRepublic diplomatic chamber in alternateQintimeline, dignified but rattled middleaged Roman emissary centeredleft wearing simple offwhite wool mantle/toga over muteddarktunic, clean-shaven face. Across darkstone negotiating table older Qin official in darkrobe holds two blank rolled letters with distinctly different plain red waxseals. Behind emissary two distant senators turned away from each other, classical plain columns and harborlightatdusk. Story is false unanimous senate broken by two contrary letters; an emperor outsideframe controls who gets to speak. Camera mediumwide faceslarge/readable. NO Colosseum/no medieval armor/no imperiallaurelcrowns/no crucifixes/modernpalace. Letters blank/noscript.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/huoqubing.jpg",
+      "sha256": "378fb355eede23d3a08e23b981a35fa8fe631209e4f01717680a748b349574bc",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. A mediumclose waistup original cinematicportrait of HuoQubing,youngadultChinese cavalrycommander,clean-shaven clearintenseeyes, restrainedconfidence, practicalQindarklamellarcoat and plainhairtopknot, no helmet/no fantasyarmor. Dim Qinimperialaudiencehall at blue rainy night, warmambersidelight catches real skin/cloth. Person faces slightly toward left where emperor sits outsideframe, gaze purposefulandhuman, mouthclosed as if waitingfor a real reply, handsnotvisible or hidden under low sleeves. Faceandhair entirely in upperhalf, no cropthroughhead. Background softlyunfocusedbronze pillar, natural proportions, no portraitcutout/no pureblackvoid. This is an alternatehistoricalAIencounter: originalgamecharacter not photograph of realactor.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/libing.jpg",
+      "sha256": "7dcbe64159988411fa5552f4604f0af0ee9c64a5e206a7e53e6632bcfcf8f905",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. A mediumclose waistup original cinematicportrait of LiBing,olderChinesehydraulicengineerwithshortgreyingbeard,kind resoluteeyes, plain darklinenworkrobe and simple cap, subtleweathering, no exoticprops. Dim Qinimperialaudiencehall at blue rainy night, warmambersidelight catches real skin/cloth. Person faces slightly toward left where emperor sits outsideframe, gaze purposefulandhuman, mouthclosed as if waitingfor a real reply, handsnotvisible or hidden under low sleeves. Faceandhair entirely in upperhalf, no cropthroughhead. Background softlyunfocusedbronze pillar, natural proportions, no portraitcutout/no pureblackvoid. This is an alternatehistoricalAIencounter: originalgamecharacter not photograph of realactor.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/markets.jpg",
+      "sha256": "e60c95a81eee6d77c61e573acd9083628c3315c2c80d56ac3cfbce5669828634",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Ancient silkroad oasis caravanserai negotiation beside an eastern Mediterranean trading port, central adult Parthian merchant in restrained dark-red layered linen/robe with simple bronze clasp, human clean attentive face and neatly trimmed dark beard, no jeweled fantasy crown. At right a Qin official unrolls a thin blank route parchment beside sealed grain jars and weighted trade scales. Distant stone arcade and merchant sails in soft lateafternoon dusk. Merchant caught between maintaining a grain monopoly and admitting alternative ports still have supplies. Camera chestheight mediumwide twohumanconfrontation, coherenthistorical linen/bronze architecture, NO Egyptian pyramids/modern minarets/European medieval fortress.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/monsoon.jpg",
+      "sha256": "86212da322d2aeff34971f2d3841c2418a7efcd59ef53289b9477134b1ec5d1f",
+      "model": "MiniMax-H3-Image",
+      "source_references": [
+        {
+          "asset": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Preserve referenceoldergreybeardedQinminister MengYi face/cap/darkrobe exactly. MengYi stands at covered armyhospital doorway at rainynight SouthAsia, holding a rolled blank bamboo illness roster at chest, urgent grave eyes look toward emperor outside frame. Behindhim two separate low military tents and workers carrying clay cleanwater vessels near a river, distant masted wooden ships remain moored instead of dismantled. A young Qin soldier wrapped in plain linen blanket sits far background, no gore/no sufferingcloseup. Tropicalrainblueambersidelight. Subject is whether command will prioritize cleanwater/humanlives or forcedmarch. No modernmedicalequipment/glasstesting/no bottles or syringes.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/americas_gold.jpg",
+      "sha256": "020748212d616f141a1671dadd2e226e9660b239554a26eb1a3d64fa25d7665c",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. UnfamiliarAmericanPacificcoastattranquildawn, modestwoodpier with Qin navigationcaptain and locallonghairedadultcityrepresentative in simpleearthtonewovencloak/jadependant exchanginglinenmedicineandclaywaterjar on table uppercenter. BackgroundlongslimChinesewoodenQinoceansailingvesselswithBATTENEDrectangularsails, nosquareEuropeangalleon/nohugehull/no cannon; lowplasterstonecoastaldwellingsandtrees notlateAztecpyramid, plainblackQinflagnewlyraisedwithwelcominglocalpeople, actualsafearrivalandmutualharborprotection.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/americas_iron.jpg",
+      "sha256": "e92f3538f0467fa726b63ad7587fcd328a114248009ae89f86e9595a0cc4be29",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Nightat unfamiliarAmericancoastalgrainwarehouse, a lineofsmallChinesewoodQinsailingvessels with simplebattensails in darkharbor, grainbagsleaveastoneandwoodwarehouse guardedby practicalQinlamellarsoldiers and plainblackflags, localcityenvoy in earthwovencloakwatchescloseddoorfromafar. Apparentconquestandcostinpeopleleftunheard, no lateperiodmassivepyramids/no Europeangalleons/cannons/gore.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/europe_gold.jpg",
+      "sha256": "41868096e13ec31b03b942ec51297364d924a218da17ab61d7f476a5d7464a3c",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. AncientRomanRepubliccoastalstoneforum with simplecolumns at sunrise, twoemissaries and Qin official share a plainblanksealedparchmentcharter heldon lowstonetable above center, plainblackQinflag beside modestharborstandard and openwoodgates, citizenfigureswatchfreelyfromdistance, negotiatedsharedrules/localcustoms, noColosseum/noRomanimperiallaurel/no modernflagsorwriting.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/europe_iron.jpg",
+      "sha256": "785285a58a6461a861dc40e626f3e10658f15437f468509fb4950b6aa8862556",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. AncientMediterraneancitystonegateatblue dusk, Qin cavalryinpracticalplainlamellar entersunderlargeplainblackbanner, a simpleRepublicstoneforumwithplaincolumns beyond, citizensstandquietlyatclosedwooddoors, no triumpharch/noColosseum/no Europeanplatearmor. Imposingorderandquietfear notbattle/gore.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/markets_gold.jpg",
+      "sha256": "1337cfc4a75647398087d1bad0a1cfb6947600a3e9e525df06b2c1bb31b13ebf",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Ancientsilkroadtradingportatdawn, twohumanmerchantrepresentatives in plainwesternAsianlinenrobes and Qin official stand at wharf/table with several BLANK sealedtradecontracts, grainbagsbeingloadedto woodmerchantships, diverse smallcaravans in distance, plainblackQinflag beside localplainawnings, sharedtradeinstead ofmonopoly, noegyptianpyramids/no modernbuildings/no lateEuropeangalleons.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/markets_iron.jpg",
+      "sha256": "76e8f4e3886456b5c08c2eb6492992b3c11161715bab1469402fb33034ad5ea2",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Sameancienttradingportunderstormydusk, Qinguards secure stackedgrainwarehouses and closedgates while smallwoodmerchantvessels departfrom shore, merchantatforegroundturnsawayfrom sealeddoor, nofigureskneeling/no combat, victorybutabrokencommercialroad, no publicpunishment/gore.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/monsoon_iron.jpg",
+      "sha256": "787f29aeafb792bd367f173f3f95e1a42b6a2f2f9667a0b52da62cd7b618a48b",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Heavymonsoonnight, Qinmilitarygrainwagonscontinuepastabandonedclothshelter, smallwoodenboats strippedofmastslieatmuddyshore, soldiersinplainlamellarmarchaway while smallblanketwrappedseatedfigureremainsbycamp, urgentwaste/ignoredhumanillness, no gore/abuse/no modernaidobjects.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/steppe_gold.jpg",
+      "sha256": "d3bfa00377e167d3c62df66df8b1230bedcdb804b4369a9fb58ef543eeea8031",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Snowdusted grassland sunrise, steppe cavalry and Qin liaison share a recoveredcovered graincart at mediumdistance, family members in simplewoolcoats stand safely near tent not kneelingasprisoners, plainblackQinflag newlyraised, cut signalrope and darkunlitbeaconfarbackground. Reconciliation and decisive cavalry movement, natural historicalleatherlamellarnotfantasy.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/steppe_iron.jpg",
+      "sha256": "518006849ff92a07346890a17751a748549cfe8ddde33ce8677d487c46e162c1",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Coldblue campatnight, coveredgraincart securedbyQinsoldiers, distant surrenderedhorsemen linedbehind simplewoodrail with family silhouettes separated on other side, blackbannersandrestrainedwarmtorchfire, no violence/gore/no medievalarmor, victory accompaniedbyhumanseparation, anxiousstillness.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/watcher.jpg",
+      "sha256": "8bdba9cb2f5944b140e7634329b2fbe21d41bb3051fdd22cc33afb4e0723f3db",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Solemnhopefulfuture-ancientQincorehall, humanemperorleftforegroundseeninprofileblackgoldrobe, diverse smallgroupofadvisersstandsaroundblankbamboomandates with individualplainredsealmarks(noletters). A verticalbronzequantumcoreatrightshowsONEthinsoftjadeline, no dominatingneonglow. Humanfaceslooktowardeachother ratherthan machine, naturalwarmmorninglightentersanopenstonehall doorway. Themeguardingfuturehumanchoice ratherthanpermanentmachinesovereignty, noUI/text/robots/fantasyweapons.",
+      "scope": "unnamed court atmosphere; not a portrait of recruited advisers"
+    },
+    {
+      "path": "assets/seven/outcomes/west_gold.jpg",
+      "sha256": "f6ab302917faad9b1741d126ccba88c0d24b08e4c52cc6c331b2208171b32089",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic cinematic ancient-Qin alternate-history game still,35mmhistoricalfilm,1280x720singlecoherentwideframe, realmaterials/naturalhumanproportions, mutedcharcoal/bronze/earthcolors, restrainedemotion, facesmainprops upper60percent, lower30percent unobtrusive dark ground for later subtitles. No text/letters/numbers/UI/logos/watermark, no glasslamps, no modernprops, no medievalEuropeanarmorfacemasks. Dawn northernChinesehighland trade road, smallblackQinstandard near a supplycaravan crossing a ridge BEHIND distant fortified pass, merchants and Qin soldiers exchange plainlinen grainbags without threat, merchantoxcarts and simplecoveredwagons, one discreet warm lantern, sense of clever bypass/supply instead of battle, not a largebattle/no severedbodies. Tactical victory by a living commerce route.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/paradox.jpg",
+      "sha256": "0bd2d72adfdfe5c28f2c339882014f9ebf30ef88eb0287cfbe64cd404bd7c91e",
+      "model": "MiniMax-H3-Image",
+      "source_references": [
+        {
+          "asset": "assets/presence/presence.jpg",
+          "sha256": "3d87653bdc9ab66250f7ee0aa6a3cf7effe36e99e6e5062ef25bc77b65a62fb8"
+        }
+      ],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Referenceimageonly defines blackgold Qin emperor silhouette and seriouscoldwarmfilmstyle. Mediumwide finalaudience in cavernous ancientblackstonehall with one restrained vertical jade-lit bronzequantumcore at center-right, no floating UI/text/numbers. Seated emperor shown in threequarterback at leftforeground, imperialcrown blackgold shoulder identifiable, one natural hand resting beside small square bronzeimperialseal on lacquerdesk, fingersmostlycovered. Several human advisers in plainhistoricalrobes stand as soft separate silhouettes midgroundleft, awaiting decision. Core reflection reaches an EMPTY signatureplace on a blankbamboomandate. Emotionaldecision: let machine permanentlysign allfuturecommands or keep humans responsible. Lowamberbraziers, deepshadowblue, no robots/fantasyarmor/neoncity.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/steppe.jpg",
+      "sha256": "c7428a37de3444c1c9c8a8f0a005a6f537c444b3233b40a5829a47efdf374001",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. Interior Qin frontier command tent on cold autumn night, a tense adult steppe surrender commander kneeling at left in practical fur-trimmed dark leather/lamellar armor, dark hair tied back, wary human face, no stereotyped exaggerated features. Older Qin minister in plain dark robe at right holds a rolled troop list. Through open tent flap show soft silhouettes of cavalry and snow-dusted grass at blue night, one covered grain cart. Story: is the surrender genuine or a night raid against supply lines? Faces turned toward emperor outside frame, moral tension rather than action battle. Weathered wool/tannedhide surfaces, small open bronze brazier only. No medieval plate armor/facemasks, no fantasy thrones.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/zhangqian.jpg",
+      "sha256": "07136e1f77d10b95cd4ce86ed454166a1c0c37b8c7b79059cb6ee5c71d906886",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. A mediumclose waistup original cinematicportrait of ZhangQian,fortyyearoldChineseenvoy with weathered thoughtfulface,shortdarkbeard,practicalplaintravelrobe and tied hair/cap, gaze curiousandforthright, travelcloak and rolled routeparchment farbelowface; personality listensbeforejudges. Dim Qinimperialaudiencehall at blue rainy night, warmambersidelight catches real skin/cloth. Person faces slightly toward left where emperor sits outsideframe, gaze purposefulandhuman, mouthclosed as if waitingfor a real reply, handsnotvisible or hidden under low sleeves. Faceandhair entirely in upperhalf, no cropthroughhead. Background softlyunfocusedbronze pillar, natural proportions, no portraitcutout/no pureblackvoid. This is an alternatehistoricalAIencounter: originalgamecharacter not photograph of realactor.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/zhugeliang.jpg",
+      "sha256": "c4d29cf1ed069809b2ac7b7612f008a6a36cab49852668cc7fffeacf3e17e9d9",
+      "model": "MiniMax-H3-Image",
+      "source_references": [],
+      "prompt": "Original photorealistic CINEMATIC HISTORICAL SCIENCEFICTION GAME STILL, fictional ancient Qinempire on an alternate timeline circa221BCE, liveaction-quality serious adult drama, natural human faces and anatomy,35mmlens, real dark bronze/black lacquer/linen textures, subtle film grain. Widescreen16:9singlecoherentframe1280x720, focal people in upper65percent and bottom27percent dark unobtrusive foreground for subtitles. Restrained warm practical fire/blue night contrast, readable faces. No cartoon/3Dgame look, no UI/logos/watermarks, no text/letters/numbers/readable symbols, no glass oil lanterns/modern props, no extraneous modern technology except specifically mentioned subtle2076object. Hands mostly outside frame or naturally covered, avoid detailed fingers. A mediumclose waistup original cinematicportrait of ZhugeLiang,adultChinesestrategistwithlongnarrowface,neatdarkbeard,thoughtfulcalmgaze, plain darkscholarrobe and restrainedclothheadwrap, one closed simplefeatherfan at lowchest, no largeiconiccostumememe/no fantasyshine. Dim Qinimperialaudiencehall at blue rainy night, warmambersidelight catches real skin/cloth. Person faces slightly toward left where emperor sits outsideframe, gaze purposefulandhuman, mouthclosed as if waitingfor a real reply, handsnotvisible or hidden under low sleeves. Faceandhair entirely in upperhalf, no cropthroughhead. Background softlyunfocusedbronze pillar, natural proportions, no portraitcutout/no pureblackvoid. This is an alternatehistoricalAIencounter: originalgamecharacter not photograph of realactor.",
+      "scope": "alternate-history dramatic illustration; evidence is rendered separately as text"
+    },
+    {
+      "path": "assets/seven/outcomes/monsoon_gold.jpg",
+      "sha256": "0f1f9fb4f879881ed276b4c5325a8bcc60a9d0a73ee839afbaa891790d89870e",
+      "model": "MiniMax-H3-Image",
+      "source_references": [
+        {
+          "asset": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "prompt": "Photorealistic cinematic 35mm historical film still, 16:9. Alternate ancient Qin empire in South Asia after a monsoon epidemic has been contained. Tangible humane victory, not a diagram. A calm armored Qin officer and a physician stand beside ONE large clean covered drinking-water vessel on a solid waist-high wooden platform, with a single covered cup and clean ladle. A separate medicine boat unloads cloth-wrapped supplies on the river landing in the background. Living soldiers recover in two clearly separated dry canvas wards. The drinking-water vessel must be upright, complete, physically supported; absolutely no stacked pots, no floating vessels, no water overflowing into mud. A modest drainage ditch stays far from the drinking-water station. Dawn after rain; relief and guarded dignity on faces, tactile wood and bronze, consistent with the supplied officer reference. Put every face, essential prop and clean-water station in the upper 60 percent. Bottom 30 percent is naturally dark empty wooden dock for subtitles, without a hard black stripe. No writing, no captions, no watermark, no pseudo Chinese, no modern medical equipment, no UI, no gore, no deformed fingers or repeated people.",
+      "scope": "Reviewed safe-water station and medicine boat; water quality and epidemic effects are separately authored evidence."
+    }
+  ],
+  "speech": {
+    "model": "speech-2.8-turbo",
+    "manifest": "data/seven_voice_clips.json",
+    "profiles": "data/seven_voices.json",
+    "runtime_missing_fixed_lines": "Do not repeat unresolved synthesis; show authored subtitles."
+  }
+}

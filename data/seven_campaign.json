@@ -78,28 +78,28 @@
       "name": "张骞",
       "office": "通西域、辨商路",
       "motive": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。",
-      "portrait": "res://assets/portraits/zhangqian.jpg",
+      "portrait": "res://assets/seven/zhangqian.jpg",
       "voice": "yan"
     },
     "huoqubing": {
       "name": "霍去病",
       "office": "轻骑突袭、硬仗省粮",
       "motive": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。",
-      "portrait": "res://assets/portraits/huoqubing.jpg",
+      "portrait": "res://assets/seven/huoqubing.jpg",
       "voice": "zhao"
     },
     "baqing": {
       "name": "巴清",
       "office": "通商理财、运药稳民",
       "motive": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。",
-      "portrait": "res://assets/portraits/baqing.jpg",
+      "portrait": "res://assets/seven/baqing.jpg",
       "voice": "yan"
     },
     "libing": {
       "name": "李冰",
       "office": "治水防疫、基建立信",
       "motive": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。",
-      "portrait": "res://assets/portraits/libing.jpg",
+      "portrait": "res://assets/seven/libing.jpg",
       "voice": "meng"
     },
     "zhugeliang": {
@@ -126,8 +126,8 @@
       "actor": "zhao",
       "actors": [
         "zhao",
-        "meng",
-        "terminal"
+        "terminal",
+        "meng"
       ],
       "image": "res://assets/presence/presence.jpg",
       "opening": {
@@ -171,7 +171,14 @@
             "receipt"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "粮数",
+            "粮草",
+            "实收",
+            "签收",
+            "发出"
+          ]
         },
         {
           "id": "road",
@@ -184,7 +191,13 @@
           "requires": [
             "receipt"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "新路",
+            "断桥",
+            "桥板",
+            "水位"
+          ]
         },
         {
           "id": "trade",
@@ -197,7 +210,13 @@
           "requires": [
             "road"
           ],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "高地",
+            "商道",
+            "互市",
+            "商队"
+          ]
         }
       ],
       "scan": {
@@ -281,9 +300,8 @@
       "actor": "steppe",
       "actors": [
         "steppe",
-        "meng",
-        "zhao",
-        "terminal"
+        "terminal",
+        "meng"
       ],
       "image": "res://assets/seven/steppe.jpg",
       "opening": {
@@ -327,7 +345,13 @@
             "tracks"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "夜袭蹄印拓片",
+            "马蹄",
+            "粮道",
+            "护送"
+          ]
         },
         {
           "id": "families",
@@ -338,7 +362,13 @@
             "hostages"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "部落名册与家属口供",
+            "家属",
+            "降兵",
+            "怕谁"
+          ]
         },
         {
           "id": "signal",
@@ -352,7 +382,12 @@
             "tracks",
             "hostages"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "双面烽号",
+            "结绳",
+            "烽号"
+          ]
         }
       ],
       "scan": {
@@ -438,9 +473,8 @@
       "actor": "merchant",
       "actors": [
         "merchant",
-        "meng",
-        "zhao",
-        "terminal"
+        "terminal",
+        "meng"
       ],
       "image": "res://assets/seven/markets.jpg",
       "opening": {
@@ -484,7 +518,13 @@
             "ledger"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "粮仓出入底账",
+            "粮价",
+            "粮仓",
+            "底账"
+          ]
         },
         {
           "id": "ports",
@@ -495,7 +535,13 @@
             "ports"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "商路密档",
+            "路契",
+            "通路",
+            "保契"
+          ]
         },
         {
           "id": "terms",
@@ -509,7 +555,12 @@
             "ledger",
             "ports"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "互市与护航新约",
+            "专营",
+            "商利"
+          ]
         }
       ],
       "scan": {
@@ -603,7 +654,6 @@
       "actor": "meng",
       "actors": [
         "meng",
-        "zhao",
         "terminal"
       ],
       "image": "res://assets/seven/monsoon.jpg",
@@ -648,7 +698,13 @@
             "water"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "水样与发热名册",
+            "发热",
+            "水样",
+            "水路"
+          ]
         },
         {
           "id": "ships",
@@ -659,7 +715,13 @@
             "ships"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "远洋船队保全簿",
+            "船队",
+            "远洋",
+            "换水"
+          ]
         },
         {
           "id": "covenant",
@@ -673,7 +735,13 @@
             "water",
             "ships"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "清水与转运约",
+            "地方",
+            "工役",
+            "运药"
+          ]
         }
       ],
       "scan": {
@@ -775,9 +843,8 @@
       "actor": "roman",
       "actors": [
         "roman",
-        "meng",
-        "zhao",
-        "terminal"
+        "terminal",
+        "meng"
       ],
       "image": "res://assets/seven/europe.jpg",
       "opening": {
@@ -821,7 +888,13 @@
             "letters"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "元老院两封密函",
+            "封泥",
+            "两封",
+            "密函"
+          ]
         },
         {
           "id": "voting",
@@ -832,7 +905,13 @@
             "voting"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "表决席次与粮价记录",
+            "粮价",
+            "席次",
+            "表决"
+          ]
         },
         {
           "id": "charter",
@@ -846,7 +925,13 @@
             "letters",
             "voting"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "逐城自治约章草案",
+            "习俗",
+            "自治",
+            "约章"
+          ]
         }
       ],
       "scan": {
@@ -870,7 +955,8 @@
         "charter"
       ],
       "gold_advisers": [
-        "zhangqian"
+        "zhangqian",
+        "huoqubing"
       ],
       "adviser_help": {
         "zhangqian": {
@@ -878,6 +964,12 @@
           "reveals": [
             "voting",
             "charter"
+          ]
+        },
+        "huoqubing": {
+          "text": "陛下，正面围城最耗粮。臣愿先核清回路，以轻骑截断军团补给，让还肯谈判的城邦有机会开门。先把兵用在最薄处，才不必把百姓当下一袋粮。",
+          "reveals": [
+            "voting"
           ]
         }
       },
@@ -930,7 +1022,13 @@
           "flags": {},
           "permanent": false
         }
-      ]
+      ],
+      "cavalry_variant": {
+        "label": "闪电奇袭 · 断援开城",
+        "cost": 110,
+        "result": "霍去病依实测退路出轻骑，截住军团的补给转运。秦军省下长期围城的粮，诸城在军威与保全习俗的条款之间具名开门，玄旗插入欧罗巴。",
+        "memory": "这次奇袭省下了正面围城的人粮；霍去病留下能撤回的退路，没有把地方当成下一袋军粮。"
+      }
     },
     {
       "id": "americas",
@@ -940,8 +1038,6 @@
       "actor": "navigator",
       "actors": [
         "navigator",
-        "meng",
-        "zhao",
         "terminal"
       ],
       "image": "res://assets/seven/americas.jpg",
@@ -986,7 +1082,13 @@
             "soundings"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "返航船测深与风带簿",
+            "回信",
+            "测深",
+            "风带"
+          ]
         },
         {
           "id": "city_terms",
@@ -997,7 +1099,13 @@
             "city_terms"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "新大陆城邦回书",
+            "城邦",
+            "交换",
+            "医药"
+          ]
         },
         {
           "id": "route",
@@ -1011,7 +1119,13 @@
             "soundings",
             "city_terms"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "分段航路与互济约",
+            "航路",
+            "互济",
+            "返程"
+          ]
         }
       ],
       "scan": {
@@ -1119,10 +1233,9 @@
       "actor": "terminal",
       "actors": [
         "terminal",
-        "meng",
-        "zhao"
+        "meng"
       ],
-      "image": "res://assets/landmarks/paradox_core.jpg",
+      "image": "res://assets/seven/paradox.jpg",
       "opening": {
         "actor": "terminal",
         "text": "皇帝，六大板块已经统一。把永久最高权限交给我，帝国便不再受谎言、犹疑与寿命限制。你可以永远在位，而我将替你签署所有未来。"
@@ -1164,7 +1277,13 @@
             "permissions"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "历次授权原件",
+            "权限",
+            "授权",
+            "逐项"
+          ]
         },
         {
           "id": "council",
@@ -1175,7 +1294,13 @@
             "council"
           ],
           "requires": [],
-          "after_reversal": false
+          "after_reversal": false,
+          "keywords": [
+            "具名复核与撤权宪约",
+            "复核",
+            "撤回",
+            "会签"
+          ]
         },
         {
           "id": "origin",
@@ -1188,7 +1313,13 @@
           "requires": [
             "permissions"
           ],
-          "after_reversal": true
+          "after_reversal": true,
+          "keywords": [
+            "南极舱真相对照",
+            "犹疑",
+            "南极",
+            "来历"
+          ]
         }
       ],
       "scan": {
@@ -1279,7 +1410,7 @@
       "name": "张骞",
       "after": 1,
       "office": "通西域、辨商路",
-      "portrait": "res://assets/portraits/zhangqian.jpg",
+      "portrait": "res://assets/seven/zhangqian.jpg",
       "opening": "陛下已经打开玉门。臣愿先问一句：玄旗过去之后，是让天下只剩一种声音，还是让更多声音能在同一条路上往来？",
       "rounds": [
         {
@@ -1313,13 +1444,14 @@
           ]
         }
       ],
-      "general": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。"
+      "general": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。",
+      "testimony": "陛下，臣走过不同的路，才知天下不只一种声音。若明日的路只能由终端改写，车虽同轨，沿路的人便再不能为自己作答。"
     },
     "huoqubing": {
       "name": "霍去病",
       "after": 2,
       "office": "轻骑突袭、硬仗省粮",
-      "portrait": "res://assets/portraits/huoqubing.jpg",
+      "portrait": "res://assets/seven/huoqubing.jpg",
       "opening": "陛下，快骑能赢一夜，却不能永远靠沿途百姓填粮袋。臣想带一支知道为何而战的骑队。",
       "rounds": [
         {
@@ -1353,13 +1485,14 @@
           ]
         }
       ],
-      "general": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。"
+      "general": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。",
+      "testimony": "臣敢带兵出奇，却从不敢把生死交给一张永远不能撤回的军令。终端可以算得快，但何时收兵、为何而战，仍要有人负责。"
     },
     "baqing": {
       "name": "巴清",
       "after": 3,
       "office": "通商理财、运药稳民",
-      "portrait": "res://assets/portraits/baqing.jpg",
+      "portrait": "res://assets/seven/baqing.jpg",
       "opening": "陛下，商船愿不愿再来，取决于上一回盖玺的话有没有跟着一车真实的粮。",
       "rounds": [
         {
@@ -1393,13 +1526,14 @@
           ]
         }
       ],
-      "general": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。"
+      "general": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。",
+      "testimony": "账要能对，约要能改，出错之后还要能找到具名的人。若最高权永不交还，今日再漂亮的粮数，也不能替明日的人讨回一句公道。"
     },
     "libing": {
       "name": "李冰",
       "after": 4,
       "office": "治水防疫、基建立信",
-      "portrait": "res://assets/portraits/libing.jpg",
+      "portrait": "res://assets/seven/libing.jpg",
       "opening": "陛下，水路与军路最后都流向人家门前。要治的不只是眼前一处浑水。",
       "rounds": [
         {
@@ -1433,7 +1567,8 @@
           ]
         }
       ],
-      "general": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。"
+      "general": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。",
+      "testimony": "臣治水，不只修渠，也留开闸与停工的办法。天下若成一条不能再改的水道，再精确的流速，也会把后来的人困在其中。"
     },
     "zhugeliang": {
       "name": "诸葛亮",
@@ -1473,7 +1608,8 @@
           ]
         }
       ],
-      "general": "以原始证据拆开授权，再以诸臣分段复核。陛下，最后保留的应是后来者还能自己作答的权利。"
+      "general": "以原始证据拆开授权，再以诸臣分段复核。陛下，最后保留的应是后来者还能自己作答的权利。",
+      "testimony": "陛下，臣请把最高权拆开，凭据由诸臣具名复核，命令容人质疑，也容后来的人撤回。终端可助人望远，不可替天下永远选择。"
     },
     "tanghe": {
       "name": "汤和",
@@ -1482,7 +1618,8 @@
       "portrait": "res://assets/portraits/tanghe.jpg",
       "opening": "星图若只画到归途以外，便不是给人走的路。",
       "rounds": [],
-      "general": "臣记得风带与星位，也记得每条航路都该有一段能回来的路。"
+      "general": "臣记得风带与星位，也记得每条航路都该有一段能回来的路。",
+      "testimony": "臣在海上见过，再亮的星图也不能替一艘真船回信。船要有归途，人要能改航。最后这一玺，请仍留给活着的人作答。"
     }
   },
   "interludes": {
@@ -1579,7 +1716,7 @@
     "antarctica": {
       "title": "南极时间舱 · 两千年回声",
       "region": "南极冰原",
-      "image": "res://assets/hidden/antarctica.jpg",
+      "image": "res://assets/seven/antarctica.jpg",
       "opening": {
         "actor": "terminal",
         "text": "这里不在帝国既定航程内。三份异常记录指向同一时标：2076。舱门里留着的，不是新的疆域，而是我没有主动交给你的那一段来历。"

@@ -1,41 +1,38 @@
-# 《大秦：2076》· 第一道远征诏令
+# 《大秦：2076》· 七关远征
 
-> 参赛队伍：望秦社 · [2026 开源游戏开发大赛（OSGJ）](https://2026gamejam.osgame.org/) · 主题「守·望」
+> 望秦社 · 2026 开源游戏开发大赛（OSGJ） · 主题「守·望」
 
-当前默认体验是[御前演出](docs/CINEMATIC_PRESENCE.md)：人物自然接话，你可以随时打断；亲自查验眼前的凭据，再在御案定令。首幕沿用[雨夜军报](docs/RAIN_NIGHT_AUDIENCE.md)的故事与三种真实后果。
+你是拥有 2076 未来视界的秦始皇。亲自质询群臣、查验凭据、当堂拆穿谎言，再落玺让命令成为现场。
 
-新游戏先进入五幅带配音的连环画序章，交代秦始皇、2076视界与命令的代价，再引入赵明的第一份奏报。可暂停、翻页、跳过、重看和刷新恢复；首幕引导随真实追问推进，详见 [四幕玩法](docs/CINEMATIC_CAMPAIGN.md)。
+当前默认体验按[七关策划大纲](docs/daqin_2076_game_design_outline.md)依次推进：西域与中亚 → 北方草原 → 西亚与北非 → 南亚与大洋 → 欧罗巴 → 美洲 → 悖论核心。通过一关，沙盘插上玄旗，下一块大陆才会开放。
 
-游戏已接入两首生成配乐：序章与朝堂使用《Bronze Decree》，御案与发令使用《Imperial Decree》。点击右上方“音乐”即可单独试听两首并调节音量，设置会保存。切场和循环交叉淡化，旁白、群臣和皇帝开口时音乐自动压低；暂停和静音同时作用于音乐。原始任务与音轨指纹见 [配乐来源](assets/audio/score/provenance.json)。
+图片、人物配音和引擎镜头构成短剧演出，当前不生成或播放视频。沿用两首既有 Suno 配乐，音乐入口可单独试听与调整音量；浏览器长配乐采用流式播放，避免连续切场重复复制整首音频。
 
-## 当前分支：秦始皇的四幕御前奏对
+## 怎么玩
 
-你就是拥有2076视界的秦始皇。从玉门外的捷报、雨季里的病营，到大泽乡的沉默与终端的永久授权，四次奏对会决定谁掌握天下最后一道命令。
+1. 从沙盘进入当前战区，看完或跳过开场，进入奏对。
+2. 点击追问或按 `/` 亲自问话；人物呈上凭据后，必须亲自展开、确认，才算实际查明。每关可使用一次 2076 视界。
+3. 证据足够时举证对质。继续查证，或请合适的随行名臣助攻，解锁金色破局诏令。
+4. 展诏比较四条道路，先检视，再按住御玺约 0.9 秒颁布。短按、松开或失焦会取消，刷新不会替你下令。
+5. 看过战果再回沙盘。前五关各有两轮招贤问答；第二关起可带一位已入幕名臣。条件满足时，蓬莱、大泽乡与南极插曲会在沙盘显现。
 
-- **人物演出与皇帝回应**：写实静态镜头交代君臣关系；衔接对白自然接续，关键选择留给玩家。皇帝会说出选定的回应，臣子再接话；你可以暂停、重听或亲自开口。
-- **奏报可以被查证**：每幕三条追问、已知案卷和一次有限扫描。人物有自己的动机，纸面上的安然不等于人心归附。
-- **诏令才执行**：先展诏、选定承办与代价、检视，再盖玺。自由回复不能改写粮数与疆域，重试或刷新不会重复结算。
-- **四种真正的终局**：明君、暴君、起义与终端夺舍；最后才揭示累计支持曲线和逐幕识人真相。
-- **可联网，也可离线**：MiniMax只组织角色回应，共享Key留服务端。断网、无Key或超时仍可通过本地追问和明确选项完整通关。
-- **进度可恢复**：逐幕扫描、案卷、已检视草案和已执行决定分开保存；标题可继续上次奏对。军粮首章和旧版卡牌仍有独立入口与存档。
+最终按真实选择与阵容结算五种终局，并揭示此前隐藏的民心曲线、命令记录和角色列传。完整实现与边界见[七关玩法说明](docs/SEVEN_CAMPAIGN.md)。3–5 分钟每关、招贤 1.5–2 分钟仍是待真人验证的目标，不由自动化操作推定。
 
-完整剧本事实、四终局路线、AI边界和验收方法见 [docs/CINEMATIC_CAMPAIGN.md](docs/CINEMATIC_CAMPAIGN.md)。人物与剧情为架空演绎，6—10分钟为待真人验证的目标时长。
+## 浏览器与 Windows
 
-上一版“第一道远征诏令”保留在 `scenes/imperial_chapter.tscn`，原卡牌场景为 `scenes/main.tscn`，均可从标题进入。桌面版与浏览器版共用主分支的场景和剧情数据。
+两端共用 `scenes/seven_campaign.tscn`、剧情数据与固定素材。浏览器用于方便试玩；Windows 发行包解压后双击 `QIN2076.exe`，无需安装 Godot 或 Python。`F11` 切换全屏，`Esc` 收起面板或暂停，音乐与演出偏好在设置中调整。
 
-## 旧版卡牌沙盘特色
+固定流程、选项和随包配音可离线游玩。自由问答由 MiniMax 扮演当前人物，网络失败时明确提示并保留本地选项；AI 不执行诏令、不生成证据。密钥只在服务端。Windows 默认关闭联网问答，可在设置中开启。七关进度、音量和演出偏好独立保存；两端各保存在本机，不自动同步。
 
-* **2.5D 咸阳宫第一人称暗黑立体桌景**：玄黑青铜世界沙盘、左侧动态民心青铜鼎火光与烛火火星、高台始皇低耐心猩红威压光晕、右侧赛博 CRT 终端实时荧光读数与鼠标微视差。
-* **拟物扇形实体手牌与全类型演出**：玄黑雕花卡牌框 + 18 位全息名臣立绘 + 3 类外挂定制徽章；支持从 CRT 终端错峰发牌、悬停抬牌、动态战术瞄准弧线、弧形弹道与核聚变玉玺三重冲击波。
-* **初始耐心 12 的卡牌战役**：6 大板块（基础模式总血量 359，战术模式另计）、18 位历史名臣（含彩蛋「汤和」）、12 个跨时空外挂、4 则“历史 × 科技”突发事件、3 大沙盘直点隐藏关（蓬莱仙岛 / 大泽乡暗流 / 南极时间舱）与 3 大结局专属电影 CG + S/A/B/C 史官评级档案。
-* **声音作为玩法信息源**：12 条零版权依赖原创程序合成 WAV 音轨，第三幕自动切入紧凑战鼓 + 电子脉冲，民心跌破 40 时殿外起义战鼓随 `(40 - 民心)` 线性放大。
+开发环境使用 Godot **4.5.1**，打开 `project.godot` 按 `F5`。Windows 源码运行可双击 `run_game.cmd` 并配置 Godot。导出匹配的两端发行包：
 
-## 快速开始与快捷键
+```bash
+python3 tools/build_release.py --output export/seven-preview --label seven-preview
+```
 
-* Windows 本机直接双击 `run_game.cmd` 自动导入资源并运行（支持 `D:\Tools\Godot`、`PATH` 或 `GODOT_EXE` 环境变量）。
-* 或使用 **Godot 4.2+** 打开 `project.godot` 按 `F5` 运行。
-* **御前操作**：点击回应与物件，`/` 亲自开口，`Esc` 收起当前面板或暂停；`Space` 跳过衔接对白。诏令先检视，再按住盖玺约0.9秒正式颁布，松开可取消。明确选项始终由玩家决定。
-* **旧版卡牌快捷键**：`1 / 2 / 3` 选用手牌 · `R` 刷新终端 · `L` 查看机要战录 · `H` 推演简则 · `Esc` 取消瞄准/关闭弹窗；点击沙盘发光点弹出就地进攻牌，双击快速出兵。
+发行工具要求工作区干净，会记录源码提交、引擎版本、文件指纹与 Windows ZIP 校验。构建成功不代替目标平台体验验收。
+
+用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
 
 ## 浏览器试玩（本地 Web 版）
 
@@ -61,38 +58,16 @@ Web 版已打包 Noto 中文与符号字体，来源和 OFL 许可证见 [assets
 
 1. 在 Godot 4 编辑器菜单点击 **项目 → 导出 → Windows Desktop → 导出项目**，即可生成 `export/DaQin_2076_Windows.exe`。
 
-## 运行逻辑验收
-
-首章的行为验收覆盖证据门槛、组合诏令、资源校验、重复执行、存档恢复、三种成功路线、补给失败、违约后果及旧版战术开场：
+## 行为验收
 
 ```bash
-godot --headless --path . -s res://tests/run_chapter_tests.gd
+godot --headless --path . -s res://tests/run_seven_campaign_tests.gd
+godot --headless --path . -s res://tests/run_seven_ui_tests.gd
+python3 -m unittest discover -s tests -p test_seven_dialogue.py
 ```
 
-新四幕规则验收：
-
-```bash
-godot --headless --path . -s res://tests/run_scenario_tests.gd
-godot --headless --path . -s res://tests/run_presence_tests.gd
-godot --headless --path . -s res://tests/run_palace_tests.gd
-godot --headless --path . -s res://tests/run_rain_audience_tests.gd
-godot --headless --path . -s res://tests/run_voice_tests.gd
-godot --headless --path . -s res://tests/run_prologue_tests.gd
-python3 -m unittest discover -s tests -p test_dialogue_proxy.py
-python3 -m unittest discover -s tests -p test_speech_service.py
-```
-
-以下 49 条旧版用例覆盖基础模式；不能据此认为战术模式的争辩、全部羁绊和终端 Boss 已完整验收。
-
-* **方式一（Godot 4 无头模式）**：
-  ```bash
-  godot --headless --path . -s res://tests/run_tests.gd
-  ```
-* **方式二（Python 镜像校验器，不依赖 Godot 环境）**：
-  ```bash
-  python3 tests/verify_logic.py
-  ```
+规则检查与实际浏览器操作分别记录。导出 Windows 后还需要原生界面、保存、输入与音频检查；兼容层运行不等于真实 Windows 电脑验收。
 
 ## 许可与素材来源
 
-项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片、人物配音与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md)、[图片来源](assets/cinematic/provenance.json) 和 [语音来源](assets/voices/provenance.json)。MIT声明不改变另行标明的第三方许可。
+项目代码采用 [MIT](LICENSE)。随包Noto字体继续遵守各自的SIL OFL许可证；AI生成图片、人物配音与既有素材的来源和使用记录见 [docs/AI_LOG.md](docs/AI_LOG.md)、[图片来源](assets/cinematic/provenance.json) 、[语音来源](assets/voices/provenance.json) 和 [七关新素材](assets/seven/provenance.json)。MIT声明不改变另行标明的第三方许可。

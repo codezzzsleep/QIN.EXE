@@ -1,0 +1,79 @@
+{
+  "steppe": {
+    "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+    "speed": 0.98,
+    "pitch": -3,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "merchant": {
+    "voice_id": "Chinese (Mandarin)_Gentleman",
+    "speed": 0.98,
+    "pitch": -2,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "roman": {
+    "voice_id": "Chinese (Mandarin)_Gentleman",
+    "speed": 1.0,
+    "pitch": 1,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "navigator": {
+    "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+    "speed": 0.98,
+    "pitch": -1,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "historian": {
+    "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+    "speed": 0.97,
+    "pitch": -2,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "zhangqian": {
+    "voice_id": "Chinese (Mandarin)_Gentleman",
+    "speed": 0.96,
+    "pitch": -1,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "huoqubing": {
+    "voice_id": "Chinese (Mandarin)_Unrestrained_Young_Man",
+    "speed": 1.04,
+    "pitch": 0,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "baqing": {
+    "voice_id": "female-yujie",
+    "speed": 0.96,
+    "pitch": -1,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "libing": {
+    "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+    "speed": 0.94,
+    "pitch": -3,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "zhugeliang": {
+    "voice_id": "Chinese (Mandarin)_Gentleman",
+    "speed": 0.94,
+    "pitch": -2,
+    "vol": 1,
+    "emotion": "calm"
+  },
+  "tanghe": {
+    "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+    "speed": 0.99,
+    "pitch": -2,
+    "vol": 1,
+    "emotion": "calm"
+  }
+}

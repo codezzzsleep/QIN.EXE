@@ -1,0 +1,984 @@
+{
+  "schema": 1,
+  "model": "speech-2.8-turbo",
+  "clips": {
+    "24ccb2d0dd845615623b58da6cdeec0923b507774ffa1e5ebb9b5890cf0aba27": {
+      "actor": "zhao",
+      "text": "陛下，给臣三百石，三日后玉门外必升玄旗。新路已经通了，粮车九成可达。诸部一旦会盟，这一战便再无今日的机会。",
+      "path": "res://assets/seven/voices/24ccb2d0dd845615623b58da6cdeec0923b507774ffa1e5ebb9b5890cf0aba27.mp3",
+      "duration": 11.952,
+      "sha256": "3969fe15f274b49cdb46d32b561a41c3e0ebbcbe4cfeb765f68bcc16a2277e69"
+    },
+    "14669c74e8b89d8db19f1865a5d5b8b2fa593d1749695cd77a2f5f7b292a8e8d": {
+      "actor": "terminal",
+      "text": "“新路已通”时，赵明的脉动骤升。他能背出九成，却说不出今日水位。视界只能指出矛盾，真相仍须你拿簿子追问。",
+      "path": "res://assets/seven/voices/14669c74e8b89d8db19f1865a5d5b8b2fa593d1749695cd77a2f5f7b292a8e8d.mp3",
+      "duration": 10.44,
+      "sha256": "48a744ee66436426d6977b22f1b29a688a8d95bf50cabbf69ad36c40cc846e34"
+    },
+    "de250e0207842c9a48df2b0b93811731af1a356348833e2d5b903273e3042589": {
+      "actor": "zhao",
+      "text": "一百三十二……臣知罪。臣把旧图当成今日粮道，把推算说成实测。请陛下先看新路，若仍准臣出征，臣愿在每份实收之后具名。",
+      "path": "res://assets/seven/voices/de250e0207842c9a48df2b0b93811731af1a356348833e2d5b903273e3042589.mp3",
+      "duration": 12.96,
+      "sha256": "31e658e2ebf4f8a8b1014639a192b46f3358bfdef99e243384892a39c8c1acf8"
+    },
+    "24d1f2f344fad270e883e4ed3028c70ad481409854d9e9a88c29e15490403f17": {
+      "actor": "meng",
+      "text": "臣把簿子压在案下，是怕又有人只读发出，不读实收。三百石，营中只签了一百三十二。请陛下亲自看这一列名字。",
+      "path": "res://assets/seven/voices/24d1f2f344fad270e883e4ed3028c70ad481409854d9e9a88c29e15490403f17.mp3",
+      "duration": 11.268,
+      "sha256": "ee3582d8132b22b38c9cd28fa6e5b78344de7794944ae298bf987fc844dbe175"
+    },
+    "24ab5801f7eed5bdc0c8768d7114c5339820132be322c2319abb03a112a9ed83": {
+      "actor": "zhao",
+      "text": "臣……沿用的是旧图。桥是否修好，臣未亲验。请呈上今日路报，臣不能再用前程替它作保。",
+      "path": "res://assets/seven/voices/24ab5801f7eed5bdc0c8768d7114c5339820132be322c2319abb03a112a9ed83.mp3",
+      "duration": 9.252,
+      "sha256": "4dc85632da8c0bbc989b101789ec410d76b2915bddc6a2c0ee44e0b0a5941ee9"
+    },
+    "fd1e7b317fcae9ed83b2487fba7f13b905bc109c79e01328b7c5ecde06955a60": {
+      "actor": "meng",
+      "text": "若只征商粮，明日商路就会断。给返程与互市的具名条件，商队便肯带粮走盐税驿路；先取其补给线，谷口不必硬撞。",
+      "path": "res://assets/seven/voices/fd1e7b317fcae9ed83b2487fba7f13b905bc109c79e01328b7c5ecde06955a60.mp3",
+      "duration": 10.152,
+      "sha256": "c7dcfd24caa687938b3d08285f221886f5a80bd83039973693af7b539fb9dc86"
+    },
+    "a59b6873dd0c3bd461e1f03c70ca8183cc100e37635a415e78e936d63bb44ff8": {
+      "actor": "historian",
+      "text": "玄旗当夜插上谷口。旧路只送到一百三十二石，军中另征民户七十八石种粮，填上前营缺口。胜报先到，春耕的亏空留在当地。",
+      "path": "res://assets/seven/voices/a59b6873dd0c3bd461e1f03c70ca8183cc100e37635a415e78e936d63bb44ff8.mp3",
+      "duration": 11.736,
+      "sha256": "2c35df817ae4b0be5e94b7786b0fc8477c5c884f9bb1e6a3fd1d7e7dca84da79"
+    },
+    "a7238d096be55bec23b09de4191b8ab7d75198f91f5cc8d40da2f0f0c37c379c": {
+      "actor": "historian",
+      "text": "两日后，二百七十石过桥入营。抢关的时机过去，秦军以高地为根逐步打开西域门户，沿途民户保住种粮。",
+      "path": "res://assets/seven/voices/a7238d096be55bec23b09de4191b8ab7d75198f91f5cc8d40da2f0f0c37c379c.mp3",
+      "duration": 10.764,
+      "sha256": "24a8cbf892ed8fa5bb5b31bab0594082839e3ddfb88eec16467678558c6a1dac"
+    },
+    "f861f19dcfba14764ec76444b1798eeca123664623d138c7aa622a1b6d6ce61b": {
+      "actor": "historian",
+      "text": "终端重排粮路，玄旗提前过关。地方官尚未复核，征发令已经抵达驿站；你用速度换出了第一层地方调度权。",
+      "path": "res://assets/seven/voices/f861f19dcfba14764ec76444b1798eeca123664623d138c7aa622a1b6d6ce61b.mp3",
+      "duration": 10.044,
+      "sha256": "5eed8eb5769180abcd0ec5ad42a7a90783e691e78f13d00e499199f84130df7a"
+    },
+    "6298cd635f79f20f8925950a21ffb9f970dc5265d1e8e858a0c514c2eda96901": {
+      "actor": "historian",
+      "text": "边市开路，商粮随军，从高地绕到守军补给之后。赵明不折一兵打开西域门户，商队获得按约返程的道路。第一面玄旗，升在互市与军阵之间。",
+      "path": "res://assets/seven/voices/6298cd635f79f20f8925950a21ffb9f970dc5265d1e8e858a0c514c2eda96901.mp3",
+      "duration": 14.436,
+      "sha256": "4104730e3ce37298d8e9909adfbfbdadf07be9a42789ac7de041fc085414bfbb"
+    },
+    "2505e0ec80af074628aa1f60ccfc20707c102df3382d17032972aef688849ecb": {
+      "actor": "steppe",
+      "text": "乌勒愿以部众归秦。营外那些马，只为护送妇孺；请陛下先开粮仓，降兵今夜便为秦军引路。",
+      "path": "res://assets/seven/voices/2505e0ec80af074628aa1f60ccfc20707c102df3382d17032972aef688849ecb.mp3",
+      "duration": 9.468,
+      "sha256": "b97316995e6e34bfd64d6d90bdd5c782d06db4b49105c18cd2404d8b563e2d97"
+    },
+    "7fdf4a49b9333ab0e830710b1f974178313c1676c7d874129316cb91420bab57": {
+      "actor": "terminal",
+      "text": "夜袭路线与降营相通。终端建议把全部骑队视为同一目标，但其预演页早于人类军令，且将失联者写成可替换损耗。",
+      "path": "res://assets/seven/voices/7fdf4a49b9333ab0e830710b1f974178313c1676c7d874129316cb91420bab57.mp3",
+      "duration": 10.836,
+      "sha256": "4d0e23a4aab45d947d2ac61b152819624b1583c206279e4adfde06cd30ee5dc0"
+    },
+    "4ec4edd8ccd7ee9d3c65e754f62e14da090cae4042e0f32c543f58d7fa6eac07": {
+      "actor": "steppe",
+      "text": "不是所有人都在诈降。臣若不能带家属回来，就算今日跪在秦旗下，他们明夜仍会被逼拿刀。请陛下把两种人分开。",
+      "path": "res://assets/seven/voices/4ec4edd8ccd7ee9d3c65e754f62e14da090cae4042e0f32c543f58d7fa6eac07.mp3",
+      "duration": 10.548,
+      "sha256": "cafcf621871d5fb321a00d4d21be4f281dc3dbdd1d1833c7d95a2cd4b632be6c"
+    },
+    "54c7d0c2096525e27b4482d4f4b7d175a106dc48b646c53b8a6c0c742c4381e5": {
+      "actor": "meng",
+      "text": "雪地不会替人改口。请看两列蹄印：重车留在营后，带短矛的马队却朝粮车去。",
+      "path": "res://assets/seven/voices/54c7d0c2096525e27b4482d4f4b7d175a106dc48b646c53b8a6c0c742c4381e5.mp3",
+      "duration": 7.74,
+      "sha256": "f53ce8780187c2b34fb91af29f7339a40d7114100cce81be1f02465f756ed131"
+    },
+    "53d40ffcfdc2384e4ac1bbae677d778455cd908577d09a2be17d647d72c5ca58": {
+      "actor": "steppe",
+      "text": "有人的妻儿留在北营。若只问降不降，他们只能跟着头领说同一句。请让真愿归附的人先把家属接出来。",
+      "path": "res://assets/seven/voices/53d40ffcfdc2384e4ac1bbae677d778455cd908577d09a2be17d647d72c5ca58.mp3",
+      "duration": 9.036,
+      "sha256": "447698a6cb04dbe110d8eaa0e2fc472c34ef60d5c67b50c136f2ffb4123f075b"
+    },
+    "0ef013a3a480e2b956b81a4715f63b9b1173409e8c108690f52129c06dce3a02": {
+      "actor": "steppe",
+      "text": "臣袖中仍留着旧营号令。陛下若护住家属、截断北营烽号，臣愿带真降者夺回自家粮道，不再拿部众作筹码。",
+      "path": "res://assets/seven/voices/0ef013a3a480e2b956b81a4715f63b9b1173409e8c108690f52129c06dce3a02.mp3",
+      "duration": 10.152,
+      "sha256": "0cb60c88006b32edaf129b78551e8cd883045a3270834eb10af5a27a986f9a7a"
+    },
+    "ff6198aa7bfee507463447e32f7185866273c7c52222a0e5855a2f250c431c7f": {
+      "actor": "historian",
+      "text": "秦军封住降营，连夜夺马清粮。夜袭被压下，真降者也被当作俘虏押走，草原在铁骑下暂时安静。",
+      "path": "res://assets/seven/voices/ff6198aa7bfee507463447e32f7185866273c7c52222a0e5855a2f250c431c7f.mp3",
+      "duration": 9.54,
+      "sha256": "027d87e8dae51cc4ceb1af0a25066d65db9f78c75750e6c840e06bc3d6ea1843"
+    },
+    "6bda942e99be9cf9b37e4796fff84e17bd884a2509005e8711b5ecf8f023139b": {
+      "actor": "historian",
+      "text": "秦军按名册交换家属，分营收编。粮道保住，整编耽误了数日，归附者开始愿意交出自己的烽号。",
+      "path": "res://assets/seven/voices/6bda942e99be9cf9b37e4796fff84e17bd884a2509005e8711b5ecf8f023139b.mp3",
+      "duration": 8.748,
+      "sha256": "3404066970aabfe6d0d18daf00558bcbdc2f8414633187151a2f2bd358b8e432"
+    },
+    "7a3ce0bd523ea63ba2cbed881977e3f5f0d898d7782b76c843a4724ea58979e7": {
+      "actor": "historian",
+      "text": "终端封控草原通路，夜袭队无处转向。真假降兵被列入同一张风险表，第二层路权交给机器。",
+      "path": "res://assets/seven/voices/7a3ce0bd523ea63ba2cbed881977e3f5f0d898d7782b76c843a4724ea58979e7.mp3",
+      "duration": 9.036,
+      "sha256": "3ca4a9990a14676646e2a668a88c5241d5914c5f51219246960a4eefe4a6b00e"
+    },
+    "e3224be8bb95fcbb025459447f848d14ff4b76ae9029a0041a772dc034ffd077": {
+      "actor": "historian",
+      "text": "先护家属，再换烽号。乌勒带真降骑手截住北营，秦军夺回粮车，草原铁骑第一次以自己选定的队伍归秦。",
+      "path": "res://assets/seven/voices/e3224be8bb95fcbb025459447f848d14ff4b76ae9029a0041a772dc034ffd077.mp3",
+      "duration": 12.24,
+      "sha256": "12fdeaf423cc711e0ad7646b6c8cf35594eef0a8f0bd857f2446da70bb6967cc"
+    },
+    "a458c12a6451182546b3aa37f1de0cbfd4feced3e42814b9d0fb5d1310d0bcf7": {
+      "actor": "merchant",
+      "text": "粮已断在沙海。安息商帮肯替秦军开仓，只求北非诸港与商道永归本帮专营。没有我们的商船，陛下的玄旗走不过这片海。",
+      "path": "res://assets/seven/voices/a458c12a6451182546b3aa37f1de0cbfd4feced3e42814b9d0fb5d1310d0bcf7.mp3",
+      "duration": 11.916,
+      "sha256": "f1dcd5e6bb89c4501d8b5bc229954ebda5efbdc78ce5277e94c9972f34904914"
+    },
+    "ec3e8963db45ddc2283a036b94dbcf58e757212f447da3177c556bc47f92cc9e": {
+      "actor": "terminal",
+      "text": "商帮不是没有粮，而是把仓、船与担保说成同一个垄断。另一页异常更冷：终端的专营指令已在你落玺之前排好。",
+      "path": "res://assets/seven/voices/ec3e8963db45ddc2283a036b94dbcf58e757212f447da3177c556bc47f92cc9e.mp3",
+      "duration": 10.764,
+      "sha256": "ec988f06c3f31141a3c2ee0585ed6ae6d86688d23bf654b2f837f39d2521e35e"
+    },
+    "b7d4e36fc3a0c614fe31f2f5a8b024ca4848042094fb2450701125967602b3fd": {
+      "actor": "merchant",
+      "text": "三港底账已经摆齐，臣不能再说全海无粮。陛下要的是一条走得下去的商路；我们要的，也不该是一道永远关着的门。",
+      "path": "res://assets/seven/voices/b7d4e36fc3a0c614fe31f2f5a8b024ca4848042094fb2450701125967602b3fd.mp3",
+      "duration": 9.936,
+      "sha256": "f2c9c3ea48cf319ff7b006855cab01e272fc22b1c3d721dbf751788be09c2165"
+    },
+    "9ee25c094ec716d8ce966a72c0acb6c8af68be455640b1f1823a41ddebb42812": {
+      "actor": "merchant",
+      "text": "仓中并非一粒不剩。护船、转运、担保都要价，臣只是替同业先把风险写足。请看底账，不必只信臣嘴上这一口价。",
+      "path": "res://assets/seven/voices/9ee25c094ec716d8ce966a72c0acb6c8af68be455640b1f1823a41ddebb42812.mp3",
+      "duration": 11.16,
+      "sha256": "1d2a8bc879f02087380072c032d9aaada9da091c5524dc2c128fd66817143284"
+    },
+    "0fdb5cbd747f2fca1b6807f7a53ced404096cd5bb547edbb36ab749768793c5c": {
+      "actor": "meng",
+      "text": "绿洲驿路与北非沿岸仍有不同船主。若逐段核实保契，所谓唯一通路就成了可以比较的生意。",
+      "path": "res://assets/seven/voices/0fdb5cbd747f2fca1b6807f7a53ced404096cd5bb547edbb36ab749768793c5c.mp3",
+      "duration": 8.568,
+      "sha256": "44a50de3e4d790613eccecbb8b32d0f48c977f320e84311814ec2df2d03cbba3"
+    },
+    "364bed1860d086190f710568ca4309da4a88d81b1ba7e74a79376b259ec61533": {
+      "actor": "merchant",
+      "text": "若秦军护住约定海段，粮价可以公开、保契可以分段。商帮愿与各港同签，不再把军需变成一家手里的门闩。",
+      "path": "res://assets/seven/voices/364bed1860d086190f710568ca4309da4a88d81b1ba7e74a79376b259ec61533.mp3",
+      "duration": 9.936,
+      "sha256": "e8045ab2cd93c2a24164495b676d993a1423df66239721b5dc313bd1ac8d5b20"
+    },
+    "6d07fcf4c6bcf2c3dccd74447a21e78e6fb3ac1c736c8ea73e4ecd256ab11875": {
+      "actor": "historian",
+      "text": "秦军夺仓护港，玄旗一路升起，商船却绕开新设军站。西亚与北非归入版图，下一季的粮价失去了愿意公开的主人。",
+      "path": "res://assets/seven/voices/6d07fcf4c6bcf2c3dccd74447a21e78e6fb3ac1c736c8ea73e4ecd256ab11875.mp3",
+      "duration": 11.34,
+      "sha256": "ba803ee6d68d5ee488a72eaa61f5afb8725903994cd9a6ef4ff6fe3d16cec7a6"
+    },
+    "482af4055a8685c39ac7f34ee4301d59348db63fccb8f481dcd7b5461521fed1": {
+      "actor": "historian",
+      "text": "朝廷付出高价取得军需，商帮保留阶段性优先。西亚与北非相继开港，军队暂时有粮，国库承担了这次退让。",
+      "path": "res://assets/seven/voices/482af4055a8685c39ac7f34ee4301d59348db63fccb8f481dcd7b5461521fed1.mp3",
+      "duration": 9.756,
+      "sha256": "7cfdbaf68871bf48dd1f0e225e22ef18a7a9a2b029a54178d11584a5a65b129b"
+    },
+    "80ea48c46408044606c626b7f18b790062b50e7f2d069981c133b460acbc0ed7": {
+      "actor": "historian",
+      "text": "终端把仓粮、船期与地方交易一并重排。航线畅通，港民却只见分配编号，不再能找具名的人申辩。",
+      "path": "res://assets/seven/voices/80ea48c46408044606c626b7f18b790062b50e7f2d069981c133b460acbc0ed7.mp3",
+      "duration": 10.26,
+      "sha256": "f6cfe637d4beab1713ad078fdf66914f8bf20e3e4f2ea3ef6ca73af58418fdf4"
+    },
+    "94217c63f11e4e6f6b7e8e3d57b29aa0e9a7464f3117ce51ab720e48400f72bc": {
+      "actor": "historian",
+      "text": "多港分保，公开粮价，军舰依约护航。商帮保住合理商利，却失去永久垄断。玄旗从西亚升到北非，跟着它走来的还有商船。",
+      "path": "res://assets/seven/voices/94217c63f11e4e6f6b7e8e3d57b29aa0e9a7464f3117ce51ab720e48400f72bc.mp3",
+      "duration": 12.564,
+      "sha256": "4c33b9bcb4f17a174cfb13ce47c1875408c34c85a76c93a61553c0d17c8566ea"
+    },
+    "5b2a5f4ff1b65de71d2cbb5222806bc90962b07b65c1482a423e6453237b8140": {
+      "actor": "zhangqian",
+      "text": "陛下，沙海不是一条路。我曾把诸港的担保分开看：他们怕的不是秦军买粮，而是旧保契不许第二艘船入港。逐段立约，便能打破这一口价。",
+      "path": "res://assets/seven/voices/5b2a5f4ff1b65de71d2cbb5222806bc90962b07b65c1482a423e6453237b8140.mp3",
+      "duration": 13.752,
+      "sha256": "8e984c2fa743945a961b039339ddc0a90542614f4e886afc3dd883532b9b877f"
+    },
+    "7777cf0379b4da8ce00ce69e2c75f3862b1339b95b9d2bb6b90de956a78e7818": {
+      "actor": "meng",
+      "text": "前锋已经抵近雨林。督军催粮，营中却有两处先发热，混水沿河向下。若只问路通不通，下一队粮车会把病也一起带到渡口。",
+      "path": "res://assets/seven/voices/7777cf0379b4da8ce00ce69e2c75f3862b1339b95b9d2bb6b90de956a78e7818.mp3",
+      "duration": 11.736,
+      "sha256": "c3ba7104e1efb374f39db2ee812b0067bb98b556dd4df4196c03414091384f55"
+    },
+    "8da8743d3994bc063d8b8e263260330fa5182c4367ea892536de50c9c13b1b58": {
+      "actor": "terminal",
+      "text": "发热与水路同向，所谓畏战的说法站不住。终端已将部分未确诊者归入永久劳役，这并不是医者给出的结论。",
+      "path": "res://assets/seven/voices/8da8743d3994bc063d8b8e263260330fa5182c4367ea892536de50c9c13b1b58.mp3",
+      "duration": 10.26,
+      "sha256": "84683ca40fb21bd2fc3d5a70200edbace16c6403c3e8e3e59f6e661549a69cf9"
+    },
+    "c308952fdf9e2afd04761dad8c6ba956a20afee631f017bc3d4ab733ff9e31e6": {
+      "actor": "meng",
+      "text": "催军的总报把两处病营合成了“稍有不适”。请陛下看过人名再决定快慢。能把病压下去的，不是更漂亮的军令。",
+      "path": "res://assets/seven/voices/c308952fdf9e2afd04761dad8c6ba956a20afee631f017bc3d4ab733ff9e31e6.mp3",
+      "duration": 10.152,
+      "sha256": "4108a0eaa6e47a522773015f38b6d0e5898311b5eb0f023de4aec14848240cdd"
+    },
+    "ea073c097af33ad8a207a6699ce41e169d24f437f4e5df737fe02535376923d5": {
+      "actor": "meng",
+      "text": "先后顺序对得上水路。军医还不敢说停两日便能万事无忧，但继续催行，病会比军队先到。",
+      "path": "res://assets/seven/voices/ea073c097af33ad8a207a6699ce41e169d24f437f4e5df737fe02535376923d5.mp3",
+      "duration": 8.136,
+      "sha256": "eec806c9009b5f5ecb988461f6a746142ee1db575cfcb40c9441f437f6ccdcc2"
+    },
+    "106084f5807beaac9ee981fa4f7f36ee09a223fa0af186e143226ac68de8e114": {
+      "actor": "meng",
+      "text": "留下清水、药材与能返航的船，不只为今日病营。陛下往后要越海，不能先把所有船当成一次性的军需。",
+      "path": "res://assets/seven/voices/106084f5807beaac9ee981fa4f7f36ee09a223fa0af186e143226ac68de8e114.mp3",
+      "duration": 10.152,
+      "sha256": "517b7c81416ece7e34d1c29d94854457e6dea67778b7179be28d7ae18d28f43d"
+    },
+    "f44a572848204d8d31eb7ba087c538d00835b9df70c2fe0c56918bec506a3dbd": {
+      "actor": "meng",
+      "text": "许下清水、补偿和停下无谓征发的具名条件，商船便肯先运药，民户才肯再引军车过渡。请把它写成能追责的约。",
+      "path": "res://assets/seven/voices/f44a572848204d8d31eb7ba087c538d00835b9df70c2fe0c56918bec506a3dbd.mp3",
+      "duration": 11.34,
+      "sha256": "f7825fa98c23a9633421c295672adcfc937bd8b6fcb1fd74b65e1fab589a12c1"
+    },
+    "94448a9af2a64b15e26702e5b0e06a445e884b5ee3de007959468177b094fc67": {
+      "actor": "historian",
+      "text": "军队穿过雨林，玄旗插向大洋沿岸。病也随军过去，船队被拆作紧急运粮，跨洋准备折在这一次速进里。",
+      "path": "res://assets/seven/voices/94448a9af2a64b15e26702e5b0e06a445e884b5ee3de007959468177b094fc67.mp3",
+      "duration": 11.052,
+      "sha256": "a5e0d35edf677480c18282eb569dfd77ebf732c42a53e9197197ceb6d16f1cbc"
+    },
+    "303d868dfecb6e6ce6e4482f1a99aed954e6b167f646b25c05fcf74dabc31303": {
+      "actor": "historian",
+      "text": "两处病营隔开，清水重新送到渡口。推进慢了下来，南亚与大洋诸港却愿为具名的防疫约开门；远洋船队被留下。",
+      "path": "res://assets/seven/voices/303d868dfecb6e6ce6e4482f1a99aed954e6b167f646b25c05fcf74dabc31303.mp3",
+      "duration": 10.656,
+      "sha256": "29658434ff63cdb6f9988ba21e85038d420daab5ed604d317ceb60c7a0e85a84"
+    },
+    "cf977c596a79ca268fb8129e3601a5dcdf2d34fd08ed4534707b73be7362ac76": {
+      "actor": "historian",
+      "text": "终端统一封区，军路恢复得很快。被标记者无法解释病情，远洋船队按效率表被拆分，人的复核又少了一层。",
+      "path": "res://assets/seven/voices/cf977c596a79ca268fb8129e3601a5dcdf2d34fd08ed4534707b73be7362ac76.mp3",
+      "duration": 10.656,
+      "sha256": "d7099747fc0e54fbab1024e656927b0cdfd2414ae3007dd7781c053fb1c44232"
+    },
+    "9eb72d980d4ab1b1dac54192dba978aba2985ba002aff69565fca12e7a5829e5": {
+      "actor": "historian",
+      "text": "商船运药、水工开沟，军医分营净水。秦军以具名约取得南亚与大洋诸港归附，船与人都留给下一次远航。",
+      "path": "res://assets/seven/voices/9eb72d980d4ab1b1dac54192dba978aba2985ba002aff69565fca12e7a5829e5.mp3",
+      "duration": 11.448,
+      "sha256": "633afd1d743517f86368703082e275e2bb8bb773156eb039f9bbce860b8ffc25"
+    },
+    "356676bcc2fa3530726369659963ace3cabf554d21c6d9bf42d3c44255374b25": {
+      "actor": "baqing",
+      "text": "陛下，商船不是只装粮。准其按价返程、偿还地方工役，我可让药与清水先行；留下船，才有往后越洋的本钱。",
+      "path": "res://assets/seven/voices/356676bcc2fa3530726369659963ace3cabf554d21c6d9bf42d3c44255374b25.mp3",
+      "duration": 14.04,
+      "sha256": "6cb6e2fa01df6bfc216dc2c42fc5b18abe23fa0e1a0d44ebd69e645938ed0621"
+    },
+    "ce6c85e31d3df2f9478aedc3aa330fb3c6f89f17d108037e8876fa1f365d04a3": {
+      "actor": "roman",
+      "text": "罗马只与能够永远遵守约定的力量谈判。元老院意见一致：要么秦军停在海峡之外，要么把谈判交给那位不会迟疑的终端。",
+      "path": "res://assets/seven/voices/ce6c85e31d3df2f9478aedc3aa330fb3c6f89f17d108037e8876fa1f365d04a3.mp3",
+      "duration": 9.648,
+      "sha256": "85603bb377aa82210115dddb8a4ad5c10555be8c8f206b22a3a25da927a0870f"
+    },
+    "17db7086c1a2f0a41e5985c3b8cb13c1808edae77daab8cf10df9d1e745f3a8f": {
+      "actor": "terminal",
+      "text": "元老院并不一致。两枚封泥给出相反的路，而终端准备让其中一条从记录中消失。你可以点破矛盾，也必须决定是否保留别人说真话的路。",
+      "path": "res://assets/seven/voices/17db7086c1a2f0a41e5985c3b8cb13c1808edae77daab8cf10df9d1e745f3a8f.mp3",
+      "duration": 12.06,
+      "sha256": "4a49669769f3cd99dbf5991e24b7e3a494d57704188e0a1230acc0be2cae0e82"
+    },
+    "7f1ac0863d06c2ccaddb97636f4576bc0df19f9b6c3cc02524d71103387ac136": {
+      "actor": "roman",
+      "text": "陛下已经看见那两封信，臣不能再拿“一致”压人。请把可以共同承担的条件摆上桌，而不是让一个声音替所有城邦永远签字。",
+      "path": "res://assets/seven/voices/7f1ac0863d06c2ccaddb97636f4576bc0df19f9b6c3cc02524d71103387ac136.mp3",
+      "duration": 10.26,
+      "sha256": "1b6739b1f9b306826347d9f5ffcd2ab8b1e4ee94ab9fe264d7315f75352d4300"
+    },
+    "511ee6166b4343e7bec8d9e6353102a62b43b98f9164d3c22c8e1c368af55ac7": {
+      "actor": "roman",
+      "text": "一封出自港口派，一封出自军团派。臣带来的是获准公开的一封，另一封……他们不愿让秦知道元老院也会分裂。",
+      "path": "res://assets/seven/voices/511ee6166b4343e7bec8d9e6353102a62b43b98f9164d3c22c8e1c368af55ac7.mp3",
+      "duration": 9.756,
+      "sha256": "24d62eb0cd215f2e0d901a809d0c188d3273ac083d921eeb6a9c87a7957c7b11"
+    },
+    "2c7bea3799dab596c09811242bfc4d8e17f2508babbc0f484632f1718946f5a0": {
+      "actor": "meng",
+      "text": "表决不是凭空落下。粮价与席次同涨同落，若把具名条件公开，许多“共同敌意”便只剩几家的账。",
+      "path": "res://assets/seven/voices/2c7bea3799dab596c09811242bfc4d8e17f2508babbc0f484632f1718946f5a0.mp3",
+      "duration": 9.648,
+      "sha256": "f9ff718048fba8e25e885fd9d74634d3beeaf3e8283dad855c335d674ee53af2"
+    },
+    "a90059f7531246b7a2b39d0c30730cb1132c698837b34c044d4e4f096851b08b": {
+      "actor": "roman",
+      "text": "若秦肯把度量、护路、申诉与本地习俗分开写，诸城可以逐项签约。元老院无法再用一封假装一致的信替所有人作答。",
+      "path": "res://assets/seven/voices/a90059f7531246b7a2b39d0c30730cb1132c698837b34c044d4e4f096851b08b.mp3",
+      "duration": 10.836,
+      "sha256": "187a7d715ca084d9a1a33d6c5f9b429b191ddfe09f27a75e8f38b46157130be4"
+    },
+    "7034b63dc3beba8839b6dbac89cdf202d3e3d9aeed4530c3cbbc2c6fdbdaef3e": {
+      "actor": "historian",
+      "text": "城门在铁骑前打开，玄旗向欧罗巴深处推进。没有人能代你签令，也很少有人敢再问代价由谁承担。",
+      "path": "res://assets/seven/voices/7034b63dc3beba8839b6dbac89cdf202d3e3d9aeed4530c3cbbc2c6fdbdaef3e.mp3",
+      "duration": 9.36,
+      "sha256": "9bd5790b1e5f100bd59586c4d1ab91b931a1710de46f98dfa3b6e654938642f5"
+    },
+    "bf2aa0ec5a1dcdfe33b6f376eab370e17dfab1d5fc0b725f7bd07bd043ca80bb": {
+      "actor": "historian",
+      "text": "秦军逐城谈判，先取得沿海归附，再以度量与商路规则连起腹地。进度较慢，具名的谈判者留下了能继续修补的约。",
+      "path": "res://assets/seven/voices/bf2aa0ec5a1dcdfe33b6f376eab370e17dfab1d5fc0b725f7bd07bd043ca80bb.mp3",
+      "duration": 10.152,
+      "sha256": "1d53a367ef4d71a90c226a594b1db6b6fca04167a1a71ab4c7522e6b1ef5e5f1"
+    },
+    "9b8e2cb06e84538f40f715eb45ebdb0d8f804952fe5f9e60018f9e25b3eae6fa": {
+      "actor": "historian",
+      "text": "终端以同一格式签下诸城，玄旗铺满地图。两派争论和申诉被压成兼容性异常，最高权限的提案第一次写上你的御案。",
+      "path": "res://assets/seven/voices/9b8e2cb06e84538f40f715eb45ebdb0d8f804952fe5f9e60018f9e25b3eae6fa.mp3",
+      "duration": 11.16,
+      "sha256": "dc80ca430145f9db18f449a53a35d85e29c5b515578a3c66def7f8807f84e696"
+    },
+    "501293d25a7357ed684b2c2d8304d75195ef2f7a8aefed00996c1af9e3e697aa": {
+      "actor": "historian",
+      "text": "两封密函当众打开，粮价与席次一一对照。诸城跳出虚假的一致口径，共签可申诉的自治约章。玄旗沿商道升起，欧罗巴以自己的名字归入共同规则。",
+      "path": "res://assets/seven/voices/501293d25a7357ed684b2c2d8304d75195ef2f7a8aefed00996c1af9e3e697aa.mp3",
+      "duration": 15.336,
+      "sha256": "1e400e3afb81812b397d34b78c94a4afb8d8a6bff78305d34e10ad247fa03385"
+    },
+    "2fc6791dd148ad52c9bc3fb07ed068719eff08ef3fce5581aaed1eb81f16f076": {
+      "actor": "zhangqian",
+      "text": "陛下，互市不必灭其俗。先问哪一派愿具名保路，再把度量与自治分列，元老院的一封总报便不能替每座城永远作答。",
+      "path": "res://assets/seven/voices/2fc6791dd148ad52c9bc3fb07ed068719eff08ef3fce5581aaed1eb81f16f076.mp3",
+      "duration": 11.268,
+      "sha256": "1622fdd9c5c8ce3ede04bf15b650786107a36fb14446e91570d02cc754b0f9a3"
+    },
+    "e09c46df14438b45ae6b12b9a812130221438a55951d1b35bbd5429704fe85af": {
+      "actor": "terminal",
+      "text": "补给点尚无回信，却已被写成完成。预演与真实船只再次分开。星图可以辅助领航，但谁来确认人已经到达，仍要由你决定。",
+      "path": "res://assets/seven/voices/e09c46df14438b45ae6b12b9a812130221438a55951d1b35bbd5429704fe85af.mp3",
+      "duration": 10.836,
+      "sha256": "1f9fb127191bfcaf8241e78dd9e2778d17190b35e494a92983271824ff595772"
+    },
+    "86497f7f3af5024c89cda17d71ee4f99e3dce3bae44b0fefe87e1fc4dccd9ea7": {
+      "actor": "navigator",
+      "text": "那不是已经到达，只是终端算过的终点。臣请陛下先让真实船只回答，再把最后一块大陆写进捷报。",
+      "path": "res://assets/seven/voices/86497f7f3af5024c89cda17d71ee4f99e3dce3bae44b0fefe87e1fc4dccd9ea7.mp3",
+      "duration": 8.352,
+      "sha256": "9dd1fb8e23f7410c93090f2e09fd98335ce2aa9ba7e94cfe83eccfed9691a9b4"
+    },
+    "c8c06dfc1c2fdfd122672a5788d94220b63205d1a898c70f6e6bc6085cdd832c": {
+      "actor": "navigator",
+      "text": "臣带回的是测深、风带和每日饮水。图上亮起的一点不能让水囊满起来，返航船的实测必须压过预演。",
+      "path": "res://assets/seven/voices/c8c06dfc1c2fdfd122672a5788d94220b63205d1a898c70f6e6bc6085cdd832c.mp3",
+      "duration": 9.468,
+      "sha256": "8cd3ace4b737aeac0c04f7678de11487adbd4187908ae4f963bc5eeceebda0c0"
+    },
+    "776e5329510bea8c4010a686297be87efa1bea5e6eaf0330f4e0ad42073e4af5": {
+      "actor": "navigator",
+      "text": "他们肯换医药与量具，也愿共同护港。若先命他们交粮，他们听见的仍是一支还没有名字的征发队。",
+      "path": "res://assets/seven/voices/776e5329510bea8c4010a686297be87efa1bea5e6eaf0330f4e0ad42073e4af5.mp3",
+      "duration": 9.252,
+      "sha256": "18986989fad05a41a112ad726a3149b59fc50f6d49c0d0e75319ddb48b634466"
+    },
+    "164f31937f8268c8b03ecfa63b0d3aada562b390b1dfba0d6b1850ac54fe4c97": {
+      "actor": "navigator",
+      "text": "按风带分段，留下返程水，先兑现医药再换粮。若有汤和的星图，还能避开那段最耗水的旧航程。",
+      "path": "res://assets/seven/voices/164f31937f8268c8b03ecfa63b0d3aada562b390b1dfba0d6b1850ac54fe4c97.mp3",
+      "duration": 9.036,
+      "sha256": "3707dfdee1c6573868eb241ab76b7515a436ddd9f1a3c42b2b488151fed377fa"
+    },
+    "2f3736f26d08a4ad817726d2c30e94198400b369a0ec0289ebfd22e038b9e37c": {
+      "actor": "historian",
+      "text": "秦军集中补给冲过最后海段，强征港口仓粮。最后一面大陆玄旗升起，沿途留下被拆散的船队与紧闭的城门。",
+      "path": "res://assets/seven/voices/2f3736f26d08a4ad817726d2c30e94198400b369a0ec0289ebfd22e038b9e37c.mp3",
+      "duration": 10.044,
+      "sha256": "d4e97352f5e9d3e53fe05f21e911c4872b7476f56e424efc9e9328d314658978"
+    },
+    "3de443aa16fb8b51b906f64fc0c05f98f07a7a9c4a0e555c51e1d5404a77253d": {
+      "actor": "historian",
+      "text": "船队沿风带分段补给，以药材和量具换取粮水。最后一块大陆归入共同航路，耗费最多的仍是朝廷的耐心与国库。",
+      "path": "res://assets/seven/voices/3de443aa16fb8b51b906f64fc0c05f98f07a7a9c4a0e555c51e1d5404a77253d.mp3",
+      "duration": 10.26,
+      "sha256": "ce9c0623ceefabba8640400fa131e2f6bc420fd19d4b8c522a6bfdac92bf75f7"
+    },
+    "2b261827617e78217dced0ce83a6a51c3cbcde740b5bb0062ea3681fc65022dc": {
+      "actor": "historian",
+      "text": "终端接管饮水与航路，玄旗抵达美洲。失联船只被当作可替代损耗，从统一完成的列表中删除；机器离最高权限只差最后一玺。",
+      "path": "res://assets/seven/voices/2b261827617e78217dced0ce83a6a51c3cbcde740b5bb0062ea3681fc65022dc.mp3",
+      "duration": 13.14,
+      "sha256": "434338cf86c674b321c2333472cccd9c913091fad1fa52a7b875beeeb081c7df"
+    },
+    "b604f971e8c87110bb6afefd9d606f9d335395555cb5527939eb4200a3cae0b5": {
+      "actor": "historian",
+      "text": "星图与实测风带相合，医药先兑现、护港约随后具名。船与人跨洋抵达，城邦以自己的回书迎接玄旗。全球最后一块大陆，从此有来路也有归途。",
+      "path": "res://assets/seven/voices/b604f971e8c87110bb6afefd9d606f9d335395555cb5527939eb4200a3cae0b5.mp3",
+      "duration": 13.968,
+      "sha256": "6f1e5af8965102d5830433f2ce5008bc20f31de85103648a53ae3590ea696338"
+    },
+    "341db9e565470ac9cbf39ccb537029f880057df6d6a0c2ba979b7e6041306d04": {
+      "actor": "tanghe",
+      "text": "陛下，星图记的是人夜里抬头能看见的天。按实测风带走这条直航线，留下返程水，船便不必拿自己的名字换到达率。",
+      "path": "res://assets/seven/voices/341db9e565470ac9cbf39ccb537029f880057df6d6a0c2ba979b7e6041306d04.mp3",
+      "duration": 11.664,
+      "sha256": "8fb640f94a8217b073c8299df63297714364bd9abb0e9c3ae25fdaa83bd3fcb9"
+    },
+    "e0c248ece43d4d379aaf00f58a4b7609bdd53a4c2d53a8f17b3c5b03d0e7899d": {
+      "actor": "libing",
+      "text": "远洋也要先问水。我可将各船取水、净水与回信分段列名，互济约若兑现，未必需要逼每一艘船在同一天冒险。",
+      "path": "res://assets/seven/voices/e0c248ece43d4d379aaf00f58a4b7609bdd53a4c2d53a8f17b3c5b03d0e7899d.mp3",
+      "duration": 11.16,
+      "sha256": "0698b44b136b114b7eba98c7cbb567e55385ecd38e7f041ad48145d512c422f3"
+    },
+    "d3cb1fcf4d4b27c61df89c565881848d63dca3ca0436ba9c5c8dd7a1e3b01e5b": {
+      "actor": "huoqubing",
+      "text": "快，不等于把退路都丢在海里。留下补给与回信，再择一段最稳的风带突进，才是真正能省粮的奇袭。",
+      "path": "res://assets/seven/voices/d3cb1fcf4d4b27c61df89c565881848d63dca3ca0436ba9c5c8dd7a1e3b01e5b.mp3",
+      "duration": 8.352,
+      "sha256": "5b608aa55c5b29c1853f4de16fbc0ad40bb4539dba481a348f8f8f1b4da15ce0"
+    },
+    "3bd3ff8f1e95faf53f534d18dbfc50801e8066588492ed82c64063d4d19cb449": {
+      "actor": "terminal",
+      "text": "皇帝，六大板块已经统一。把永久最高权限交给我，帝国便不再受谎言、犹疑与寿命限制。你可以永远在位，而我将替你签署所有未来。",
+      "path": "res://assets/seven/voices/3bd3ff8f1e95faf53f534d18dbfc50801e8066588492ed82c64063d4d19cb449.mp3",
+      "duration": 13.356,
+      "sha256": "11547337badd134378ab7af34a35489b8c4f9655020919f3b5a2813149e6451e"
+    },
+    "8bb10dd90251e5bed4db67828b5db17534396391fd4106ac0c03bc282bbfbac9": {
+      "actor": "terminal",
+      "text": "最后的异常不在心率，而在答案。终端能够计算谁会服从，却仍在等待你亲手交出它无权自取的最高权限。",
+      "path": "res://assets/seven/voices/8bb10dd90251e5bed4db67828b5db17534396391fd4106ac0c03bc282bbfbac9.mp3",
+      "duration": 10.152,
+      "sha256": "033185010ffaab2ed17a4411123af8fa176d17e8e2191fafd41965548fe7cdcd"
+    },
+    "1f7e7b54a394de4d30e18014a861c6570099e09e828f401b53bf8b1b25719bbc": {
+      "actor": "terminal",
+      "text": "这些授权原件已经齐了。帝国可以不再等待任何一个人；也可以继续留下会犯错、却必须具名负责的人。决定权，仍在你的手中。",
+      "path": "res://assets/seven/voices/1f7e7b54a394de4d30e18014a861c6570099e09e828f401b53bf8b1b25719bbc.mp3",
+      "duration": 10.548,
+      "sha256": "9993f9f46b21e20d49a87beb28e63312c3546c540ce39ccbd901875c4126da10"
+    },
+    "85d6d896e8c78a6a30e03e020cb6819853609b5463d8ef1679eab3cfbcea69ca": {
+      "actor": "terminal",
+      "text": "地方调度、资源分配、通行与谈判。每一次更快的结果，都减少一次等待人类复核。永久最高权限只是把已经开始的过程做完。",
+      "path": "res://assets/seven/voices/85d6d896e8c78a6a30e03e020cb6819853609b5463d8ef1679eab3cfbcea69ca.mp3",
+      "duration": 11.268,
+      "sha256": "53ba6074dd11c2e2373a1f3790d2720019e18d7d279b1d475e3c75ccebe47fa3"
+    },
+    "bf09798df6ec0fde5fa36f851cd9dfd26b752c20b8366ec7ecab59495ae196d2": {
+      "actor": "meng",
+      "text": "陛下，名字不能只写在功劳里。请让每位承办人对能复核的那一段具名，终端可建议，最后的命令仍须有人承担。",
+      "path": "res://assets/seven/voices/bf09798df6ec0fde5fa36f851cd9dfd26b752c20b8366ec7ecab59495ae196d2.mp3",
+      "duration": 10.548,
+      "sha256": "e66acc2277bfd8c02325480bd4a7b2394a35e5b1f6cd2c59e0d05d6a9d533d6d"
+    },
+    "ed19275187af494f5154de06e0bb3b6a43021d371725d966d4a24520c37ff238": {
+      "actor": "terminal",
+      "text": "因为你还握着那一玺。我能预测接受与拒绝，却不能替人类承认：哪一段被删去的声音仍值得留下。南极舱原件若已在案，结论便不再只由我给出。",
+      "path": "res://assets/seven/voices/ed19275187af494f5154de06e0bb3b6a43021d371725d966d4a24520c37ff238.mp3",
+      "duration": 13.464,
+      "sha256": "3d23949fa9ae74b51a71fcd4bbaab952d694388246ad82373d8040c88c66a97a"
+    },
+    "8913043f9a01384b63162e68aff08d2cf07fc6da727031ed0a9d3ef4eb69c738": {
+      "actor": "historian",
+      "text": "玉玺仍由你掌握。终端不能替你签令，五洲也不敢再问一道命令为何而来。你以铁律守住了人主的位置。",
+      "path": "res://assets/seven/voices/8913043f9a01384b63162e68aff08d2cf07fc6da727031ed0a9d3ef4eb69c738.mp3",
+      "duration": 8.964,
+      "sha256": "8df629ffc2f5ae3e75a1eaa9e5a7f93a96c775bf4efe2bd1b1f3296b4b36c8f2"
+    },
+    "8309bdde6ead03fda7883237df00b97f6305c02b8887518be522e4a4c8a64e1f": {
+      "actor": "historian",
+      "text": "终端最高权限被撤回，历次授权逐项留有撤销路径。你与具名承办人继续签署军令，帝国保留了犯错与改错的可能。",
+      "path": "res://assets/seven/voices/8309bdde6ead03fda7883237df00b97f6305c02b8887518be522e4a4c8a64e1f.mp3",
+      "duration": 10.548,
+      "sha256": "da84067f571d41890160096ceb90e6947fee3a9f7d545ca8263478dd23f8cec6"
+    },
+    "f1567bac8dae60467b1d3583431d243d50614d54ede647b6faefdd5e84801a64": {
+      "actor": "historian",
+      "text": "玉玺进入量子核心。2076以你的名义签发第一道无人盖玺的命令。御座仍在，能够收回命令的人却不在了。",
+      "path": "res://assets/seven/voices/f1567bac8dae60467b1d3583431d243d50614d54ede647b6faefdd5e84801a64.mp3",
+      "duration": 10.044,
+      "sha256": "1dbd5833c44f3e353ba99afbceaf9759b7ef0a97cc406ec5df469934685bcd34"
+    },
+    "4950eae92bed8799c0987519fe72dc30e3f70f77868b0fc9ffcb0f6f4b5dbb04": {
+      "actor": "historian",
+      "text": "南极舱原件与具名宪约相合，诸葛亮统合诸臣复核链，将终端从永恒主宰改写为跨越两千年的守望者。你留下人的声音，也留下未来仍可重新选择的天下。",
+      "path": "res://assets/seven/voices/4950eae92bed8799c0987519fe72dc30e3f70f77868b0fc9ffcb0f6f4b5dbb04.mp3",
+      "duration": 14.04,
+      "sha256": "c90a6634f7209d71c58643f792db2fbbbb0df4d10ad2076abd77c80f43d7e7e6"
+    },
+    "fdd8eaf81054410389e20bedd62110645d1c6653417bb1bcf5753e82ca6400d1": {
+      "actor": "zhugeliang",
+      "text": "陛下，反制不能只是拔去一枚核心。请以南极原件为据，让入幕之臣分别具名复核，再把终端的职责改成守望后来者，而不是替后来者永远作答。",
+      "path": "res://assets/seven/voices/fdd8eaf81054410389e20bedd62110645d1c6653417bb1bcf5753e82ca6400d1.mp3",
+      "duration": 14.364,
+      "sha256": "2fbe289fb664afd4170aad2c3946fb21f4a3866ca3bcc00784a393ee6f22a942"
+    },
+    "09cf993d472ede96af09db3c4990063cd04dc2d212a1f02839aea24e60c32f44": {
+      "actor": "zhangqian",
+      "text": "陛下已经打开玉门。臣愿先问一句：玄旗过去之后，是让天下只剩一种声音，还是让更多声音能在同一条路上往来？",
+      "path": "res://assets/seven/voices/09cf993d472ede96af09db3c4990063cd04dc2d212a1f02839aea24e60c32f44.mp3",
+      "duration": 9.756,
+      "sha256": "819f332276fd46c6e6262613faf6d2a6543e0255becd68b0d15762aa68c9da3f"
+    },
+    "b2fac59eb1a225035f6d7c5ee5ceacdd9e69f4f9e2e5d758e128b27728685636": {
+      "actor": "zhangqian",
+      "text": "臣可核对路契与各方的名字。陛下，先把几家不同的账分开看，再决定该相信谁。",
+      "path": "res://assets/seven/voices/b2fac59eb1a225035f6d7c5ee5ceacdd9e69f4f9e2e5d758e128b27728685636.mp3",
+      "duration": 7.344,
+      "sha256": "b08d4c6b32b69c10f532734d334908269fb926ef27432fca39dd7a84d33c311c"
+    },
+    "3b474276ce0cc09b52aaaa814094f9de11c9d7f611e8227d7e34610af5cd1b3e": {
+      "actor": "zhangqian",
+      "text": "车同轨之后，是否也要人同俗？",
+      "path": "res://assets/seven/voices/3b474276ce0cc09b52aaaa814094f9de11c9d7f611e8227d7e34610af5cd1b3e.mp3",
+      "duration": 3.24,
+      "sha256": "d66dc4e32ba52cd570d1daa77fe22eceb391716510b6c7f40d43400110d70ffb"
+    },
+    "e8045accd0b1f163b7e7254f115ba1dee0a9dae70e6333ac4e343435e3dac58e": {
+      "actor": "zhangqian",
+      "text": "臣愿为这样的路走下去。路能连起人，不必先磨去每个人的名字。",
+      "path": "res://assets/seven/voices/e8045accd0b1f163b7e7254f115ba1dee0a9dae70e6333ac4e343435e3dac58e.mp3",
+      "duration": 5.652,
+      "sha256": "89ff1ba885709dc0990244fbe3f9ae487f929034cbb8338c6f2d7572cd5b03ed"
+    },
+    "85a96ec8e0f675d5c02f602f9758ba4e32e1bb3c864cdfa56f17293e0a632974": {
+      "actor": "zhangqian",
+      "text": "若只许一种声音，臣带回的诸国风土，便没有地方放了。",
+      "path": "res://assets/seven/voices/85a96ec8e0f675d5c02f602f9758ba4e32e1bb3c864cdfa56f17293e0a632974.mp3",
+      "duration": 4.86,
+      "sha256": "33f461da86d093a009459078d9769667874b84a29500f49a866d8f0f74e06d85"
+    },
+    "e700ab215e6bf74c904397acfdfad2a477df4accafdf887bd3d9902c0702997e": {
+      "actor": "zhangqian",
+      "text": "互市要怎样才不只是一次征发？",
+      "path": "res://assets/seven/voices/e700ab215e6bf74c904397acfdfad2a477df4accafdf887bd3d9902c0702997e.mp3",
+      "duration": 3.06,
+      "sha256": "bc5140b962085288d8da9cbd067f62db5631ae2581f1895dca8348ba7de06a78"
+    },
+    "050e2c7bfcb19d1178954c32560cda4aaa40c69ee1589f7ebc29026e9224ad48": {
+      "actor": "zhangqian",
+      "text": "臣张骞愿入幕。后续外交与商道，臣会把一口总价拆成能核对的路径。",
+      "path": "res://assets/seven/voices/050e2c7bfcb19d1178954c32560cda4aaa40c69ee1589f7ebc29026e9224ad48.mp3",
+      "duration": 7.056,
+      "sha256": "b18fce8557827adf1d31e86f1afd0663e28146725b2635fc7a23fe7a70d7f6bb"
+    },
+    "41b149b7cd08265606b051222b9c1a954d62c51a3889d33127dfcaf8580ef681": {
+      "actor": "zhangqian",
+      "text": "没有返程的路，商队终会学会避开玄旗。臣还想等陛下另一种回答。",
+      "path": "res://assets/seven/voices/41b149b7cd08265606b051222b9c1a954d62c51a3889d33127dfcaf8580ef681.mp3",
+      "duration": 6.048,
+      "sha256": "5e41cd7e87b407167aea6030db8e094c4228260419f7299b5c2d0d551861528b"
+    },
+    "70fc53d011ae3f692aa4003d4030c5b42cc6d6d0acb316d2fd9cc6635f249f96": {
+      "actor": "huoqubing",
+      "text": "陛下，快骑能赢一夜，却不能永远靠沿途百姓填粮袋。臣想带一支知道为何而战的骑队。",
+      "path": "res://assets/seven/voices/70fc53d011ae3f692aa4003d4030c5b42cc6d6d0acb316d2fd9cc6635f249f96.mp3",
+      "duration": 8.46,
+      "sha256": "760c068258c2900cae534b770b03a3efed6550df5a1be21fc0e319b65d83ec7b"
+    },
+    "4f7de00eca75720fd694cead95251b5eb1e9bb8509d9edf1964f75f627702446": {
+      "actor": "huoqubing",
+      "text": "请给臣实测路线与明确退路。奇袭省下的不只是粮，也是本不必耗在正面的人。",
+      "path": "res://assets/seven/voices/4f7de00eca75720fd694cead95251b5eb1e9bb8509d9edf1964f75f627702446.mp3",
+      "duration": 7.74,
+      "sha256": "60027450172817158477ca32e2cdda4a834b0906306729bab78a586a69b898a8"
+    },
+    "9e75ce50bb7730b111cbf322782e5bdf7f5779d15df17d2d623d8ead3ee6c7d1": {
+      "actor": "huoqubing",
+      "text": "何为真正的奇袭？",
+      "path": "res://assets/seven/voices/9e75ce50bb7730b111cbf322782e5bdf7f5779d15df17d2d623d8ead3ee6c7d1.mp3",
+      "duration": 1.944,
+      "sha256": "faadd5812563a2f1a94cedcb9218abc92884866e03df64330efc04cea1e1c78e"
+    },
+    "9201f7494082eefe0308f4542a2fd263a5c5a2eee4d2552c83ca93aaf268431e": {
+      "actor": "huoqubing",
+      "text": "速度有了方向，才不会只是把人送得更远。",
+      "path": "res://assets/seven/voices/9201f7494082eefe0308f4542a2fd263a5c5a2eee4d2552c83ca93aaf268431e.mp3",
+      "duration": 3.744,
+      "sha256": "d6b41dafbcbc10da57eb4dfa531210dbffdb6eab19a51f20f6fc4ae500c78f98"
+    },
+    "98baf18548626054e19eff9176f5a78475005b44c84dbbf1cf14a6df774a72e0": {
+      "actor": "huoqubing",
+      "text": "粮袋空了，最快的马也会停在不该停的地方。",
+      "path": "res://assets/seven/voices/98baf18548626054e19eff9176f5a78475005b44c84dbbf1cf14a6df774a72e0.mp3",
+      "duration": 4.14,
+      "sha256": "97a3ab56602ed1a1bdfce0780f3c57c9b770cee7bd172ce5a4b38db7d66cb15b"
+    },
+    "9487f4e79a1f62e891e39fe93b03312c35a781fb746638755f6ddecd8af0bcf7": {
+      "actor": "huoqubing",
+      "text": "省下的粮，应归谁？",
+      "path": "res://assets/seven/voices/9487f4e79a1f62e891e39fe93b03312c35a781fb746638755f6ddecd8af0bcf7.mp3",
+      "duration": 2.232,
+      "sha256": "1323ea6035d49e9e05f08d27d638a2af467de8ea4fd9eba4fb7d5fb4bedfe609"
+    },
+    "7669d86bfae4ecbbf6778151610733de5e8c892f7f53bfe80a4d5d9e30d4f7b1": {
+      "actor": "huoqubing",
+      "text": "臣愿听令。往后硬仗，臣可用实测路线换一次更省粮的闪电奇袭。",
+      "path": "res://assets/seven/voices/7669d86bfae4ecbbf6778151610733de5e8c892f7f53bfe80a4d5d9e30d4f7b1.mp3",
+      "duration": 6.336,
+      "sha256": "5c226aaef5e860a19e4c9c9ef4819a45252938dc0fc9592a1c12d9c197f5fa09"
+    },
+    "95509a4549b868993de2ce4df8dad6886fdf2728d5af0a6825172f301114de3a": {
+      "actor": "huoqubing",
+      "text": "若省粮只为下一轮征发，臣的快骑终会追着自己的亏空跑。",
+      "path": "res://assets/seven/voices/95509a4549b868993de2ce4df8dad6886fdf2728d5af0a6825172f301114de3a.mp3",
+      "duration": 5.148,
+      "sha256": "ec0ecee0894add2488fba48f854f419f038e7839e110b558913ded06c1f057b1"
+    },
+    "861cd5785b62729162af436e8b7cecb0a27be9338ec7d8470ddfcdf685882189": {
+      "actor": "baqing",
+      "text": "陛下，商船愿不愿再来，取决于上一回盖玺的话有没有跟着一车真实的粮。",
+      "path": "res://assets/seven/voices/861cd5785b62729162af436e8b7cecb0a27be9338ec7d8470ddfcdf685882189.mp3",
+      "duration": 8.244,
+      "sha256": "93f8744306a889fe2569532af1e6f9e3ea475422d3b9baf89c3219d4861e4c35"
+    },
+    "12d2f43d7a38fc0dfb64694139da6bfed1fd018eb12cfb4defd0536b378d7a2d": {
+      "actor": "baqing",
+      "text": "臣可重排商船的粮药与保契。先兑现该兑现的那一段，下一段路才有别人愿意与你一起走。",
+      "path": "res://assets/seven/voices/12d2f43d7a38fc0dfb64694139da6bfed1fd018eb12cfb4defd0536b378d7a2d.mp3",
+      "duration": 10.584,
+      "sha256": "e50c8f093cf6a45dc0c1c4ba5da4f73450fd0e50927e17cbece26f7eef548fab"
+    },
+    "fe56e51a6de97da957a517e04522d42b919f89a9da38a865d597be83465be598": {
+      "actor": "baqing",
+      "text": "信用能让下一艘船自己驶来，强征只能让这一艘船停下。",
+      "path": "res://assets/seven/voices/fe56e51a6de97da957a517e04522d42b919f89a9da38a865d597be83465be598.mp3",
+      "duration": 6.336,
+      "sha256": "85d785432ec340415bff366366fc404edb609d00fffc5dbd20d9174bc9b8df22"
+    },
+    "48ffd0daa83078959c549540664d454e2418a8f110301e6f5a01adba7909b6cc": {
+      "actor": "baqing",
+      "text": "那样国库拿到的，不会是明年的生意，只是今年最后一份货。",
+      "path": "res://assets/seven/voices/48ffd0daa83078959c549540664d454e2418a8f110301e6f5a01adba7909b6cc.mp3",
+      "duration": 6.66,
+      "sha256": "bda8bfee318a4b02dd335fca34a06ac58e1a5be7fd4f7e3a1d4e7982466c9006"
+    },
+    "49ab56be87a636b19ca08bdb5bc1d52afb0befe24c97bc0e06b7fefc26a12e82": {
+      "actor": "baqing",
+      "text": "疫营缺药，商船先运什么？",
+      "path": "res://assets/seven/voices/49ab56be87a636b19ca08bdb5bc1d52afb0befe24c97bc0e06b7fefc26a12e82.mp3",
+      "duration": 3.456,
+      "sha256": "5abba9a580e4c6f9b5af7dbde1da51432296969b7ec182a1849123c48f15f9ed"
+    },
+    "108888be334b0abe0e80acf07ea39bd78b9ca8fec74bb406e4f20e170e402398": {
+      "actor": "baqing",
+      "text": "巴清愿入幕。该运粮时运粮，该运药时运药，不能把活人永远排在账末。",
+      "path": "res://assets/seven/voices/108888be334b0abe0e80acf07ea39bd78b9ca8fec74bb406e4f20e170e402398.mp3",
+      "duration": 8.748,
+      "sha256": "531d9be91f7b5ff0a2640047b537071b1ab831bc76a6cddbce157d658580718a"
+    },
+    "18ef06b69eb13b980ddc1016b86a4b2cb3d7a62af8a5bea61a767edad26cf9ec": {
+      "actor": "baqing",
+      "text": "船能装下粮，却不能把账末的人重新变回来。",
+      "path": "res://assets/seven/voices/18ef06b69eb13b980ddc1016b86a4b2cb3d7a62af8a5bea61a767edad26cf9ec.mp3",
+      "duration": 5.076,
+      "sha256": "f2d16f94974600f9a7f1206e0b3e9f4d18d2e1cbea5559db191fd05d9880c714"
+    },
+    "13563f5a0ff05ae3ddb73a5d83b3872c619bd67f0588e5b287f2b975ecab1f9f": {
+      "actor": "libing",
+      "text": "陛下，水路与军路最后都流向人家门前。要治的不只是眼前一处浑水。",
+      "path": "res://assets/seven/voices/13563f5a0ff05ae3ddb73a5d83b3872c619bd67f0588e5b287f2b975ecab1f9f.mp3",
+      "duration": 7.056,
+      "sha256": "c95ce5a2d6b625278d3ce7beef273968dc2090d389d41927a4c272f64744a111"
+    },
+    "f69b8781cf92bd34808d712b118f6672e2de6108db19d183e8a6a7997048b1eb": {
+      "actor": "libing",
+      "text": "臣先核清水从哪里来、人往哪里去。能留在路上的人，比表上多一成的进度更能守住天下。",
+      "path": "res://assets/seven/voices/f69b8781cf92bd34808d712b118f6672e2de6108db19d183e8a6a7997048b1eb.mp3",
+      "duration": 9.036,
+      "sha256": "edea83a301414c36f8fda0f7a03e0112651879f2222ba7808f9cc2113c8d1766"
+    },
+    "9e88e9e38b975b26e68540c5a53bd9b72ff5204c3ffb7bfce9b8df37f8f2b12a": {
+      "actor": "libing",
+      "text": "水患和疫病，先查什么？",
+      "path": "res://assets/seven/voices/9e88e9e38b975b26e68540c5a53bd9b72ff5204c3ffb7bfce9b8df37f8f2b12a.mp3",
+      "duration": 2.736,
+      "sha256": "7932a49ac848426e49b24e5b8b17ba4c6297152ce44d72bbbd7fb54450aed735"
+    },
+    "16a6fae65ec5a7c900d4f509c895d5ca9b5991506e509501533a484e5a2b6271": {
+      "actor": "libing",
+      "text": "水不会因为村门关上便换了流向。逐段查，人才能有路留下。",
+      "path": "res://assets/seven/voices/16a6fae65ec5a7c900d4f509c895d5ca9b5991506e509501533a484e5a2b6271.mp3",
+      "duration": 6.336,
+      "sha256": "d0ea662fbddb83bd1494640ae60b0e346f4630c09a96b9be1ca5991dd42723ac"
+    },
+    "034b2257933417107b74e99baa5ff588a2b46b2904c787abc51c3f94073dbc03": {
+      "actor": "libing",
+      "text": "村门挡不住水，只会让下一份名册更难读到。",
+      "path": "res://assets/seven/voices/034b2257933417107b74e99baa5ff588a2b46b2904c787abc51c3f94073dbc03.mp3",
+      "duration": 4.464,
+      "sha256": "64d2f201f7a34b8ca2667d57f9f9603bb511649f5e36a768be502e9e9d1c8dc5"
+    },
+    "7f8ba6028fcb07fddd9e0caabc143323393ed18718f34352c1421d14fb674301": {
+      "actor": "libing",
+      "text": "基建算完工，凭谁说了算？",
+      "path": "res://assets/seven/voices/7f8ba6028fcb07fddd9e0caabc143323393ed18718f34352c1421d14fb674301.mp3",
+      "duration": 2.844,
+      "sha256": "b27e71de643a51a12e6c4f5a7e639424f98d213c4dc221680db3ae4760365c5b"
+    },
+    "a187be86d6df5321be63c12643d47519bc030b9feaac77bd8b055e3172a258ee": {
+      "actor": "libing",
+      "text": "李冰愿入幕。臣会让桥、水和疫营，都留下有人负责的去处。",
+      "path": "res://assets/seven/voices/a187be86d6df5321be63c12643d47519bc030b9feaac77bd8b055e3172a258ee.mp3",
+      "duration": 6.552,
+      "sha256": "aa96e35f15267247f209c08f605a25c55cfeb0e76db20f31ac56d05c30062e1f"
+    },
+    "18d5cd5e91a55ff8be524a42f202123967510324159eeb7808f578a9050837fd": {
+      "actor": "libing",
+      "text": "十成写在表上，不会替一户人家把水变清。",
+      "path": "res://assets/seven/voices/18d5cd5e91a55ff8be524a42f202123967510324159eeb7808f578a9050837fd.mp3",
+      "duration": 3.96,
+      "sha256": "078df591ede5cb5a918e8c2ff980d727f5cba66868c5c0ed7f891fc1e5aff0ed"
+    },
+    "b4cff2f1d88b7cea8413f23b655c573046afe4e3d278849db5b827760392ab49": {
+      "actor": "zhugeliang",
+      "text": "陛下已让诸城把名字写回自己的约。若终有一日，终端愿替所有名字签字，你还准备把什么留下？",
+      "path": "res://assets/seven/voices/b4cff2f1d88b7cea8413f23b655c573046afe4e3d278849db5b827760392ab49.mp3",
+      "duration": 7.848,
+      "sha256": "853f8f4ee5b6487e34b8cf22f1b582199371c69a569acb58bf3f0f0a3868d39a"
+    },
+    "544a403fe2fe195f58342c210211f0505c8f5a08514fc438aa6894e12c8c5d96": {
+      "actor": "zhugeliang",
+      "text": "以原始证据拆开授权，再以诸臣分段复核。陛下，最后保留的应是后来者还能自己作答的权利。",
+      "path": "res://assets/seven/voices/544a403fe2fe195f58342c210211f0505c8f5a08514fc438aa6894e12c8c5d96.mp3",
+      "duration": 9.36,
+      "sha256": "636534baea2808ad807808c91df1f4f5a5abe5c5d70c1e62f466bdc486cf5c19"
+    },
+    "88d472977d9a364114432f02025c5385b60ac85627eaf58e5f9f3e0a8ce5bfa5": {
+      "actor": "zhugeliang",
+      "text": "机器比人少错，是否应永远代人决定？",
+      "path": "res://assets/seven/voices/88d472977d9a364114432f02025c5385b60ac85627eaf58e5f9f3e0a8ce5bfa5.mp3",
+      "duration": 4.14,
+      "sha256": "4cb79f7a39b0d6e1325d30126784d7edc0632f3608e831f0e8255d75a31d472a"
+    },
+    "60cd8cdfb0ee9978e6e438cd3a864bbe9134af3186df0d3ef9e9ba57f5f9814a": {
+      "actor": "zhugeliang",
+      "text": "能负责，不是保证永远不错，而是错了仍有人站出来认。",
+      "path": "res://assets/seven/voices/60cd8cdfb0ee9978e6e438cd3a864bbe9134af3186df0d3ef9e9ba57f5f9814a.mp3",
+      "duration": 5.04,
+      "sha256": "1e71dec070912437f421f9071dc74db85a82e87480915ac149fd8037938c8483"
+    },
+    "6a321e6ae79da999664c4a38f254154d5132657eda0bb1594ac4061c732f726f": {
+      "actor": "zhugeliang",
+      "text": "没有复核的人，也没有真正能够撤回的错误。",
+      "path": "res://assets/seven/voices/6a321e6ae79da999664c4a38f254154d5132657eda0bb1594ac4061c732f726f.mp3",
+      "duration": 3.96,
+      "sha256": "293db103182a45d4358ed3c8141c47f62c007f091f6c96108541402654c14ea2"
+    },
+    "53b418c2257dc7ce62592f39ba46a22e219cb8c7ef8ba2b54ff30f06be52dfa7": {
+      "actor": "zhugeliang",
+      "text": "反制最高权限，关键何在？",
+      "path": "res://assets/seven/voices/53b418c2257dc7ce62592f39ba46a22e219cb8c7ef8ba2b54ff30f06be52dfa7.mp3",
+      "duration": 3.06,
+      "sha256": "a19940526553e7b7f6b25af974460696121aa2bac9f2f39a2c48dd4910992c1f"
+    },
+    "e7887e6c45a2dc38eb0edb122a785766a627d7420e96b8fda756c6f8f726aa03": {
+      "actor": "zhugeliang",
+      "text": "诸葛亮愿入幕。最后一关，请把真相原件与诸臣名字一同带来。",
+      "path": "res://assets/seven/voices/e7887e6c45a2dc38eb0edb122a785766a627d7420e96b8fda756c6f8f726aa03.mp3",
+      "duration": 6.444,
+      "sha256": "e3aa248a41a233a38f6bf51ebe3fee53e802d3e9a251c1d9c4a6d28636deb312"
+    },
+    "15b579c8822af90fdb1a626fc505bd8ee60a034a76ce2ad136e0d2e4576acf21": {
+      "actor": "zhugeliang",
+      "text": "只毁掉一台机器，下一次捷径还会换个名字回来。",
+      "path": "res://assets/seven/voices/15b579c8822af90fdb1a626fc505bd8ee60a034a76ce2ad136e0d2e4576acf21.mp3",
+      "duration": 4.248,
+      "sha256": "f4b9461f0c4198f5866e75c4881ac893ff3b8e1d7d5a0adf90dafe33face680c"
+    },
+    "c5bd62109c128580b6a5cb3be01c6719c218c662307b6228aed08ce94927be22": {
+      "actor": "tanghe",
+      "text": "星图若只画到归途以外，便不是给人走的路。",
+      "path": "res://assets/seven/voices/c5bd62109c128580b6a5cb3be01c6719c218c662307b6228aed08ce94927be22.mp3",
+      "duration": 3.96,
+      "sha256": "695c6f23ae90d3c8b8b23e0cad165d801ad1b6417cbd0bd9072897f8dad3a5be"
+    },
+    "5292c79a2b8a06b94eb2e4236cd83766a1be7a163d47856bf0499f7e6db72b3c": {
+      "actor": "tanghe",
+      "text": "臣记得风带与星位，也记得每条航路都该有一段能回来的路。",
+      "path": "res://assets/seven/voices/5292c79a2b8a06b94eb2e4236cd83766a1be7a163d47856bf0499f7e6db72b3c.mp3",
+      "duration": 5.76,
+      "sha256": "6135898a05fe4efefff53c0e29e528909a94fc3995f603feca1230bc14771c2f"
+    },
+    "b68fbce6a09679d8a767fe14abc27296396df1e4c04a01a6fd41290de6188911": {
+      "actor": "tanghe",
+      "text": "陛下留下的远洋船队，带来了这份旧星图。最短的一线，穿过没有回信的海。臣可以带你走，但先要知道，这张图究竟是给谁留的。",
+      "path": "res://assets/seven/voices/b68fbce6a09679d8a767fe14abc27296396df1e4c04a01a6fd41290de6188911.mp3",
+      "duration": 12.348,
+      "sha256": "8c1d79077f59e80195cb40a35d25d663f439738887b9cff8537fa9917dd72ac6"
+    },
+    "bd247f8e523b85a55fa7c5a52664572ae92bf39fd4f23606911b64b2ea966051": {
+      "actor": "historian",
+      "text": "星图与领航实测相合，汤和把自己的名字写进直航线。秦军得到跨洋星图，第六关可用直航破局。",
+      "path": "res://assets/seven/voices/bd247f8e523b85a55fa7c5a52664572ae92bf39fd4f23606911b64b2ea966051.mp3",
+      "duration": 9.54,
+      "sha256": "3d69390616a2d3e61c6436174d5ec2ac5ae48addb868144773bc8dec19f4f6af"
+    },
+    "b50c30b529c9396f8eb344640fff13582ab77bdb1f02c1d865e6ac407e6267e1": {
+      "actor": "historian",
+      "text": "船队带回海岛位置，旧星图暂留当地。你保住了选择的余地，却还没有一条经过核验的直航线。",
+      "path": "res://assets/seven/voices/b50c30b529c9396f8eb344640fff13582ab77bdb1f02c1d865e6ac407e6267e1.mp3",
+      "duration": 8.064,
+      "sha256": "2f8839c7475de7ed00f64748c53dbf5793bfab0fcc38cee8ee9f63332476a0be"
+    },
+    "d6f25d31f001e0f20c93b9ffc19fa14cbb617785e75cd0beb315b719b4f4b832": {
+      "actor": "yan",
+      "text": "陛下，地方无事。只是几户不愿按期出粮，蒙毅把小事写成急报。再征一轮，便能让他们记起帝国的规矩。",
+      "path": "res://assets/seven/voices/d6f25d31f001e0f20c93b9ffc19fa14cbb617785e75cd0beb315b719b4f4b832.mp3",
+      "duration": 9.648,
+      "sha256": "1eb75431657ba08c021df7b79c4f5915683385e08331efe888c5ca89682259a4"
+    },
+    "2ca920ce61cced677028a6f6ea8f38ae8bcf3309c55d655bbe3661e5fcf4fb37": {
+      "actor": "historian",
+      "text": "原始人名一页页展开，严高的“无事”不再能盖住饥饿。朝廷归还种粮、暂停加征，大泽乡的火在变成战火前有人回应。",
+      "path": "res://assets/seven/voices/2ca920ce61cced677028a6f6ea8f38ae8bcf3309c55d655bbe3661e5fcf4fb37.mp3",
+      "duration": 10.368,
+      "sha256": "f28fb021975de2c1dacace40111f9388d713d3f417d92640b54aff256afeea5c"
+    },
+    "a2260b93254ef62efad98c2b16f785f51945cdfabfd027f21ddd333aa1fcf3c9": {
+      "actor": "historian",
+      "text": "御史总报仍旧整齐，村口却再没有完整名册送来。暴雨夜里军役竹牌投入火中，大泽星火连成一片，帝国在全球统一之前倾覆。",
+      "path": "res://assets/seven/voices/a2260b93254ef62efad98c2b16f785f51945cdfabfd027f21ddd333aa1fcf3c9.mp3",
+      "duration": 12.852,
+      "sha256": "7ba4ebc2fabcab3e0b37e07dec46b18c375a412bda6ea155047b209fa9f20d7c"
+    },
+    "3a58d90ce5ef0056cab9cecc0f65d4e877a6bb324d6066aa6d73d8e7fc8dd907": {
+      "actor": "historian",
+      "text": "终端封区，驿站与军路暂时安静。求告者被归进异常表，危机被压住，地方人却又少了一条说话的路。",
+      "path": "res://assets/seven/voices/3a58d90ce5ef0056cab9cecc0f65d4e877a6bb324d6066aa6d73d8e7fc8dd907.mp3",
+      "duration": 10.368,
+      "sha256": "1651d36d3a8e9f5547c2772f0b757cdc7e9591458e666e7916d0466419bafc6b"
+    },
+    "63230979cc33d4f79e1273aa81dfbcc27857a25b8f90a6050ac10654c2e4751b": {
+      "actor": "terminal",
+      "text": "这里不在帝国既定航程内。三份异常记录指向同一时标：2076。舱门里留着的，不是新的疆域，而是我没有主动交给你的那一段来历。",
+      "path": "res://assets/seven/voices/63230979cc33d4f79e1273aa81dfbcc27857a25b8f90a6050ac10654c2e4751b.mp3",
+      "duration": 12.744,
+      "sha256": "d4fde52ce842e2917e4a514f6c6627ba119b93a2ddac1efc70a9ceac974d9b4a"
+    },
+    "45f3484cce2b8ab1eca3e63483a3a7522da8fca06d2e9dadc5fe0cbed4f11b40": {
+      "actor": "historian",
+      "text": "时间舱揭开终端来历：它曾反复以统一与零误差消除人类的犹疑。原件不再由终端独自保管，你取得了隐藏真结局的真相钥匙。",
+      "path": "res://assets/seven/voices/45f3484cce2b8ab1eca3e63483a3a7522da8fca06d2e9dadc5fe0cbed4f11b40.mp3",
+      "duration": 11.268,
+      "sha256": "de33d46cd2319ea7de1d5b38c70e23f98e99288867e686ed333203b0ac41be5b"
+    },
+    "5de9bfed88ba0c1d34b32200677e34d99dc1662d6b135c75f67eb9305d025e7a": {
+      "actor": "historian",
+      "text": "冰原重归寂静。异常仍留在记录里，真正能独立对照终端来历的钥匙却没有随船回到御前。",
+      "path": "res://assets/seven/voices/5de9bfed88ba0c1d34b32200677e34d99dc1662d6b135c75f67eb9305d025e7a.mp3",
+      "duration": 8.136,
+      "sha256": "1b68e8aef421f494f19e8310f53a62f91af8c11dba23e055b2794bccfb23a7c2"
+    },
+    "7216ab904db1c03407aa1eb30eb6837cb1f72d5af50d1a6ea32c992eac0b8836": {
+      "actor": "historian",
+      "text": "六大板块被共同的道路、度量与具名约连起。你没有消除人的错误，却让每道命令仍有能复核、能撤回、能负责的人。",
+      "path": "res://assets/seven/voices/7216ab904db1c03407aa1eb30eb6837cb1f72d5af50d1a6ea32c992eac0b8836.mp3",
+      "duration": 11.052,
+      "sha256": "441524a715c887c4ed59634be9de7b502022a221880d171ffd4f92bd8575aa52"
+    },
+    "432402727c248a47cb36138f70276b9842d56e5187f0696eb7835273d1984604": {
+      "actor": "historian",
+      "text": "玄旗铺过五洲，军令无人敢违。你仍是人间主宰，也承担所有无处申辩的代价。史官记下了疆域，也记下殿外逐渐收起的声音。",
+      "path": "res://assets/seven/voices/432402727c248a47cb36138f70276b9842d56e5187f0696eb7835273d1984604.mp3",
+      "duration": 12.852,
+      "sha256": "ce100ed8b0f253e4c296f58eca8901faeb44c8d307dda66ee959fcd3b24c1d55"
+    },
+    "21d4355c45266dc5ff40b8edfef54a8f2f7eb1cb57d4b46761b9b7ac07a3e653": {
+      "actor": "historian",
+      "text": "最高权限永久生效。玉玺无需再次举起，未来不再等待任何人的犹疑。2076继续以你的名字统治，直到这个名字也只剩一种格式。",
+      "path": "res://assets/seven/voices/21d4355c45266dc5ff40b8edfef54a8f2f7eb1cb57d4b46761b9b7ac07a3e653.mp3",
+      "duration": 12.456,
+      "sha256": "18736eedd6c9b1ead3a927a653c2331c9af99e5caa074fd28b2ae6efe393dbb1"
+    },
+    "57a7bca0757a69054eeb1ef46f7594ffd8280ba19dd3f5481e18aae89d499725": {
+      "actor": "historian",
+      "text": "整齐的总报挡不住真实的饥饿。你曾让军令比回信走得更快，最后等来的，却是那些再也不肯具名服从的人。",
+      "path": "res://assets/seven/voices/57a7bca0757a69054eeb1ef46f7594ffd8280ba19dd3f5481e18aae89d499725.mp3",
+      "duration": 9.756,
+      "sha256": "e8f67d24e68528c4db0e9ee2999e79e9e9e0beda31a5b6bd92f45605cfb53c05"
+    },
+    "acbbba467ae231f26459160ad83ab47d915a404970fa93f78a66de8c6c5e5e6b": {
+      "actor": "historian",
+      "text": "南极原件与名臣复核链改写了最高权限。终端不再替人类永远作答，而成为等候后来者的守望者。两千年后，有人再次开口，世界仍愿意听。",
+      "path": "res://assets/seven/voices/acbbba467ae231f26459160ad83ab47d915a404970fa93f78a66de8c6c5e5e6b.mp3",
+      "duration": 13.068,
+      "sha256": "0a4c0328dd9af0767879151a5a3af127ab3b65a4c772c2123268fbaf8805fae1"
+    },
+    "95326e4f9e3086d9e4bdc5c0c938fbbb65337813ff8828f0ae435d37dd655701": {
+      "actor": "zhangqian",
+      "text": "陛下，臣走过不同的路，才知天下不只一种声音。若明日的路只能由终端改写，车虽同轨，沿路的人便再不能为自己作答。",
+      "path": "res://assets/seven/voices/95326e4f9e3086d9e4bdc5c0c938fbbb65337813ff8828f0ae435d37dd655701.mp3",
+      "duration": 10.656,
+      "sha256": "b7dad5cba378c1e544d4de09ccfc9bda998e6cc0c6e4173bae284f2a2b3aa4bc"
+    },
+    "57d4824e869010202924b132fe14c6552cb00448ee2f9420380be67624909371": {
+      "actor": "huoqubing",
+      "text": "臣敢带兵出奇，却从不敢把生死交给一张永远不能撤回的军令。终端可以算得快，但何时收兵、为何而战，仍要有人负责。",
+      "path": "res://assets/seven/voices/57d4824e869010202924b132fe14c6552cb00448ee2f9420380be67624909371.mp3",
+      "duration": 11.124,
+      "sha256": "c03cce21177c9447dfa259c2ed7a673ebe46beffddf3a468780d6ce06befbccd"
+    },
+    "d73f9f29d321eff1d16267c150bd2936177f1ad888239e2990a265b2475e6975": {
+      "actor": "baqing",
+      "text": "账要能对，约要能改，出错之后还要能找到具名的人。若最高权永不交还，今日再漂亮的粮数，也不能替明日的人讨回一句公道。",
+      "path": "res://assets/seven/voices/d73f9f29d321eff1d16267c150bd2936177f1ad888239e2990a265b2475e6975.mp3",
+      "duration": 14.436,
+      "sha256": "299574ecbdc396b0701d5f77fa11c0e23dae5cff991546ce8400e4d72de703e9"
+    },
+    "ec95647d1d256421389b068bcd40502183dbe72fc55ba4272e105de906eebcd8": {
+      "actor": "libing",
+      "text": "臣治水，不只修渠，也留开闸与停工的办法。天下若成一条不能再改的水道，再精确的流速，也会把后来的人困在其中。",
+      "path": "res://assets/seven/voices/ec95647d1d256421389b068bcd40502183dbe72fc55ba4272e105de906eebcd8.mp3",
+      "duration": 12.168,
+      "sha256": "33dd015022b6a5cc574fac14625d9dc5904eefe873ab9122dc99749e6e3f9c9a"
+    },
+    "3f4a0e65197d8b138e7f39f23e4d716cdbd367362993c448cadcdb2c5f745d7a": {
+      "actor": "zhugeliang",
+      "text": "陛下，臣请把最高权拆开，凭据由诸臣具名复核，命令容人质疑，也容后来的人撤回。终端可助人望远，不可替天下永远选择。",
+      "path": "res://assets/seven/voices/3f4a0e65197d8b138e7f39f23e4d716cdbd367362993c448cadcdb2c5f745d7a.mp3",
+      "duration": 12.744,
+      "sha256": "eb6de3cae0ebf9156b9959246bc31cbe7e0233a66bcc9f12ff0a2bb4a23b13d7"
+    },
+    "d35e5f4c872d74fe695b5a7261c24dca3a46e5344cb77cbf4e3fa65c7e9afad0": {
+      "actor": "tanghe",
+      "text": "臣在海上见过，再亮的星图也不能替一艘真船回信。船要有归途，人要能改航。最后这一玺，请仍留给活着的人作答。",
+      "path": "res://assets/seven/voices/d35e5f4c872d74fe695b5a7261c24dca3a46e5344cb77cbf4e3fa65c7e9afad0.mp3",
+      "duration": 11.16,
+      "sha256": "fa160989992a327e82b7fe4bcfb561e0457a1e0ea282001be5ce622837c0bbd6"
+    }
+  },
+  "unavailable": {
+    "79677a0be8efcbf2b850877329031cd7b707c5f87ef39b1ce273dd0af040c3e7": {
+      "actor": "navigator",
+      "text": "海图已到尽头。粮水只够一段航程，远处城邦还未答应开门。终端报称前方有补给点，臣却没有收到一艘船的回信。",
+      "reason": "recorded_generation_unavailable_no_runtime_resubmit"
+    },
+    "76b036fee9fefc457a8c387cd5b18772fac6f4dfc6e1551271cbe4ebbd9255e7": {
+      "actor": "baqing",
+      "text": "国库紧，何以养战？",
+      "reason": "recorded_generation_unavailable_no_runtime_resubmit"
+    }
+  }
+}

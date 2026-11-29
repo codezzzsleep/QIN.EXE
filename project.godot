@@ -6,9 +6,9 @@ config_version=5
 
 [application]
 
-config/name="《大秦：2076》玄黑沙盘"
+config/name="大秦：2076 · 七关远征"
 config/description="2026 开源游戏开发大赛（OSGJ）望秦社参赛作品 · 主题「守·望」"
-run/main_scene="res://scenes/court_presence.tscn"
+run/main_scene="res://scenes/seven_campaign.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 
 [autoload]

@@ -49,7 +49,7 @@ def build(output: Path, label: str, godot: str) -> dict:
     (windows / 'Read-Me.txt').write_text(
         f'大秦 · 2076 / {label}\n\n'
         '解压整个目录后，双击 QIN2076.exe 或 Start-Game.cmd。无需安装 Godot 或 Python。\n'
-        'F11 切换全屏，Esc 关闭当前面板或暂停。所有固定剧情、配音、音乐均随包提供。\n'
+        'F11 切换全屏，Esc 关闭当前面板或暂停。固定剧情、已生成配音与音乐随包提供；少量无配音台词仍有完整字幕。\n'
         '“游玩设置”可开启 AI 人物问答；默认离线，不需要填写任何密钥。联机时问题、当前台词与已查明凭据发到游戏服务，网络不可用仍可按原选项继续。\n'
         '在人物说话时按 / 可以亲自问话；检视诏令后持续按住御玺才正式下令。\n'
         '存档、音量与演出偏好保存在本机 Godot 用户目录，删除此免安装目录不会删除进度。\n'
@@ -62,7 +62,9 @@ def build(output: Path, label: str, godot: str) -> dict:
         shutil.copy2(license_file, windows / license_file.name)
     info = {'schema': 1, 'label': label, 'source_head': head, 'godot_version': version,
             'channel': 'exploration', 'api_key_in_client': False,
-            'native_online_default': False, 'story_source': 'unchanged authored JSON'}
+            'native_online_default': False, 'story_source': 'data/seven_campaign.json',
+            'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
+            'entry_scene': 'scenes/seven_campaign.tscn', 'video_generation': False}
     for folder in (web, windows):
         (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}

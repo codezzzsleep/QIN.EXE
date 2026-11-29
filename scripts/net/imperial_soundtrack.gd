@@ -34,6 +34,9 @@ func _ready() -> void:
 	for i in range(2):
 		var player:=AudioStreamPlayer.new()
 		player.name="ScoreChannel%d" % i
+		# Web sample playback copies an entire three-minute buffer on each resume.
+		# Stream long scores so repeated desk/audience transitions stay bounded.
+		if OS.has_feature("web"):player.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
 		player.volume_db=-80
 		add_child(player)
 		players.append(player)
@@ -98,9 +101,11 @@ func write_settings() -> void:
 	if file:file.store_string(raw)
 
 func settings_path() -> String:
+	if settings_namespace=="seven":return "user://seven_audio_settings_v1.json"
 	return "user://agency_audio_settings_v1.json" if settings_namespace=="agency" else SETTINGS_PATH
 
 func settings_storage() -> String:
+	if settings_namespace=="seven":return "qin.seven.audio.v1"
 	return "qin.agency.audio.v1" if settings_namespace=="agency" else SETTINGS_STORAGE
 
 func set_paused(value: bool) -> void:

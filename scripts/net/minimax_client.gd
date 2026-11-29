@@ -5,6 +5,7 @@ var http: HTTPRequest
 var sequence := 0
 var pending_id := 0
 var fallback_reply := ""
+var campaign := ""
 
 func _ready() -> void:
 	http = HTTPRequest.new()
@@ -22,7 +23,7 @@ func request_reply(text: String, context: Dictionary, fallback: String) -> int:
 	cancel()
 	pending_id = sequence
 	fallback_reply = fallback
-	var endpoint: String = get_node("/root/GameConnection").endpoint("dialogue")
+	var endpoint: String = get_node("/root/GameConnection").endpoint("seven-dialogue" if campaign=="seven" else "dialogue")
 	if endpoint.is_empty():
 		finish_local.call_deferred(pending_id)
 	else:

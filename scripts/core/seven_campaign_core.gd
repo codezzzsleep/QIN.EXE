@@ -39,6 +39,13 @@ func fail(message: String) -> Dictionary:
 func mandatory_crisis() -> bool:
 	return state["hidden"].get("daze","")=="available"
 
+func select_companion(id: String,revision: int=-1) -> Dictionary:
+	if not valid_revision(revision) or state["phase"]!="map":return fail("先回到沙盘，再选择随行名臣。")
+	if not id.is_empty() and id not in state["roster"]:return fail("这位名臣尚未入幕。")
+	state["companion"]=id
+	_emit()
+	return {"ok":true}
+
 func enter_chapter(index: int,companion: String="",revision: int=-1) -> Dictionary:
 	if not valid_revision(revision) or state["phase"]!="map":return fail("先回到沙盘，按眼前的局势行动。")
 	if mandatory_crisis():return fail("大泽乡急报未决。先回应这场危机，再出征。")
@@ -150,11 +157,16 @@ func golden_unlocked() -> bool:
 	for proof in chapter()["gold_requires"]:
 		if proof not in state["known"]:all_proofs=false
 	var aid_ready: bool=state["companion_used"] and state["companion"] in chapter().get("gold_advisers",[])
+	if int(state["chapter"])==1 and state["companion_used"] and state["companion"]=="huoqubing":aid_ready=true
 	return all_proofs or aid_ready
 
 func choice(id: String) -> Dictionary:
 	for decree in chapter()["decrees"]:
-		if decree["id"]==id:return decree.duplicate(true)
+		if decree["id"]==id:
+			var value: Dictionary=decree.duplicate(true)
+			if id=="gold" and state["companion"]=="huoqubing" and state["companion_used"] and chapter().has("cavalry_variant"):
+				value.merge(chapter()["cavalry_variant"],true)
+			return value
 	return {}
 
 func assess(id: String) -> Dictionary:
@@ -184,9 +196,11 @@ func confirm(id: String,revision: int) -> Dictionary:
 	if not assessment["ok"]:return fail("\n".join(assessment["errors"]))
 	var decree:=choice(draft["choice"])
 	var event:=_settle("main",chapter()["id"],decree,id)
+	if state["companion"]=="huoqubing" and state["companion_used"] and draft["choice"]=="gold" and chapter().has("cavalry_variant"):event["tactic"]="lightning"
 	event["chapter"]=int(state["chapter"])
 	event["title"]=chapter()["title"]
 	event["companion"]=state["companion"]
+	event["companion_used"]=state["companion_used"]
 	event["evidence"]=state["known"].duplicate()
 	state["history"].append(event)
 	state["completed"].append(chapter()["id"])
@@ -354,7 +368,10 @@ func restore(definition: Dictionary,saved: Dictionary) -> bool:
 		if event.get("kind","")=="main":
 			if main_count>=7 or event.get("scene","")!=definition["chapters"][main_count]["id"]:return false
 			for option in definition["chapters"][main_count]["decrees"]:
-				if option["id"]==event.get("choice_id",""):expected=option
+				if option["id"]==event.get("choice_id",""):expected=option.duplicate(true)
+			if event.get("tactic","")=="lightning":
+				if event.get("companion","")!="huoqubing" or not definition["chapters"][main_count].has("cavalry_variant"):return false
+				expected.merge(definition["chapters"][main_count]["cavalry_variant"],true)
 			main_count+=1
 		elif event.get("kind","")=="hidden" and definition["interludes"].has(event.get("scene","")):
 			for option in definition["interludes"][event["scene"]]["choices"]:

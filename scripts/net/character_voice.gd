@@ -15,14 +15,21 @@ var paused_for_mute := false
 var status := "idle"
 var last_actor := ""
 var last_key := ""
+var campaign := ""
 
 func _ready() -> void:
 	if FileAccess.file_exists("res://data/voices.json"):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/voices.json"))
 		if parsed is Dictionary:
 			manifest = parsed
+	if campaign == "seven" and FileAccess.file_exists("res://data/seven_voice_clips.json"):
+		var seven: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/seven_voice_clips.json"))
+		if seven is Dictionary:
+			manifest.get_or_add("clips",{}).merge(seven.get("clips",{}),true)
+			manifest["unavailable"] = seven.get("unavailable",{})
 	player = AudioStreamPlayer.new()
 	player.name = "CharacterSpeech"
+	if OS.has_feature("web"):player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	player.volume_db = -1.0
 	add_child(player)
 	player.finished.connect(_finished)
@@ -46,10 +53,14 @@ func say(actor_id: String, text: String) -> void:
 	if not path.is_empty() and ResourceLoader.exists(path):
 		play_stream(load(path) as AudioStream,actor_id,key)
 		return
+	# A fixed line with an unresolved paid request must not cause another synthesis.
+	if manifest.get("unavailable",{}).has(key):
+		_set_status("unavailable")
+		return
 	if paused_for_mute:
 		_set_status("muted")
 		return
-	var endpoint: String=get_node("/root/GameConnection").endpoint("speech")
+	var endpoint: String=get_node("/root/GameConnection").endpoint("seven-speech" if campaign=="seven" else "speech")
 	if endpoint.is_empty():
 		_set_status("unavailable")
 		return
