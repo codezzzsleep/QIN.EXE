@@ -28,6 +28,13 @@ func run() -> void:
   var at: Vector3=escort_root.to_global(local)
   if absf(at.x)>11.8 or absf(at.z)>7.2:all_grounded=false
  check(all_grounded,"all initial formation feet remain on the terrain slab")
+ var first: Transform3D=a.wagon_bodies.multimesh.get_instance_transform(0)
+ var last: Transform3D=a.wagon_bodies.multimesh.get_instance_transform(2)
+ check(b.pick_unit(b.camera.unproject_position(first*Vector3(0,.7,0)))=="convoy" and b.pick_unit(b.camera.unproject_position(last*Vector3(0,.7,0)))=="convoy","every visible grain wagon can be selected, including the rear of the column")
+ var node_button: Button
+ for c in game.controls:
+  if is_instance_valid(c) and c.get_meta("action_id","")=="node:watch":node_button=c
+ check(game.over_field_button(node_button.position+node_button.size*.5),"destination labels take input priority over models beneath them")
  game.mission_action("move","goal")
  check(game.mission.state["turn"]==0 and not a.moving(),"invalid direct movement neither animates nor spends a turn")
  game.mission_action("move","fork")

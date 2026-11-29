@@ -251,6 +251,20 @@ func update_camera() -> void:
 	camera.look_at(camera_target+Vector3(0,.3,0),Vector3.UP)
 
 func pick_unit(point: Vector2) -> String:
+	# Select the model the player can see, including every wagon in the column.
+	var nearest:="";var distance:=clampf(get_viewport().size.y/camera.size*.7,16,34)
+	for i in range(actors.wagon_bodies.multimesh.visible_instance_count):
+		var model: Transform3D=actors.wagon_bodies.multimesh.get_instance_transform(i)
+		var screen:=camera.unproject_position(model*Vector3(0,.7,0))
+		var value:=screen.distance_to(point)
+		if value<distance:nearest="convoy";distance=value
+	for id in actors.crews:
+		var root_node: Node3D=actors.crews[id]["root"]
+		for i in range(3):
+			var screen:=camera.unproject_position(root_node.to_global(Vector3((i%3-1)*.58,.8,0)))
+			var value:=screen.distance_to(point)
+			if value<distance:nearest=id;distance=value
+	if not nearest.is_empty():return nearest
 	var from:=camera.project_ray_origin(point);var to:=from+camera.project_ray_normal(point)*80
 	var query:=PhysicsRayQueryParameters3D.create(from,to,4);query.collide_with_areas=true;query.collide_with_bodies=false
 	var hit:=get_world_3d().direct_space_state.intersect_ray(query)

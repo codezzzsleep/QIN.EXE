@@ -198,6 +198,12 @@ func show_modal(kind: String) -> void:
  dragged_unit="";camera_drag=false
  super.show_modal(kind)
 
+func over_field_button(point: Vector2) -> bool:
+ var screen: Vector2=canvas.get_global_transform()*point
+ for b in controls:
+  if is_instance_valid(b) and b.is_visible_in_tree() and play_layer.is_ancestor_of(b) and b.get_global_rect().has_point(screen):return true
+ return false
+
 func _input(event: InputEvent) -> void:
  var physical: bool=mode=="mission" and is_instance_valid(field) and mission.definition.get("kind","")!="circuit" and play_layer.visible
  if physical and event is InputEventMouse and not explicit_pause() and modal.is_empty():
@@ -214,6 +220,7 @@ func _input(event: InputEvent) -> void:
     field.zoom=clampf(field.zoom+(-.8 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .8),11.5,25);field.update_camera();project_labels();get_viewport().set_input_as_handled();return
    if event.button_index==MOUSE_BUTTON_LEFT:
     if event.pressed and BOARD_RECT.has_point(p) and p.y>BOARD_RECT.position.y+58 and not result_shown:
+     if over_field_button(p):return
      var unit:=field.pick_unit(local)
      if not unit.is_empty():select_unit(unit);dragged_unit=unit;get_viewport().set_input_as_handled();return
     elif not event.pressed and not dragged_unit.is_empty():
