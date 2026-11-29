@@ -47,16 +47,16 @@ func configure_seven(campaign_namespace: String="seven") -> void:
 		if override.strip_edges().to_lower()=="offline":online_enabled=false
 
 func settings_path() -> String:
-	if settings_namespace=="participation":return "user://participation_connection_v1.json"
+	if settings_namespace in ["participation","expedition"]:return "user://%s_connection_v1.json" % settings_namespace
 	return "user://seven_connection_v1.json" if settings_namespace=="seven" else SETTINGS_PATH
 
 func connection_key() -> String:
-	return "qin.participation.connection.v1" if settings_namespace=="participation" else "qin.seven.connection.v1"
+	return "qin.%s.connection.v1" % settings_namespace if settings_namespace in ["participation","expedition"] else "qin.seven.connection.v1"
 
 func set_online(value: bool) -> void:
 	online_enabled=value
 	var raw:=JSON.stringify({"schema":1,"online_enabled":value})
-	if OS.has_feature("web") and settings_namespace in ["seven","participation"]:
+	if OS.has_feature("web") and settings_namespace in ["seven","participation","expedition"]:
 		JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(connection_key()),JSON.stringify(raw)],true)
 	if not OS.has_feature("web"):
 		var file:=FileAccess.open(settings_path(),FileAccess.WRITE)

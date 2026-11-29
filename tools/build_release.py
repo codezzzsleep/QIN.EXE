@@ -43,6 +43,10 @@ def build(output: Path, label: str, godot: str) -> dict:
                                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             raise SystemExit(f'{preset} export failed; preserve the log in {output}')
+    exported_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    exported_dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
+    if exported_head != head or exported_dirty:
+        raise SystemExit('Source changed during export; retain these candidates and rebuild from a clean commit.')
     # This launcher opens the standalone game; the user does not need Godot/Python.
     (windows / 'Start-Game.cmd').write_bytes(
         b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0QIN2076.exe" --rendering-method gl_compatibility\r\n')
@@ -64,8 +68,8 @@ def build(output: Path, label: str, godot: str) -> dict:
             'channel': 'exploration', 'api_key_in_client': False,
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
             'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
-            'entry_scene': 'scenes/imperial_participation.tscn',
-            'presentation_source': 'data/participation_direction.json', 'video_generation': False}
+            'entry_scene': 'scenes/imperial_expedition.tscn',
+            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json', 'video_generation': False}
     for folder in (web, windows):
         (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}

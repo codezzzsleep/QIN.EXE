@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "model": "MiniMax-H3-Image",
+  "video_generated": false,
+  "animation": "Godot scene layers, cloth breathing shader, animated convoy SVG and weather indicators; still images only",
+  "assets": [
+    {
+      "path": "assets/expedition/unified_qin.jpg",
+      "job": "unified_qin",
+      "sha256": "2b37e9320fd64e3a8429d7c7bf25d76d5bc808e9969c0a1f9a30373a56d6918c",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. 221 BCE: after the conquest of the Six Kingdoms. Sweeping dusk view from behind a black-and-gold robed Qin emperor standing on an elevated Xianyang terrace. One continuous valley with imperial capital, orderly bronze standards and distant quiet countryside. Calm achievement with a vast unanswered horizon. No battle, no kneeling crowds, not triumphalist fantasy. Backview emperor on right third, glowing sunset at left for comic caption.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/participation/emperor_address.jpg",
+          "sha256": "5e70d4852aff6243354c035695afd8c9f987e04df776a54e240a17efef441c7e"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/yumen_granary.jpg",
+      "job": "yumen_granary",
+      "sha256": "1bb6f6de3e2aed59bae5c8ef067a2781e59675ffee6d588beb31ad83c7eb1253",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Qin grain tent beside Yumen outpost, sacks bound shut on low wooden pallets at left, a broad opened bamboo ledger on small supported counting desk at center, greybearded Meng Yi at rightthird wearing simple cap, one naturally supported hand on desk. Very few sacks compared with empty storage racks. Warm lamp at rear, grounded safe floor, no spilled grain. Preserve minister identity. Clear examineable ledger, tally and storage.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/participation/meng_presents.jpg",
+          "sha256": "2a2d1ed587b679553ed21f02963d560a0999e8df51a88bd9d2eecdaabb46234e"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/yumen_bridge.jpg",
+      "job": "yumen_bridge",
+      "sha256": "df07bab68380118be7fbd511561f21e4d1074aefbe96502ae7b1c2e9fe81d90a",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Desert ravine seen from a safe rocky ledge: a small timber supply bridge with a clearly missing middle plank section, a stationary Qin grain wagon stands far back from broken bridge on safe ground at left, upper right distant highland caravan path and tiny mule silhouettes. No wagon on the damaged span, no person on edge. Spatial route mystery: broken direct path and winding safe ridge are both visible. NO impossible bridge or spilled grain.",
+      "references": []
+    },
+    {
+      "path": "assets/expedition/steppe_watch.jpg",
+      "job": "steppe_watch",
+      "sha256": "5418b5943fb6c63684a0ebd410190b39ad46053697b0c66b918f703d60a6a504",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Snowy Qin frontier lookout at blue dusk, left watchfire safely contained in stone ring, center table with knotted signal cords and separated hoofprint drawing (no writing), right canvas tent and distant steppe mounted scouts. Cohesive grounded camp, sparse black banners, three separated focal props to inspect. No combat or copied identical riders.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/seven/steppe.jpg",
+          "sha256": "c7428a37de3444c1c9c8a8f0a005a6f537c444b3233b40a5829a47efdf374001"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/market_port.jpg",
+      "job": "market_port",
+      "sha256": "05d5a60c966817cc8beab792db0e207af3646185e0544fb196d63b6dff1a6574",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Ancient WestAsia grain port under Qin alternatehistory expedition, dockworkers and covered grain cargo, left brass scales with differently weighted stones, center merchant desk with two distinct sealed blank contracts, right small grain ships moored. Clear separated table and boats for inspection; complex negotiation in ordinary human life, no giant fantasy ships.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/seven/markets.jpg",
+          "sha256": "e60c95a81eee6d77c61e573acd9083628c3315c2c80d56ac3cfbce5669828634"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/monsoon_water.jpg",
+      "job": "monsoon_water",
+      "sha256": "1bac1ba6dc9c78c67111e0327ceada3c6c943396d348ef91e8b951508dd5f49a",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Rainseason Qin field hospital in SouthAsia, no distress or injuries shown. Left covered clean-water jars on raised timber platform, center simple tent with resting clothed soldiers, right rain runoff ditch visibly separate from the clean platform. Greybearded minister in background, wet canvas and green trees. Clear examineable water vessel/ditch/medicine case, safe subtle humanitarian mood.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/seven/monsoon.jpg",
+          "sha256": "86212da322d2aeff34971f2d3841c2418a7efcd59ef53289b9477134b1ec5d1f"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/roman_archive.jpg",
+      "job": "roman_archive",
+      "sha256": "d25bf348a33929dd73b454ae60d62eae139abd527157300093c06c049c2531aa",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Roman envoy reception room in Qin alternatehistory, center table with three different unlettered waxseals and blank scrolls, mature Roman envoy fromreference at rightthird, left distant half-open arch through which two diplomatic groups wait separately. Two sides negotiating different promises. Human sized authentic Roman cloth and bronze furniture, no readable glyphs.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/seven/europe.jpg",
+          "sha256": "2ab90b8b4e946daf84ccb58e36ff1213535da34d9a5f0f9ac7f5aa843a06b092"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/ocean_landfall.jpg",
+      "job": "ocean_landfall_unsent_recovery",
+      "sha256": "60e2886ca5adf48708041389ddda27fa93740844d596d017a757573452ed1a74",
+      "prompt": "Use case: game environment, photorealistic cinematic Qin alternate-history drama, coherent 16:9 wide scene, tactile timber bronze cloth sand, restrained film color and believable historical props. NO modern city, no typography, legible writing, UI, watermark, collage, duplicated padding, gore or impossible architecture. Make one continuous explorable space with clear separated foreground objects. Keep lower22percent naturally dark for game controls, faces/key props in middle and upperhalf. Cinematic still intended for gentle parallax and engine animation, not a video. Qin alternatehistory wooden expedition ships at an island harbor across the ocean, dawn after storm, grounded pier and a nav desk at left foreground with simple unlettered log and compass-like ancient instruments, three modest ships safely anchored at right, distant sheltered passage contrasted with choppy open water. No modern vessel, coherent rigging, no floating objects.",
+      "references": [
+        {
+          "path": "/root/QIN.EXE-agency/assets/seven/americas.jpg",
+          "sha256": "b0528f8cb54bcf5051a8a23c22de387c85c281652e0ebc935282908468c2bdc2"
+        }
+      ]
+    },
+    {
+      "path": "assets/expedition/yumen_command.jpg",
+      "job": "yumen_command_empty",
+      "sha256": "53ff8350474f172bfe13839e9a24d6e320b367a9a09f8a7d095d0cfc987d8b81",
+      "prompt": "Use case: cinematic explorable game environment, photorealistic 16:9 Qin military command tent at dusk. NO PEOPLE, no humans, no faces. Camera level at standing eye height, wide establishing shot, believable horizontal tabletop with four grounded legs, table surface on center right at hip height, viewed slightly from above so objects readable. Dark canvas tent, warm bronze oil dish at back, no glass lamp. Right tabletop carries a blank flat bamboo route sheet and two ordinary small bronze command tallies, no decorative dragon sculptures. Leave LEFT THIRD naturally empty dark tent canvas for a separately composited established character portrait. Door on far right looks onto desert camp. Clear normal perspective, NO inclined table, no floating furniture, no text/glyphs/UI/caption/blackstripe/watermark. Lower22% is naturally shadowed ground, with no duplicated blurred strip. One continuous image. Historically grounded wood bronze cloth, no modern props, no giant fantasy objects.",
+      "references": []
+    }
+  ],
+  "reused_character": "assets/participation/zhao_boast.jpg composited separately to preserve identity; generated wrongface command was rejected"
+}
