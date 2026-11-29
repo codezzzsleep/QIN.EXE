@@ -495,6 +495,60 @@
       "spoken_text": "把这条也写进待选的诏令。",
       "path": "res://assets/voices/fbad721559c1daa1cba3d74f24dc5e491e4f57a58aeb26e5fc27f2f969c0037c.mp3",
       "duration": 2.952
+    },
+    "c7de3aed57814594e0d35669ffd91ff258cbc011d0d1ac5e362e0e25ce75e8e4": {
+      "actor": "meng",
+      "text": "两处病营被隔开，清水重新送进渡口。进军慢了下来，转运却第一次不必押着村民出发。你把“下次停征、归还种粮”写进了诏书。",
+      "path": "res://assets/voices/c7de3aed57814594e0d35669ffd91ff258cbc011d0d1ac5e362e0e25ce75e8e4.mp3",
+      "duration": 12.744
+    },
+    "c8bc8bd24fdeeccbe549cbca77b58e5613cf943abf751c5945a318d6146cb096": {
+      "actor": "meng",
+      "text": "军旗越过雨林边缘，病却先一步抵达转运营。蒙毅的名册越来越长；地方被要求填补一场本可减轻的损耗。",
+      "path": "res://assets/voices/c8bc8bd24fdeeccbe549cbca77b58e5613cf943abf751c5945a318d6146cb096.mp3",
+      "duration": 9.756
+    },
+    "908e1c0ec79cd25ef5eb37f1de1b6445869a8de6953235075df718c0a1c2fbf1": {
+      "actor": "meng",
+      "text": "粮道恢复得很快。每一处村口都有了终端排定的封锁时辰，伤病与求救被分进同一张表：先保证军路。",
+      "path": "res://assets/voices/908e1c0ec79cd25ef5eb37f1de1b6445869a8de6953235075df718c0a1c2fbf1.mp3",
+      "duration": 9.54
+    },
+    "8ac228ba32b229f70f7daabd9031e45581cc388fcc8541d3456e106ce9d0ea95": {
+      "actor": "yan",
+      "text": "种粮回到民户手中，旧诏与新诏在同一处张贴。严高被要求附上原始名册；殿外的安静开始有了炊烟，而不是只剩关门。",
+      "path": "res://assets/voices/8ac228ba32b229f70f7daabd9031e45581cc388fcc8541d3456e106ce9d0ea95.mp3",
+      "duration": 11.268
+    },
+    "79c98db3b3732cce2cb27037c0e9f86b995af0b5c9544e3ad65a568e6a9f1689": {
+      "actor": "yan",
+      "text": "粮车按时出发，驿站却再也收不到完整的名册。暴雨夜里，有人第一次把军役的竹牌投入火中。鼎火低了下去。",
+      "path": "res://assets/voices/79c98db3b3732cce2cb27037c0e9f86b995af0b5c9544e3ad65a568e6a9f1689.mp3",
+      "duration": 9.756
+    },
+    "85cb4eb1a3fd96bd0cd056020927d00a145d8d6a621729fa3913dfc8dfc5485c": {
+      "actor": "yan",
+      "text": "终端把每户人口和仓粮排入网格。征发继续，求告变成异常标记；殿外不再有人喊冤，鼓声却更近了。",
+      "path": "res://assets/voices/85cb4eb1a3fd96bd0cd056020927d00a145d8d6a621729fa3913dfc8dfc5485c.mp3",
+      "duration": 9.036
+    },
+    "60d5a8dc63836e78b4a2f493a0d9de73d8ba9bf5871a5ef426e8254e8e8840bf": {
+      "actor": "terminal",
+      "text": "玄旗沿商道升起。城邦留下一份盖玺的自治约章，2076仍在御案旁，却必须等待你与承办人作出决定。",
+      "path": "res://assets/voices/60d5a8dc63836e78b4a2f493a0d9de73d8ba9bf5871a5ef426e8254e8e8840bf.mp3",
+      "duration": 11.052
+    },
+    "4215924850d9d531b29f4dbff55f001cb8dfb28ae6f98ff783f3baceebef5616": {
+      "actor": "terminal",
+      "text": "城门在铁骑之前打开，玄旗覆盖了更远的地图。没有人可以替你签署命令，也没有人敢再问谁来承担代价。",
+      "path": "res://assets/voices/4215924850d9d531b29f4dbff55f001cb8dfb28ae6f98ff783f3baceebef5616.mp3",
+      "duration": 9.252
+    },
+    "99cbd66fde041cbdb24d525572eaa3d4949b3b92c269c1e876344a4cd8e60a95": {
+      "actor": "terminal",
+      "text": "玉玺被放入量子核心。2076以你的名义签发第一道无人盖玺的命令。御座仍在，能够收回命令的人却不在了。",
+      "path": "res://assets/voices/99cbd66fde041cbdb24d525572eaa3d4949b3b92c269c1e876344a4cd8e60a95.mp3",
+      "duration": 10.44
     }
   }
 }

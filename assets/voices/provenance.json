@@ -2611,6 +2611,291 @@
       "asset_sha256": "47d661c804c5d5c8cacef1299273508eda567e65c193e93ed279e718ac5ffb0e",
       "duration": 2.952,
       "processing": "mono32kHz96kbps,loudness-18LUFS;stage direction omitted from private response speech"
+    },
+    {
+      "label": "south:result:care",
+      "actor": "meng",
+      "text": "两处病营被隔开，清水重新送进渡口。进军慢了下来，转运却第一次不必押着村民出发。你把“下次停征、归还种粮”写进了诏书。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive"
+      },
+      "request_identity": "b82595f91f1940c2b8de2b236a4e2164",
+      "trace_id": "075b321af6c559703c131f1474b78b55",
+      "generated_at": "2026-11-29T10:31:53.387805+00:00",
+      "usage": {
+        "audio_length": 12744,
+        "audio_sample_rate": 32000,
+        "audio_size": 205620,
+        "bitrate": 128000,
+        "word_count": 58,
+        "invisible_character_ratio": 0,
+        "usage_characters": 108,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "bc545c2bcae85cf1866ac1d31b5cfa5a8b899c13961e8b983d47b56a4143ff04",
+      "asset": "c7de3aed57814594e0d35669ffd91ff258cbc011d0d1ac5e362e0e25ce75e8e4.mp3",
+      "asset_sha256": "194a89855d883b091284fa2c0343b4efe2652fef27c6a15dd36b4658d9203ba1",
+      "duration": 12.744,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": true
+    },
+    {
+      "label": "south:result:march",
+      "actor": "meng",
+      "text": "军旗越过雨林边缘，病却先一步抵达转运营。蒙毅的名册越来越长；地方被要求填补一场本可减轻的损耗。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "31a8c97db72e43969849e460ff71f41a",
+      "trace_id": "075b5d6cd6e74c3230bb0bb107c51620",
+      "generated_at": "2026-11-29T13:36:43.564856+00:00",
+      "usage": {
+        "audio_length": 9756,
+        "audio_sample_rate": 32000,
+        "audio_size": 157812,
+        "bitrate": 128000,
+        "word_count": 47,
+        "invisible_character_ratio": 0,
+        "usage_characters": 90,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "6d26a16562358bedf84ecd8d1c72bb78f6025d6a77ed69f1d461b6b835720bf5",
+      "asset": "c8bc8bd24fdeeccbe549cbca77b58e5613cf943abf751c5945a318d6146cb096.mp3",
+      "asset_sha256": "023e35069b0c76e7b4db082f257390fbd0100203f5b002c41500a9a7a46733a1",
+      "duration": 9.756,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
+    },
+    {
+      "label": "south:result:delegate",
+      "actor": "meng",
+      "text": "粮道恢复得很快。每一处村口都有了终端排定的封锁时辰，伤病与求救被分进同一张表：先保证军路。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "9432494c030d4eb0b80f0161fe7b2831",
+      "trace_id": "075b5d71612bd1553fd70015b2c17b52",
+      "generated_at": "2026-11-29T13:36:47.294135+00:00",
+      "usage": {
+        "audio_length": 9540,
+        "audio_sample_rate": 32000,
+        "audio_size": 154356,
+        "bitrate": 128000,
+        "word_count": 45,
+        "invisible_character_ratio": 0,
+        "usage_characters": 86,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "b61da8ec00824307cc93833bc5fb032460e9bb90ff501a9fb3f391cb3b85a09a",
+      "asset": "908e1c0ec79cd25ef5eb37f1de1b6445869a8de6953235075df718c0a1c2fbf1.mp3",
+      "asset_sha256": "ff2a9de3cbd0fd440aece719c7c6a356236c2f5a4e715cc0eeb45edef1f15bde",
+      "duration": 9.54,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
+    },
+    {
+      "label": "daze:result:honor",
+      "actor": "yan",
+      "text": "种粮回到民户手中，旧诏与新诏在同一处张贴。严高被要求附上原始名册；殿外的安静开始有了炊烟，而不是只剩关门。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Gentleman"
+      },
+      "request_identity": "2d3bf20dda244b0a91af31cc68423094",
+      "trace_id": "075b3249bf1334bc6f4539890c394e7b",
+      "generated_at": "2026-11-29T10:32:39.631333+00:00",
+      "usage": {
+        "audio_length": 11268,
+        "audio_sample_rate": 32000,
+        "audio_size": 182004,
+        "bitrate": 128000,
+        "word_count": 53,
+        "invisible_character_ratio": 0,
+        "usage_characters": 101,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "fdfb09b52d3e8c8270b5976f2815e86efb910cc5d22db324275818d5a58bfcd3",
+      "asset": "8ac228ba32b229f70f7daabd9031e45581cc388fcc8541d3456e106ce9d0ea95.mp3",
+      "asset_sha256": "cab888d48afbd8137bec30fc1ca8643a31cce279cb5442a4ac11e8fd89deb2e7",
+      "duration": 11.268,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": true
+    },
+    {
+      "label": "daze:result:crush",
+      "actor": "yan",
+      "text": "粮车按时出发，驿站却再也收不到完整的名册。暴雨夜里，有人第一次把军役的竹牌投入火中。鼎火低了下去。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Gentleman",
+        "speed": 1.02,
+        "pitch": 0,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "48bb22bab0da4cc696a5dacab0207d8e",
+      "trace_id": "075b5d77bc4156c887afffaf75073428",
+      "generated_at": "2026-11-29T13:36:52.433876+00:00",
+      "usage": {
+        "audio_length": 9756,
+        "audio_sample_rate": 32000,
+        "audio_size": 157812,
+        "bitrate": 128000,
+        "word_count": 49,
+        "invisible_character_ratio": 0,
+        "usage_characters": 93,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "8893d1af3360a28cf534512e05fa391ed9aaaaf228d6c608562fbbdd9f44687d",
+      "asset": "79c98db3b3732cce2cb27037c0e9f86b995af0b5c9544e3ad65a568e6a9f1689.mp3",
+      "asset_sha256": "9ea7a62c6592bbd5b526bbf2d1666752e3003fb908af443f5df9cacb5f352144",
+      "duration": 9.756,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
+    },
+    {
+      "label": "daze:result:delegate",
+      "actor": "yan",
+      "text": "终端把每户人口和仓粮排入网格。征发继续，求告变成异常标记；殿外不再有人喊冤，鼓声却更近了。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Gentleman",
+        "speed": 1.02,
+        "pitch": 0,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "878a3413da8f4d70a24c3f178c77648e",
+      "trace_id": "075b5d802f091db5155023758882bf88",
+      "generated_at": "2026-11-29T13:36:58.348014+00:00",
+      "usage": {
+        "audio_length": 9036,
+        "audio_sample_rate": 32000,
+        "audio_size": 146292,
+        "bitrate": 128000,
+        "word_count": 45,
+        "invisible_character_ratio": 0,
+        "usage_characters": 85,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "50f7dd9b0052b1c052c4adcc914c924e2f7740c0b943b556c1d505b47f1d6fa4",
+      "asset": "85cb4eb1a3fd96bd0cd056020927d00a145d8d6a621729fa3913dfc8dfc5485c.mp3",
+      "asset_sha256": "37b2100b38d0a611e7121d0161515de96ccef071cea16d0e52ca6aacf5f66c97",
+      "duration": 9.036,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
+    },
+    {
+      "label": "europe:result:charter",
+      "actor": "terminal",
+      "text": "玄旗沿商道升起。城邦留下一份盖玺的自治约章，2076仍在御案旁，却必须等待你与承办人作出决定。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_News_Anchor"
+      },
+      "request_identity": "25066ec0f9d545baaa069b5315d9bd24",
+      "trace_id": "075b3277e7655be1f0febfcc1d843e49",
+      "generated_at": "2026-11-29T10:33:26.752805+00:00",
+      "usage": {
+        "audio_length": 11052,
+        "audio_sample_rate": 32000,
+        "audio_size": 178548,
+        "bitrate": 128000,
+        "word_count": 47,
+        "invisible_character_ratio": 0,
+        "usage_characters": 86,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "a587c6747975b89b0b2d2cc5072c270d6ae900d6a09bcbf31185bd688bdbeed5",
+      "asset": "60d5a8dc63836e78b4a2f493a0d9de73d8ba9bf5871a5ef426e8254e8e8840bf.mp3",
+      "asset_sha256": "c32009d7aab443705702ae4ad598b3d5847e6639afd6dafcce6fc823cbf7d701",
+      "duration": 11.052,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": true
+    },
+    {
+      "label": "europe:result:iron",
+      "actor": "terminal",
+      "text": "城门在铁骑之前打开，玄旗覆盖了更远的地图。没有人可以替你签署命令，也没有人敢再问谁来承担代价。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_News_Anchor",
+        "speed": 0.99,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "cfb02a6f61b242a9a2fece30e4b791bf",
+      "trace_id": "075b5d867682e438e07f7757f914c40d",
+      "generated_at": "2026-11-29T13:37:08.917275+00:00",
+      "usage": {
+        "audio_length": 9252,
+        "audio_sample_rate": 32000,
+        "audio_size": 149748,
+        "bitrate": 128000,
+        "word_count": 47,
+        "invisible_character_ratio": 0,
+        "usage_characters": 90,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "66cfc99cda7b9c6b775eed3c131b0c28a8b60ba591c9d3233a4aad3cd781a33f",
+      "asset": "4215924850d9d531b29f4dbff55f001cb8dfb28ae6f98ff783f3baceebef5616.mp3",
+      "asset_sha256": "a3cf782efb304dceb05181985e830c9cf0f308e7bb38de6d955f5549d161c9f3",
+      "duration": 9.252,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
+    },
+    {
+      "label": "europe:result:surrender",
+      "actor": "terminal",
+      "text": "玉玺被放入量子核心。2076以你的名义签发第一道无人盖玺的命令。御座仍在，能够收回命令的人却不在了。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_News_Anchor",
+        "speed": 0.99,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "2dfedcc4731342f7bf12c6c706d82ab4",
+      "trace_id": "075b5d8b78fde779a8d6b5e11e54287a",
+      "generated_at": "2026-11-29T13:37:13.348683+00:00",
+      "usage": {
+        "audio_length": 10440,
+        "audio_sample_rate": 32000,
+        "audio_size": 168756,
+        "bitrate": 128000,
+        "word_count": 50,
+        "invisible_character_ratio": 0,
+        "usage_characters": 92,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "7db2297b72f6886c502c3273dd3f66d5311e5aa9134741dd92b18c14ad5f161e",
+      "asset": "99cbd66fde041cbdb24d525572eaa3d4949b3b92c269c1e876344a4cd8e60a95.mp3",
+      "asset_sha256": "6c2f34245f92e96440ff3a74cbebcc9170bc1762da1c7e327485c7de87e92349",
+      "duration": 10.44,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
+      "reused_from_runtime": false
     }
   ]
 }
