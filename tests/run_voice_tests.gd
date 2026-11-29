@@ -20,8 +20,17 @@ func run() -> void:
 		check(manifest["clips"].has(key),"opening voiced: "+actor_id)
 		voice.say(actor_id,scene["opening"])
 		check(voice.player.playing and voice.player.stream.get_length() > 4 and voice.last_actor == actor_id,"actual independent player starts correct actor clip: "+actor_id)
+		await create_timer(0.05).timeout
 	var prologue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue.json"))
-	check(voice.manifest["clips"].size() == 40+prologue["panels"].size(),"all campaign and prologue speech is available offline")
+	var drama: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rain_audience.json"))
+	var authored: Array = []
+	for beat in drama["beats"].values():
+		if not str(beat["text"]).is_empty(): authored.append({"actor":beat["actor"],"text":beat["text"]})
+	for treatment in drama["treatments"].values(): authored.append({"actor":"zhao","text":treatment["reaction"]})
+	for text in drama["next_scene_replies"].values(): authored.append({"actor":"meng","text":text})
+	for line in authored:
+		check(voice.manifest["clips"].has(CharacterVoice.content_key(line["actor"],line["text"])),"rain scene and remembered response have offline authored voice")
+	check(voice.manifest["clips"].size() >= 40+prologue["panels"].size(),"prior campaign and prologue speech retained")
 	voice.mute(true)
 	check(voice.player.stream_paused,"global mute pauses character speech")
 	voice.mute(false)
@@ -42,7 +51,8 @@ func run() -> void:
 	voice.stop()
 	check(game.export_save() == before,"speech start/stop never executes a game decision")
 	game = null
+	voice.player.stream = null
 	voice.queue_free()
-	await create_timer(0.15).timeout
+	await create_timer(0.3).timeout
 	print("Character voice acceptance: %d passed, %d failed" % [passed,failed])
 	quit(0 if failed == 0 else 1)

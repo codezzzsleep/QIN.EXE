@@ -271,6 +271,174 @@
       "text": "宫中每天都有捷报，路上却有运不到的粮、回不了家的兵。你的一道命令，可以让玄旗向前，也可以让一户人家失去来年的种粮。",
       "path": "res://assets/voices/798f642e720d2e6295a894510514e6bff72b25e9f2849e6c2a757fd5c41e4762.mp3",
       "duration": 11.16
+    },
+    "e45dad2b0527c3c8b52a71cd0deadd9f75f242cb5c25f01f1652130869f48876": {
+      "actor": "meng",
+      "text": "陛下，上次您让赵明把推算与实收分开。臣这次带来的也是原件：水样、病营名册，还有尚未能核准的发热人数。",
+      "path": "res://assets/voices/e45dad2b0527c3c8b52a71cd0deadd9f75f242cb5c25f01f1652130869f48876.mp3",
+      "duration": 11.052
+    },
+    "2f119a52e2b32b816e464ff2515199c3e35446e93fbf5bbcf2463b16d590b479": {
+      "actor": "zhao",
+      "text": "陛下，只要三百石。三日，臣把谷口交给您。诸部一旦会盟，这个机会就没有了。",
+      "path": "res://assets/voices/2f119a52e2b32b816e464ff2515199c3e35446e93fbf5bbcf2463b16d590b479.mp3",
+      "duration": 8.82
+    },
+    "dd1213afb4982a2eb8159852dd41b6c79317009e833329ca5590c7767bc17901": {
+      "actor": "zhao",
+      "text": "军令已经执行。实收与代价，都已经写回案上。臣会带着这份记录，再去面对前营。",
+      "path": "res://assets/voices/dd1213afb4982a2eb8159852dd41b6c79317009e833329ca5590c7767bc17901.mp3",
+      "duration": 7.056
+    },
+    "0bc8e22d8ade4034eb0512229e23fe14277a7f01abe288fb373340c70341262e": {
+      "actor": "terminal",
+      "text": "粮车如期抵达，秦军提前拿下两处关口。地方官尚未复核，征发指令已经送到了民户。",
+      "path": "res://assets/voices/0bc8e22d8ade4034eb0512229e23fe14277a7f01abe288fb373340c70341262e.mp3",
+      "duration": 7.956
+    },
+    "19a667516981c9d2d934c85b6fd751db00bdbdd4d24c1cd8495297b0a930bfe9": {
+      "actor": "meng",
+      "text": "陛下，赵明说，您准他重报，却要他亲自签名。臣也愿具名。但南方两营发热，臣不能把未查明的病因签成无事。",
+      "path": "res://assets/voices/19a667516981c9d2d934c85b6fd751db00bdbdd4d24c1cd8495297b0a930bfe9.mp3",
+      "duration": 11.556
+    },
+    "d34e509b6bb50fd7811118e20ce0acf1689c5439dae5edf2eafb25741b3d2379": {
+      "actor": "meng",
+      "text": "这一页已经记下。殿门外，又有一份急报：南方的雨，已经下进了军营。",
+      "path": "res://assets/voices/d34e509b6bb50fd7811118e20ce0acf1689c5439dae5edf2eafb25741b3d2379.mp3",
+      "duration": 6.336
+    },
+    "4ad7ec934550bb150848ed6a78737bb726af79dfd9a9344ffaa83ada98616b13": {
+      "actor": "meng",
+      "text": "这里是前营一车一车签的名字。纸上的九成，填不进士卒的碗。",
+      "path": "res://assets/voices/4ad7ec934550bb150848ed6a78737bb726af79dfd9a9344ffaa83ada98616b13.mp3",
+      "duration": 5.436
+    },
+    "b1cc8c63bc0408112691824b61905e6b8c1e144eb885b29e1cad610593c44905": {
+      "actor": "meng",
+      "text": "臣不替将军拿谷口。臣只要这道诏令写清楚：谁等两日，谁交出种粮，谁有权越过地方官发令。",
+      "path": "res://assets/voices/b1cc8c63bc0408112691824b61905e6b8c1e144eb885b29e1cad610593c44905.mp3",
+      "duration": 9.756
+    },
+    "a1e3b85cf8a0ee9deb57f20f118df0f9bf76a2d2c253aa3be1b2712c085c6e14": {
+      "actor": "zhao",
+      "text": "是臣失察。臣没有去过那座桥，却把旧表写成今日的把握。请把这一句也记进军报。",
+      "path": "res://assets/voices/a1e3b85cf8a0ee9deb57f20f118df0f9bf76a2d2c253aa3be1b2712c085c6e14.mp3",
+      "duration": 7.74
+    },
+    "940644a7a303808227419b694edce66f89d139dabd5d364f8e7b4e0fc5c153f2": {
+      "actor": "zhao",
+      "text": "臣把“推算”划去了。往后的每份军报，臣会把谁亲测、谁签收写在最前。今日当殿说过的话，臣不敢忘。",
+      "path": "res://assets/voices/940644a7a303808227419b694edce66f89d139dabd5d364f8e7b4e0fc5c153f2.mp3",
+      "duration": 8.856
+    },
+    "77ca324e3fe0d160ca38a3b3bf666cbaaf810e5cfa2f4a1219e41c793a007fe2": {
+      "actor": "meng",
+      "text": "两份粮数、一张新路报，都在案上了。陛下，现在要让谁带着怎样的命令走出这座殿？",
+      "path": "res://assets/voices/77ca324e3fe0d160ca38a3b3bf666cbaaf810e5cfa2f4a1219e41c793a007fe2.mp3",
+      "duration": 8.856
+    },
+    "4350d70d9074b0a5e2b1526d3f3e3183c019ad5f8137707d112994dbb2c3c8c8": {
+      "actor": "meng",
+      "text": "前营最低要二百一十石。粮可以算明白，时间也不能抹掉：两日后诸部合兵，谷口就不是今日的谷口了。",
+      "path": "res://assets/voices/4350d70d9074b0a5e2b1526d3f3e3183c019ad5f8137707d112994dbb2c3c8c8.mp3",
+      "duration": 10.044
+    },
+    "f7dc9456d514e8e1cff123cd4c939ce65daecacaf8079ae01714696eaf2d94b5": {
+      "actor": "zhao",
+      "text": "诸部已经合兵，谷口失了先手。臣按诏停在高地。人和粮还在；这场仗，要重新打算。",
+      "path": "res://assets/voices/f7dc9456d514e8e1cff123cd4c939ce65daecacaf8079ae01714696eaf2d94b5.mp3",
+      "duration": 8.136
+    },
+    "cc15c63676b547f81c65e5957d3836b40dac452a1a82322ed220c6bb118a23bb": {
+      "actor": "meng",
+      "text": "臣蒙毅，请将军先读这一行。不是九成。上一批三百石，到营只有一百六十五石。",
+      "path": "res://assets/voices/cc15c63676b547f81c65e5957d3836b40dac452a1a82322ed220c6bb118a23bb.mp3",
+      "duration": 7.452
+    },
+    "97ef13b9244865a39621da0c95cd112f8abe4f53233cb6439d0ae848105f4bde": {
+      "actor": "meng",
+      "text": "驿吏没有带回地方官的签名。陛下，今晚省下的迟滞，也是人还能在命令前说一句话的时间。",
+      "path": "res://assets/voices/97ef13b9244865a39621da0c95cd112f8abe4f53233cb6439d0ae848105f4bde.mp3",
+      "duration": 8.46
+    },
+    "0b10885250c7dee7e1ac48e98727785a3728a5fc160785761a8c497dda214099": {
+      "actor": "zhao",
+      "text": "是督运署的旧表。臣的斥候到了河岸，尚未逐车……",
+      "path": "res://assets/voices/0b10885250c7dee7e1ac48e98727785a3728a5fc160785761a8c497dda214099.mp3",
+      "duration": 4.752
+    },
+    "90b647faab68c5de706cdadeaee6575e213912d67231eada96a7a21d9c46c032": {
+      "actor": "zhao",
+      "text": "臣可以等两日，也可以今夜走。但若今夜只有一百六十五石到营，缺口从哪里补，臣不能再装作不知道。",
+      "path": "res://assets/voices/90b647faab68c5de706cdadeaee6575e213912d67231eada96a7a21d9c46c032.mp3",
+      "duration": 9.036
+    },
+    "f9d84979549c70d221a32f4ab6441ae36830c5eec29390ec6f56191f64ed4fb7": {
+      "actor": "zhao",
+      "text": "陛下愿意听，臣就不再拿前程作保。请让臣把新路查清，再把自己的名字签在实收后面。",
+      "path": "res://assets/voices/f9d84979549c70d221a32f4ab6441ae36830c5eec29390ec6f56191f64ed4fb7.mp3",
+      "duration": 8.244
+    },
+    "367273367509c57c668e93794bfd30bedf40e31ae707336a2a6f099d5d9788ad": {
+      "actor": "zhao",
+      "text": "陛下给的那一次重报，臣记得。下一次，臣先拿实收，再来求陛下相信。签收后面，会有臣的名字。",
+      "path": "res://assets/voices/367273367509c57c668e93794bfd30bedf40e31ae707336a2a6f099d5d9788ad.mp3",
+      "duration": 9.828
+    },
+    "999a7b1800b45712983a35282d2733ac10ee4081aa057e8865ceea2bfcf43182": {
+      "actor": "terminal",
+      "text": "我能让粮车今夜改道，只需二百石。代价是本幕的地方调度权：命令将不再逐级等人复核。",
+      "path": "res://assets/voices/999a7b1800b45712983a35282d2733ac10ee4081aa057e8865ceea2bfcf43182.mp3",
+      "duration": 8.46
+    },
+    "dd9e9aa0a3f3542f3373645fa1b956a8693bbe8fca28e4aa1a03b62a71f5c77d": {
+      "actor": "meng",
+      "text": "臣带了今日的新路报。旧桥断了半幅。绕高地，三百石能到二百五十五；修桥两日，能到二百七十。",
+      "path": "res://assets/voices/dd9e9aa0a3f3542f3373645fa1b956a8693bbe8fca28e4aa1a03b62a71f5c77d.mp3",
+      "duration": 10.26
+    },
+    "3f0ae621a02a374df0d78ac00d04ffd6d3d49ee26d4b6a52bee716b6d470840c": {
+      "actor": "meng",
+      "text": "他们没有拦军车，只把空袋折好，放回门后。明年春天，地方还会带着这件事来找你。",
+      "path": "res://assets/voices/3f0ae621a02a374df0d78ac00d04ffd6d3d49ee26d4b6a52bee716b6d470840c.mp3",
+      "duration": 7.56
+    },
+    "48a821d1f632b54b045c4cfac75412e71d75641f650de5fea5b6c2f900038c9f": {
+      "actor": "meng",
+      "text": "殿门未闭，雨已经追到御案前。西征军还在等你的第一道命令。",
+      "path": "res://assets/voices/48a821d1f632b54b045c4cfac75412e71d75641f650de5fea5b6c2f900038c9f.mp3",
+      "duration": 5.436
+    },
+    "2ebe872fa490b6e5b956d786deba32dfabd150fad52933875622781ce1dd8014": {
+      "actor": "meng",
+      "text": "玄旗升在谷口。三百石，实收一百六十五石。军中补走了民户的种粮，填上那四十五石缺口。",
+      "path": "res://assets/voices/2ebe872fa490b6e5b956d786deba32dfabd150fad52933875622781ce1dd8014.mp3",
+      "duration": 9.54
+    },
+    "ca8c2114bcf207a0de39c09a7e5bf4556ae77e322389a13c41ca39725cda6cfe": {
+      "actor": "meng",
+      "text": "桥修好了。三百石，实收二百七十石；前营没有再向沿途民户取粮。",
+      "path": "res://assets/voices/ca8c2114bcf207a0de39c09a7e5bf4556ae77e322389a13c41ca39725cda6cfe.mp3",
+      "duration": 7.056
+    },
+    "93bf69354814882cf097eac4441b7d6dee511e9459f460abe409087bd32b3b4d": {
+      "actor": "zhao",
+      "text": "那是上一批的损耗。这一次……臣以为旧桥已经修好了。",
+      "path": "res://assets/voices/93bf69354814882cf097eac4441b7d6dee511e9459f460abe409087bd32b3b4d.mp3",
+      "duration": 4.752
+    },
+    "86e78b7993db2b56b08b6aa1632c150da2279a9cb1975960df1bebd1a14e60c7": {
+      "actor": "zhao",
+      "text": "上月督运表写得清楚：九成送达。臣愿拿自己的前程，换陛下这一次信任。",
+      "path": "res://assets/voices/86e78b7993db2b56b08b6aa1632c150da2279a9cb1975960df1bebd1a14e60c7.mp3",
+      "duration": 6.948
+    },
+    "69fd957bdc41a36696d8b73cee75c484042e91fe423c4420252cc2da02c4f250": {
+      "actor": "meng",
+      "text": "他们没有拦军车。征粮的袋子还堆在门边，给春耕留下的那一份，却已经装上军车。",
+      "path": "res://assets/voices/69fd957bdc41a36696d8b73cee75c484042e91fe423c4420252cc2da02c4f250.mp3",
+      "duration": 7.668
     }
   }
 }

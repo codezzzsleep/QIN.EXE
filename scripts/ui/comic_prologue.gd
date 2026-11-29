@@ -161,7 +161,7 @@ func open(page: int = 0, is_replay: bool = false) -> void:
 
 func close() -> void:
 	narration.stop()
-	if is_instance_valid(transition):
+	if transition != null and transition.is_valid():
 		transition.kill()
 	hide()
 	trace()
@@ -190,7 +190,7 @@ func show_panel(page: int) -> void:
 	narration.player.stream_paused = paused or muted
 	var duration := narration.player.stream.get_length() if narration.player.stream != null else 0.0
 	page_duration = maxf(maxf(duration+1.0,float(caption.text.length())/5.5),8.0)
-	if is_instance_valid(transition):
+	if transition != null and transition.is_valid():
 		transition.kill()
 	fade.modulate.a = 1
 	transition = create_tween()
@@ -222,7 +222,7 @@ func toggle_pause() -> void:
 	paused = not paused
 	pause_button.text = "继续播放" if paused else "暂停"
 	narration.player.stream_paused = paused or muted
-	if is_instance_valid(transition):
+	if transition != null and transition.is_valid():
 		if paused: transition.pause()
 		else: transition.play()
 	trace()

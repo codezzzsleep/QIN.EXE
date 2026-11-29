@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "generation": "MiniMax stills and reference-image edits, no video/music",
+  "assets": [
+    {
+      "asset": "hall.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:39:54.831501+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. Reference1 defines Zhao Ming: young Chinese commander28, angular face, subtle scar at eyebrow, clean-shaven, tied black hair, charcoal Qin lamellar armor. Reference2 defines Meng Yi: older Chinese minister58, narrow weathered face, short grey beard, simple dark cap and robe holding bamboo. Keep their facial identity, age, clothing consistent with the references. Scene: first-person perspective from a seated emperor behind a lacquered low desk looking across a dim Qin palace hall at night. In left midground young Zhao Ming kneels upright holding rolled dispatch, in right midground Meng Yi has just entered carrying wet bamboo receipts, both facing the viewer. Great pillars, a half-open palace door with diagonal rain in distant center, amber brazier at left, soft blue rain reflections on stone floor. A rolled bamboo dispatch and bronze seal on desk in extreme foreground, no visible emperor face. Both characters inhabiting the same environment; human scale, cinematic depth, tense pause before argument. No throne blocking view.",
+      "request_identity": "562b1bc0-7171-43c3-9ad5-62fb7d612510",
+      "original_sha256": "ba69efa5dd6b1b0b9d62b8c10855b3c20ad5ffc138aaf4cf4872b26e87e0ffde",
+      "integrated_sha256": "ba69efa5dd6b1b0b9d62b8c10855b3c20ad5ffc138aaf4cf4872b26e87e0ffde",
+      "references": [
+        {
+          "path": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        },
+        {
+          "path": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 13930,
+        "input_tokens": 9850,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4342,
+          "image_tokens": 5508
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video"
+    },
+    {
+      "asset": "zhao.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:44:43.962428+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. Reference1 defines Zhao Ming: young Chinese commander28, angular face, subtle scar at eyebrow, clean-shaven, tied black hair, charcoal Qin lamellar armor. Medium close-up of the exact young commander from Reference1, chest-up, slightly left of center, facing the seated emperor at camera eye level, earnestly confident but visibly risking his future, jaw set, holding a rolled military dispatch with natural hands at bottom edge above subtitle margin. Dark palace pillars and blue rain-lit doorway receding behind, warm grazing light on left cheek. The whole topknot and head safely inside frame with margin. A real detailed palace environment, never a black void.",
+      "request_identity": "690d1ef3-ead6-4487-b19c-f480d102d37d",
+      "original_sha256": "f272c645622c90396f247b23b11cf14e66536f96485acef10e5809522db66055",
+      "integrated_sha256": "f272c645622c90396f247b23b11cf14e66536f96485acef10e5809522db66055",
+      "references": [
+        {
+          "path": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 10614,
+        "input_tokens": 6534,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3780,
+          "image_tokens": 2754
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video"
+    },
+    {
+      "asset": "confrontation.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:47:16.631678+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. Reference1 defines Zhao Ming: young Chinese commander28, angular face, subtle scar at eyebrow, clean-shaven, tied black hair, charcoal Qin lamellar armor. Reference2 defines Meng Yi: older Chinese minister58, narrow weathered face, short grey beard, simple dark cap and robe holding bamboo. Keep their facial identity, age, clothing consistent with the references. Two-shot in the same palace: Zhao Ming at left in three-quarter view turns his head toward older Meng Yi at right. Meng Yi faces the camera calmly but firmly, extending an unrolled damp bamboo receipt toward a low lacquered foreground imperial desk. Zhao face registers interrupted confidence, he clutches the old rolled dispatch. Rain visible through background doorway, flickering amber left brazier, their eye-lines meet; both full heads within frame and both hands fully visible. The presented bamboo has no readable marks or text; blank strips with wet texture. Intricate but physically plausible material detail.",
+      "request_identity": "ff767c32-2044-4bd5-9059-327edcfa2754",
+      "original_sha256": "d5f8621cdb656127b657ca0cee0017212071e04ffe12aa1f10ace3959150b050",
+      "integrated_sha256": "d5f8621cdb656127b657ca0cee0017212071e04ffe12aa1f10ace3959150b050",
+      "references": [
+        {
+          "path": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        },
+        {
+          "path": "assets/cinematic/meng_yi.jpg",
+          "sha256": "a71dc4b9c36dfca4bebe04f15728c1475f3de5263a6716c63a820789651b176a"
+        }
+      ],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 13879,
+        "input_tokens": 9799,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4291,
+          "image_tokens": 5508
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video"
+    },
+    {
+      "asset": "zhao_doubt.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:45:30.492921+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. Reference1 defines Zhao Ming: young Chinese commander28, angular face, subtle scar at eyebrow, clean-shaven, tied black hair, charcoal Qin lamellar armor. A reaction close-up in same Qin palace of exact young commander from Reference1. He has lowered his military dispatch, eyes momentarily down and sideways with uncertainty, tight lips part slightly as he is about to admit a mistake, then looks back toward the emperor. Framing from mid chest up, center-left, entire head/topknot visible with generous top margin. Blue rain light behind him, warm amber on left face. Authentic restrained expression of shame and renewed responsibility, no tears, no smile, no duplicate person.",
+      "request_identity": "f0398a4c-eb10-477e-8ea2-8eeb2c1fb423",
+      "original_sha256": "ce0ee79b1f59b103bef840e36d95b15a64ff889a10529e9a4cbac2628b3517ce",
+      "integrated_sha256": "ce20c95f78fec1235b3d2a0bf3e735f0c5a741c09711fe4c8260b5146f68ce6b",
+      "references": [
+        {
+          "path": "assets/cinematic/zhao_ming.jpg",
+          "sha256": "fbe0e06a6f90a4e11397856408dc2c47be5b0d734ee089bd20b112775f7992ee"
+        }
+      ],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 10767,
+        "input_tokens": 6687,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3933,
+          "image_tokens": 2754
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video",
+      "processing": "Embedded near-black top/bottom bars removed in integrated JPEG; source image retained."
+    },
+    {
+      "asset": "bridge.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:45:45.583492+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. A Qin frontier supply convoy at dawn two days after a rainstorm. Three weary soldiers and a civilian carpenter finish replacing wooden planks on a small broken river bridge. A grain cart with hemp sacks is just crossing safely. In far background on the opposite ridge, tiny dark enemy banners gathered behind a guarded pass imply a military chance lost while repairing the bridge. Amber dawn through blue grey clouds, muddy ground, detailed hands and grounded simple tools, no combat, no wounded people, no modern architecture or modern military.",
+      "request_identity": "83ded77e-4c55-41a1-aca7-7a076232ed4e",
+      "original_sha256": "0f524a81e9194bbf28f751cd60d1271264ed7114442076f16eba91f9e231533b",
+      "integrated_sha256": "0f524a81e9194bbf28f751cd60d1271264ed7114442076f16eba91f9e231533b",
+      "references": [],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8272,
+        "input_tokens": 4192,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4192,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video"
+    },
+    {
+      "asset": "household.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T07:46:00.688333+00:00",
+      "prompt": "Original cinematic historical science fiction game still, fictional Qin dynasty circa221BCE, a single coherent widescreen16:9 shot, photorealistic fine film grain and sculpted shadow, charcoal lacquer and dark bronze, warm amber brazier light from left balanced with cool blue rain light from right. No illustrations, no floating cutout, no frames, no collage, no interface, no letters/text/captions/watermark/logos. Faces, crowns and hands completely within the middle80percent of frame; reserve the lowest20percent as dark floor/table for later subtitles. A quiet intimate Qin village scene immediately after an army grain levy in rainy dusk. At right an ordinary farming woman sits inside her doorway with an EMPTY rough hemp seed-grain sack folded carefully beside her and a small child standing close to her; both full faces entirely within safe central area. At left in middle distance two Qin soldiers lead a small grain cart away toward a military road, no threatening posture, no weapons pointed. Few remaining seeds in a small wooden bowl in foreground. Muted earth tones, warm dim house lamp and cool wet street. Dignified worried expression, no violence or gore, physical human cost without melodrama.",
+      "request_identity": "d5f00d49-6abd-4bff-b96d-8081c02d5c26",
+      "original_sha256": "bf18472bbbb8582119f72403d7233de0e4bea07f0240430d7d6001c4782fde86",
+      "integrated_sha256": "bf18472bbbb8582119f72403d7233de0e4bea07f0240430d7d6001c4782fde86",
+      "references": [],
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8522,
+        "input_tokens": 4442,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 4442,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "review": "Original scene/character reference review passed; integrated review moved receipt aside and verified consequence readability. Final screenshots are independently checked.",
+      "generation": "still image, no video"
+    }
+  ]
+}

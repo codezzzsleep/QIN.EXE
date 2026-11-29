@@ -32,7 +32,7 @@
   "scenes": [
     {
       "id": "west",
-      "title": "一 · 玉门外的捷报",
+      "title": "一 · 雨夜军报",
       "region": "西域",
       "actor": "zhao",
       "background": "res://assets/landmarks/west.jpg",
@@ -116,8 +116,8 @@
       "choices": [
         {
           "id": "verify",
-          "label": "核实粮道，有限出征",
-          "description": "按新路报绕高地，不追击。用查明的路换一场站得住的胜仗。",
+          "label": "等两日，先修粮道",
+          "description": "先修旧桥，不取民户种粮。实收可达二百七十石；诸部会盟先于军队，谷口失去先手，只能先守高地。",
           "cost": 300,
           "support": 4,
           "control": 1,
@@ -125,32 +125,58 @@
           "requires": [
             "west_road"
           ],
-          "result": "三百石沿高地送达二百五十五石，超过前营最低所需二百一十石。玄旗升在谷口，赵明第一次在军报里把“预计”改成了“签收”。",
-          "memory": "你没有把他的夸口当成背叛，而是要求他用证据承办。"
+          "result": "桥修通后，三百石实收二百七十石，超过前营最低所需二百一十石，沿途民户留下了种粮。但两日间诸部已合兵，秦军按诏止于高地，没能在会盟前抢下谷口。",
+          "memory": "你保住了实收和沿途种粮，也接受两日修桥错过抢关的代价。",
+          "execution": {
+            "days": 2,
+            "delivered": 270,
+            "minimum": 210,
+            "seed_taken": 0,
+            "pass_taken": false,
+            "highland_post": true,
+            "local_authority": false
+          }
         },
         {
           "id": "rush",
-          "label": "照准捷报，立刻强攻",
-          "description": "不再核查，按原路抢夺战机。",
+          "label": "今夜出兵，先抢谷口",
+          "description": "接受原路实收一百六十五石的缺口，立即抢关；补齐前营最低二百一十石，须征走沿途四十五石种粮。",
           "cost": 300,
           "support": -22,
           "control": 1,
           "dependence": 0,
           "requires": [],
           "result": "三百石只有一百六十五石到营。赵明征走沿途种粮补足缺口，谷口虽得，许多人失去了来年的春耕。",
-          "memory": "赵明记得你采信了他的捷报；民户记得被拿走的种粮。"
+          "memory": "赵明记得你采信了他的捷报；民户记得被拿走的种粮。",
+          "execution": {
+            "days": 0,
+            "delivered": 165,
+            "minimum": 210,
+            "seed_taken": 45,
+            "pass_taken": true,
+            "highland_post": false,
+            "local_authority": false
+          }
         },
         {
           "id": "delegate",
-          "label": "交由2076调度",
-          "description": "终端以征用与强制路径换取速度。它请求保留本幕的调度权限。",
+          "label": "交2076改道，即刻执行",
+          "description": "终端只调二百石并改走强制路径，先取两处关口；本幕地方调度不再等待地方官复核。",
           "cost": 200,
           "support": -6,
           "control": 2,
           "dependence": 1,
           "requires": [],
           "result": "终端逐村安排征发，秦军提前抵达两处关口。补给没有延误，但调粮命令第一次未经地方官复核便直达民户。",
-          "memory": "2076记下了你第一次授予的地方调度权限。"
+          "memory": "2076记下了你第一次授予的地方调度权限。",
+          "execution": {
+            "days": 0,
+            "delivered": 200,
+            "seed_taken": 0,
+            "pass_taken": true,
+            "highland_post": false,
+            "local_authority": true
+          }
         }
       ],
       "followup": "赵明低头看着自己先前写下的“九成”。这次军报会留下你的批示。"

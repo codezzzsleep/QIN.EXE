@@ -2,6 +2,8 @@
 
 > 参赛队伍：望秦社 · [2026 开源游戏开发大赛（OSGJ）](https://2026gamejam.osgame.org/) · 主题「守·望」
 
+首幕现为 [雨夜军报](docs/RAIN_NIGHT_AUDIENCE.md)：赵明与蒙毅当面对质，你查验实际粮数、选择如何让人担责，再亲眼看到命令的代价。
+
 新游戏先进入五幅带配音的连环画序章，交代秦始皇、2076视界与命令的代价，再引入赵明的第一份奏报。可暂停、翻页、跳过、重看和刷新恢复；首幕引导随真实追问推进，详见 [四幕玩法](docs/CINEMATIC_CAMPAIGN.md)。
 
 ## 当前分支：秦始皇的四幕御前奏对
@@ -69,6 +71,7 @@ godot --headless --path . -s res://tests/run_chapter_tests.gd
 
 ```bash
 godot --headless --path . -s res://tests/run_scenario_tests.gd
+godot --headless --path . -s res://tests/run_rain_audience_tests.gd
 godot --headless --path . -s res://tests/run_voice_tests.gd
 godot --headless --path . -s res://tests/run_prologue_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py

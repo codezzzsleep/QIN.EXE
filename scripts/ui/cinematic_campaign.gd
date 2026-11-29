@@ -11,7 +11,7 @@ const SAVE_PATH := "user://cinematic_campaign_v2.json"
 const STORAGE := "qin.campaign.v2"
 const PRESENTATION_PATH := "user://campaign_presentation_v1.json"
 const PRESENTATION_STORAGE := "qin.presentation.v1"
-var core := ScenarioCore.new()
+var core := RainAudienceCore.new()
 var data: Dictionary
 var view: Dictionary = {}
 var saved: Dictionary = {}
@@ -86,6 +86,7 @@ var guide: Control
 var guide_title: Label
 var guide_text: Label
 var guide_focus := Rect2()
+var rain_audience: RainAudience
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
@@ -134,6 +135,16 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
+	rain_audience = RainAudience.new()
+	canvas.add_child(rain_audience)
+	rain_audience.action_requested.connect(on_rain_action)
+	rain_audience.title_requested.connect(show_title)
+	rain_audience.sound_requested.connect(toggle_audio)
+	rain_audience.scan_requested.connect(on_rain_scan)
+	rain_audience.words_requested.connect(on_rain_words)
+	rain_audience.draft_requested.connect(on_rain_draft)
+	rain_audience.seal_requested.connect(on_rain_seal)
+	rain_audience.voice.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
 	if not saved.is_empty():
@@ -220,6 +231,7 @@ func build_title() -> void:
 	button(title_group,"军粮首章",Vector2(465,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/imperial_chapter.tscn"))
 	button(title_group,"旧版沙盘",Vector2(660,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	button(title_group,"重温序章",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
+	button(title_group,"直接入殿 · 雨夜军报 →",Vector2(465,688),Vector2(365,42),start_game).name = "StartRainAudience"
 	label(title_group,"连环画序章 · 人物配音 · 可跳过与重看 · 离线也可完整通关",Vector2(95,742),Vector2(1140,32),15,MUTED)
 
 func build_audience() -> void:
@@ -403,6 +415,8 @@ func _process(delta: float) -> void:
 
 func show_title() -> void:
 	cancel_dialogue()
+	if is_instance_valid(rain_audience):
+		rain_audience.close()
 	if is_instance_valid(prologue):
 		prologue.close()
 	if is_instance_valid(character_voice):
@@ -425,6 +439,7 @@ func replay_prologue() -> void:
 
 func open_prologue(replay: bool, page: int) -> void:
 	cancel_dialogue()
+	rain_audience.close()
 	character_voice.stop()
 	close_modals()
 	title_group.hide()
@@ -455,6 +470,7 @@ func finish_prologue() -> void:
 func start_game() -> void:
 	cancel_dialogue()
 	prologue.close()
+	rain_audience.close()
 	last_scene = -1
 	last_dialogue = ""
 	core.start(data)
@@ -469,7 +485,7 @@ func resume_game() -> void:
 		start_game()
 		return
 	title_group.hide()
-	if view["phase"] == "audience" and not view["draft"].is_empty():
+	if not core.active() and view["phase"] == "audience" and not view["draft"].is_empty():
 		selected = str(view["draft"]["choice"])
 		open_edict()
 
@@ -479,6 +495,16 @@ func on_change(value: Dictionary) -> void:
 	refresh()
 
 func refresh() -> void:
+	if core.active():
+		title_group.hide()
+		audience.hide()
+		result_group.hide()
+		ending_group.hide()
+		character_voice.stop()
+		close_modals()
+		rain_audience.render(view,core)
+		return
+	rain_audience.close()
 	var scene := core.current_scene()
 	var npc: Dictionary = data["actors"][scene["actor"]]
 	audience.visible = view["phase"] == "audience"
@@ -532,6 +558,43 @@ func refresh() -> void:
 	if is_instance_valid(uprising):
 		uprising.volume_db = -16 if view["atmosphere"] == "unrest" else -28 if view["atmosphere"] == "strained" else -60
 	refresh_guide()
+
+func on_rain_action(index: int, revision: int) -> void:
+	cancel_dialogue()
+	var result := core.act(index,revision)
+	if not result["ok"]: notify(result["error"])
+
+func on_rain_scan() -> void:
+	cancel_dialogue()
+	var result := core.scan()
+	if result["ok"]:
+		rain_audience.say_reply("terminal",str(result["reply"]))
+	else:
+		notify(result["error"])
+
+func on_rain_words(text: String) -> void:
+	cancel_dialogue()
+	var result := core.local_reply(text)
+	if not result.get("ok",false):
+		notify(result.get("error","请继续眼前的质询。"))
+	elif result.get("open_edict",false):
+		rain_audience.open_decree()
+	elif result.get("free",false):
+		expected_revision = int(view["revision"])
+		pending_words = text
+		active_request = dialogue_client.request_reply(text,core.dialogue_context(),str(result["reply"]))
+
+func on_rain_draft(choice_id: String) -> void:
+	cancel_dialogue()
+	var result := core.propose(choice_id)
+	if not result["ok"]: notify(result["error"])
+	else: rain_audience.open_decree()
+
+func on_rain_seal(operation_id: String, revision: int) -> void:
+	cancel_dialogue()
+	var result := core.confirm(operation_id,revision)
+	if not result["ok"]: notify(result["error"])
+	elif not result.get("replayed",false): play("res://assets/audio/sfx_strike.wav")
 
 func refresh_guide() -> void:
 	guide.get_parent().visible = view.get("phase","") == "audience" and int(view.get("scene_index",-1)) == 0 and not presentation.get("guide_dismissed",false)
@@ -693,6 +756,7 @@ func on_model_reply(id: int,reply: String,_source: String) -> void:
 	active_request = 0
 	submit_button.text = "朕问"
 	core.record_reply(pending_words,reply,expected_revision)
+	if core.active(): rain_audience.say_reply("zhao",reply)
 
 func cancel_dialogue() -> void:
 	if is_instance_valid(dialogue_client):
@@ -702,6 +766,9 @@ func cancel_dialogue() -> void:
 		submit_button.text = "朕问"
 
 func notify(text: String) -> void:
+	if is_instance_valid(rain_audience) and rain_audience.visible:
+		rain_audience.scene_hint.text = text
+		return
 	toast.text = text
 	toast.show()
 	notify_left = 3.0
@@ -847,6 +914,8 @@ func toggle_audio() -> void:
 		character_voice.mute(muted)
 	if is_instance_valid(prologue):
 		prologue.set_muted(muted)
+	if is_instance_valid(rain_audience):
+		rain_audience.set_muted(muted)
 	notify("殿内声音已关闭" if muted else "殿内声音已开启")
 
 func speak_current() -> void:
@@ -876,6 +945,8 @@ func on_voice_state(status: String) -> void:
 		ambience.volume_db = -34 if status == "playing" else -25
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(rain_audience) and rain_audience.visible:
+		return
 	if is_instance_valid(prologue) and prologue.visible:
 		return
 	if event.is_action_pressed("ui_cancel"):

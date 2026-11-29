@@ -140,8 +140,12 @@ func confirm(operation_id: String, revision: int) -> Dictionary:
 	state["support_history"].append(state["support"])
 	state["executed"][operation_id] = true
 	state["phase"] = "result"
+	_on_decree_executed()
 	_emit()
 	return {"ok":true,"replayed":false}
+
+func _on_decree_executed() -> void:
+	pass
 
 func advance() -> Dictionary:
 	if state["phase"] != "result":
