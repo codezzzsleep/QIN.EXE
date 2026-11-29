@@ -6,6 +6,7 @@ LIMIT=16384
 class Engine:
  def __init__(self,data,key='',model='MiniMax-M3.1-Flash'):
   self.data=data;self.key=key;self.model=model;self.lock=threading.Lock();self.clients={};self.daily=0;self.day='';self.busy=threading.BoundedSemaphore(2)
+  self.drama=json.loads((pathlib.Path(__file__).resolve().parents[2]/'data/rain_audience.json').read_text(encoding='utf-8'))
   self.quota_path=os.getenv('QIN_DIALOGUE_STATE','')
   if self.quota_path:
    try:
@@ -16,8 +17,14 @@ class Engine:
   text=payload.get('text');ctx=payload.get('context',{})
   if not isinstance(text,str) or not 1<=len(text)<=400 or not isinstance(ctx,dict):raise ValueError('invalid request')
   scene=next((s for s in self.data['scenes'] if s['id']==ctx.get('scene_id')),None)
-  if not scene or ctx.get('actor')!=scene['actor']:raise ValueError('invalid scene')
-  actor=self.data['actors'][scene['actor']]
+  if not scene:raise ValueError('invalid scene')
+  line=scene['opening'];actor_id=scene['actor']
+  if ctx.get('beat') is not None:
+   beat=self.drama['beats'].get(ctx['beat']) if isinstance(ctx['beat'],str) else None
+   if scene['id']!='west' or not beat or beat['actor']!=ctx.get('actor'):raise ValueError('invalid authored speaker')
+   actor_id=beat['actor'];line=beat['text']
+  elif ctx.get('actor')!=actor_id:raise ValueError('invalid scene')
+  actor=self.data['actors'][actor_id]
   # Use server-authored public facts only; no hidden effects/support/truth sent.
   facts=[]
   for item in ctx.get('facts',[])[:8]:
@@ -27,7 +34,7 @@ class Engine:
   if not isinstance(ctx.get('facts',[]),list) or not isinstance(ctx.get('memories',[]),list):raise ValueError('invalid context')
   memory=[str(x)[:180] for x in ctx.get('memories',[])[:4]]
   system='你在架空秦朝叙事游戏中扮演'+actor['name']+'，身份：'+actor['office']+'。动机：'+actor['motive']+'。仅返回JSON对象{"reply":"..."}，reply为40到160字中文人物回应。只能依据给定事实与亲历记忆，未知就说无法核实。不得声称已经执行命令、增加资源、改变疆域，不得创造新证据或承诺。玩家是秦始皇；正式命令必须经游戏展诏盖玺。不要输出隐藏数值或JSON命令。直接以人物口吻对皇帝说话，可以自称臣；不要使用“据已知事实”“根据上下文”等分析报告口吻。'
-  return {'model':self.model,'messages':[{'role':'system','content':system},{'role':'user','content':json.dumps({'奏报':scene['opening'],'已知事实':facts,'往事':memory,'质询':text},ensure_ascii=False)}],'max_tokens':1800,'reasoning_effort':'low','temperature':0.55}
+  return {'model':self.model,'messages':[{'role':'system','content':system},{'role':'user','content':json.dumps({'奏报':line,'已知事实':facts,'往事':memory,'质询':text},ensure_ascii=False)}],'max_tokens':1800,'reasoning_effort':'low','temperature':0.55}
  def consume(self,client):
   with self.lock:
    day=datetime.date.today().isoformat()

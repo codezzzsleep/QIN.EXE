@@ -86,7 +86,8 @@ var guide: Control
 var guide_title: Label
 var guide_text: Label
 var guide_focus := Rect2()
-var rain_audience: ThirdPersonPalace
+@export var use_legacy_palace := false
+var rain_audience
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
@@ -135,7 +136,7 @@ func _ready() -> void:
 	prologue.panel_changed.connect(on_prologue_panel)
 	prologue.sound_toggled.connect(toggle_audio)
 	prologue.narration.state_changed.connect(on_voice_state)
-	rain_audience = ThirdPersonPalace.new()
+	rain_audience = ThirdPersonPalace.new() if use_legacy_palace else CinematicPresence.new()
 	canvas.add_child(rain_audience)
 	rain_audience.action_requested.connect(on_rain_action)
 	rain_audience.title_requested.connect(show_title)
@@ -147,6 +148,7 @@ func _ready() -> void:
 	rain_audience.question_requested.connect(ask_action)
 	rain_audience.advance_requested.connect(advance_action)
 	rain_audience.voice.state_changed.connect(on_voice_state)
+	if rain_audience is CinematicPresence:rain_audience.emperor.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
 	if not saved.is_empty():
@@ -225,16 +227,16 @@ func build_title() -> void:
 	title_group = group(canvas)
 	label(title_group,"望 秦 社    /    架 空 历 史",Vector2(92,92),Vector2(600,32),17,JADE)
 	label(title_group,"大秦 · 2076",Vector2(88,175),Vector2(950,106),76)
-	label(title_group,"天下，是谁的天下",Vector2(95,294),Vector2(900,65),35,GOLD)
+	label(title_group,"天下，等你一句话",Vector2(95,294),Vector2(900,65),35,GOLD)
 	label(title_group,str(data["premise"]),Vector2(95,392),Vector2(715,110),24)
-	label(title_group,"你控制秦始皇，亲自走进朝堂。\n接军报 → 查粮数 → 回御案下令。",Vector2(95,524),Vector2(750,70),21,TEXT)
+	label(title_group,"一份军报，两种真相。\n你开口之后，有人的命运会改变。",Vector2(95,524),Vector2(750,70),21,TEXT)
 	start_button = button(title_group,"开始故事 · 序章入殿 →",Vector2(92,630),Vector2(340,48),begin_prologue,true)
 	start_button.name = "StartCampaign"
 	button(title_group,"军粮首章",Vector2(465,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/imperial_chapter.tscn"))
 	button(title_group,"旧版沙盘",Vector2(660,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	button(title_group,"故事前情",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
-	label(title_group,"WASD移动 · 右键转镜头 · 靠近人物按 E",Vector2(465,693),Vector2(850,34),18,GOLD)
-	label(title_group,"第三人称朝堂 · 自己走动，与人物交谈 · 配音和故事可离线体验",Vector2(95,742),Vector2(1140,32),15,MUTED)
+	label(title_group,"对白自然接续，你可以随时打断、查证、下令。",Vector2(465,693),Vector2(850,34),18,GOLD)
+	label(title_group,"人物配音  ·  亲自问话  ·  你的命令，当场见效",Vector2(95,742),Vector2(1140,32),15,MUTED)
 
 func build_audience() -> void:
 	audience = group(canvas)
@@ -428,7 +430,7 @@ func show_title() -> void:
 	audience.hide()
 	result_group.hide()
 	ending_group.hide()
-	background.texture = load("res://assets/cinematic/palace.jpg") if ResourceLoader.exists("res://assets/cinematic/palace.jpg") else load("res://assets/textures/bg_xianyang_desk.jpg")
+	background.texture = load("res://assets/presence/presence.jpg") if ResourceLoader.exists("res://assets/presence/presence.jpg") else load("res://assets/cinematic/palace.jpg")
 	start_button.text = "继续序章 →" if presentation.get("intro_active",false) else "开始故事 · 序章入殿 →"
 	if not saved.is_empty() and not title_group.has_node("ContinueCampaign"):
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
@@ -582,7 +584,10 @@ func on_rain_words(text: String) -> void:
 	elif result.get("free",false):
 		expected_revision = int(view["revision"])
 		pending_words = text
+		if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(true)
 		active_request = dialogue_client.request_reply(text,core.dialogue_context(),str(result["reply"]))
+	elif result.has("reply"):
+		rain_audience.say_reply("terminal" if result.has("verdict") else str(core.current_beat()["actor"] if core.active() else core.current_scene()["actor"]),str(result["reply"]))
 
 func on_rain_draft(choice_id: String) -> void:
 	cancel_dialogue()
@@ -755,13 +760,16 @@ func on_model_reply(id: int,reply: String,_source: String) -> void:
 		return
 	active_request = 0
 	submit_button.text = "朕问"
-	core.record_reply(pending_words,reply,expected_revision)
-	if core.active(): rain_audience.say_reply("zhao",reply)
+	if rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(false)
+	if not core.record_reply(pending_words,reply,expected_revision):return
+	if rain_audience.visible:
+		rain_audience.say_reply(str(core.current_beat()["actor"] if core.active() else core.current_scene()["actor"]),reply)
 
 func cancel_dialogue() -> void:
 	if is_instance_valid(dialogue_client):
 		dialogue_client.cancel()
 	active_request = 0
+	if is_instance_valid(rain_audience) and rain_audience.has_method("set_reply_pending"):rain_audience.set_reply_pending(false)
 	if is_instance_valid(submit_button):
 		submit_button.text = "朕问"
 

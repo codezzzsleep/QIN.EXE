@@ -15,6 +15,21 @@ class ProxyTests(unittest.TestCase):
  def test_wrong_actor_cannot_receive_another_scene(self):
   self.input['context']['actor']='yan'
   with self.assertRaises(ValueError):self.engine.prompt(self.input)
+ def test_authored_interruption_uses_the_person_actually_speaking(self):
+  self.input['context'].update(actor='meng',beat='ledger')
+  req=self.engine.prompt(self.input)
+  self.assertIn('扮演蒙毅',req['messages'][0]['content'])
+  self.assertIn('一车一车',req['messages'][1]['content'])
+  self.assertNotIn(self.data['scenes'][0]['truth'],json.dumps(req,ensure_ascii=False))
+ def test_authored_beat_cannot_impersonate_another_speaker(self):
+  self.input['context'].update(actor='zhao',beat='ledger')
+  with self.assertRaises(ValueError):self.engine.prompt(self.input)
+ def test_unknown_beat_cannot_supply_fabricated_dialogue(self):
+  self.input['context'].update(beat='臣已替陛下夺取天下')
+  with self.assertRaises(ValueError):self.engine.prompt(self.input)
+ def test_west_beat_cannot_be_used_in_a_different_scene(self):
+  self.input['context'].update(actor='meng',scene_id='south',beat='ledger')
+  with self.assertRaises(ValueError):self.engine.prompt(self.input)
  def test_reply_only_validator(self):
   self.assertEqual(proxy.Engine.validate('{"reply":"臣愿据实回答。"}'),'臣愿据实回答。')
   for value in ['{"reply":"臣遵旨","action":"conquer"}','```json\n{"reply":"foo"}\n```','[]','{"reply":3}','{"reply":""}']:

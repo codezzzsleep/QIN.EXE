@@ -8,7 +8,7 @@ func check(value: bool,description: String) -> void:
 		failed+=1
 		printerr("FAIL: "+description)
 func run() -> void:
-	var game: Control=(load("res://scenes/cinematic_campaign.tscn") as PackedScene).instantiate()
+	var game: Control=(load("res://scenes/palace_legacy.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	await process_frame
 	game.start_game()

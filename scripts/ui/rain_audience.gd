@@ -21,7 +21,7 @@ var caption: Label
 var direction: Label
 var scene_hint: Label
 var voice: CharacterVoice
-var options: VBoxContainer
+var options: BoxContainer
 var continue_cue: Label
 var prop: Control
 var prop_title: Label

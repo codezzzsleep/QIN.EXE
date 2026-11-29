@@ -69,7 +69,14 @@ func local_reply(text: String) -> Dictionary:
 		return scan()
 	if "拟诏" in clean or "下诏" in clean or "决定" in clean:
 		return {"ok":true,"open_edict":true}
-	return {"ok":true,"free":true,"reply":"陛下，眼前的两份粮数还在案上。臣愿就这件事据实作答；命令如何执行，仍须您展诏盖玺。"}
+	return {"ok":true,"free":true,"reply":str(node["text"])}
+
+func dialogue_context() -> Dictionary:
+	var context:=super.dialogue_context()
+	if active():
+		context["actor"]=current_beat()["actor"]
+		context["beat"]=state["rain_night"]["beat"]
+	return context
 
 func _on_decree_executed() -> void:
 	if not active():

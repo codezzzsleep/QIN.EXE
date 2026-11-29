@@ -439,6 +439,62 @@
       "text": "他们没有拦军车。征粮的袋子还堆在门边，给春耕留下的那一份，却已经装上军车。",
       "path": "res://assets/voices/69fd957bdc41a36696d8b73cee75c484042e91fe423c4420252cc2da02c4f250.mp3",
       "duration": 7.668
+    },
+    "fbdb03a49c63a7c4e03009e063816eaddb58ff3b93f574689ff6235138f66923": {
+      "actor": "emperor",
+      "text": "粮道，谁替你作保？",
+      "spoken_text": "粮道，谁替你作保？",
+      "path": "res://assets/voices/fbdb03a49c63a7c4e03009e063816eaddb58ff3b93f574689ff6235138f66923.mp3",
+      "duration": 2.664
+    },
+    "176f2253f886549563e5cecd806e0723ed96b36ff5e01866070d3e7b5b8d4d3b": {
+      "actor": "emperor",
+      "text": "先让他说完。",
+      "spoken_text": "先让他说完。",
+      "path": "res://assets/voices/176f2253f886549563e5cecd806e0723ed96b36ff5e01866070d3e7b5b8d4d3b.mp3",
+      "duration": 1.764
+    },
+    "870c68ef003b3ff2cb37548ba1bd57b8b05ba92936981291c1965d4104f416b0": {
+      "actor": "emperor",
+      "text": "当着督运的面，把话说清楚。",
+      "spoken_text": "当着督运的面，把话说清楚。",
+      "path": "res://assets/voices/870c68ef003b3ff2cb37548ba1bd57b8b05ba92936981291c1965d4104f416b0.mp3",
+      "duration": 2.952
+    },
+    "3e16e23f4b0ac2820b96e5652593bfb37499083d1679d4a9ef4f5ec562cb76aa": {
+      "actor": "emperor",
+      "text": "放低声音：给你一次重报的机会。",
+      "spoken_text": "给你一次重报的机会。",
+      "path": "res://assets/voices/3e16e23f4b0ac2820b96e5652593bfb37499083d1679d4a9ef4f5ec562cb76aa.mp3",
+      "duration": 2.736
+    },
+    "9236a30638c81aa92fd98efaabb307cf5934dd014321508fe1258bf988008b50": {
+      "actor": "emperor",
+      "text": "听听2076的办法。",
+      "spoken_text": "听听2076的办法。",
+      "path": "res://assets/voices/9236a30638c81aa92fd98efaabb307cf5934dd014321508fe1258bf988008b50.mp3",
+      "duration": 2.952
+    },
+    "4a6c0f39549ea1623210653793354ca5e4a8f23f76701a8e76d80f9c00df0901": {
+      "actor": "emperor",
+      "text": "这道命令，由朕承担。",
+      "spoken_text": "这道命令，由朕承担。",
+      "path": "res://assets/voices/4a6c0f39549ea1623210653793354ca5e4a8f23f76701a8e76d80f9c00df0901.mp3",
+      "duration": 2.448
+    },
+    "67a9fc1f823604635996d3f0446d7825c984a7e244d2e0dd8fc47baaae80e307": {
+      "actor": "emperor",
+      "text": "算得快，不代表替朕负责。",
+      "spoken_text": "算得快，不代表替朕负责。",
+      "path": "res://assets/voices/67a9fc1f823604635996d3f0446d7825c984a7e244d2e0dd8fc47baaae80e307.mp3",
+      "duration": 3.348
+    },
+    "fbad721559c1daa1cba3d74f24dc5e491e4f57a58aeb26e5fc27f2f969c0037c": {
+      "actor": "emperor",
+      "text": "把这条也写进待选的诏令。",
+      "spoken_text": "把这条也写进待选的诏令。",
+      "path": "res://assets/voices/fbad721559c1daa1cba3d74f24dc5e491e4f57a58aeb26e5fc27f2f969c0037c.mp3",
+      "duration": 2.952
     }
   }
 }

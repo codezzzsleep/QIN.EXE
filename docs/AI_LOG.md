@@ -4,6 +4,7 @@
 
 | 日期 | 工具/模型 | 用途分类 | 涉及文件路径 | 人工审核与修改说明 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-29 | Codex + MiniMax-H3-Image + speech-2.8-turbo | 御前演出与皇帝回应 | `scripts/ui/cinematic_presence.gd`, `assets/presence/*`, `assets/voices/*` | 按用户要求负责feel与交互，保留他人负责的已有故事与结果。四张静态镜头、八段在用皇帝回应；配音对话自然接续、关键行动仍等待玩家，增加实物查证与长按盖玺，按实际执行切结果。图片与语音原始/失败/修订记录保留，素材含来源与指纹。未生成视频或音乐。 |
 | 2026-11-29 | Codex + MiniMax-H3-Image | 第三人称朝堂与三张静态材质 | `scripts/world/palace_world.gd`, `scripts/ui/third_person_palace.gd`, `assets/palace/*`, `tests/run_palace_tests.gd` | 按用户“镜头跟着皇帝，能在场景里走动”的选择，制作真实三维行走、跟随镜头、靠近交谈和御案交互。人物/宫殿几何与动画由代码构成；三张静态材质生成记录随素材保存，原始及失败证据在仓库外。图片审阅Agent只回传文字，避免超大请求；保留既有配音、连环画与幂等结算，没有生成视频或音乐。 |
 | 2026-11-22 | Gemini | 工程代码骨架 | `scripts/core/game_core.gd`, `scripts/ui/main_scene.gd`, `shaders/hologram.gdshader` | 严格依据团队策划案 v2.1 与接口规范生成，待团队在 Godot 4 中实机复核 |
 | 2026-11-22 | Gemini | 配置与词库 | `data/game_data.json`, `data/lines.json`, `tests/cases.json` | 全部名臣台词均 ≤25 字，入库前须由团队成员逐条完成内容合规审核 |

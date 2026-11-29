@@ -189,7 +189,7 @@ func local_reply(text: String) -> Dictionary:
 func record_reply(text: String, reply: String, expected_revision: int) -> bool:
 	if state["phase"] != "audience" or int(state["revision"]) != expected_revision or reply.strip_edges().is_empty() or reply.length()>600:
 		return false
-	state["dialogue"] = [{"speaker":"朕","text":text},{"speaker":script_data["actors"][current_scene()["actor"]]["name"],"text":reply}]
+	state["dialogue"] = [{"speaker":"朕","text":text},{"speaker":script_data["actors"][dialogue_context()["actor"]]["name"],"text":reply}]
 	state["last_action"] = "free_reply"
 	_emit()
 	return true
