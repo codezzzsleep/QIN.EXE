@@ -4,14 +4,15 @@
     "court": {
       "title": "Bronze Decree",
       "path": "res://assets/audio/score/bronze_decree.ogg",
-      "volume_db": -8.0
+      "volume_db": -1.0
     },
     "command": {
       "title": "Imperial Decree",
       "path": "res://assets/audio/score/imperial_decree.ogg",
-      "volume_db": -5.0
+      "volume_db": 0.0
     }
   },
   "crossfade_seconds": 2.0,
-  "speech_duck_db": 10.0
+  "speech_duck_db": 6.0,
+  "default_volume_percent": 75
 }

@@ -10,18 +10,24 @@ var active_index := 0
 var outgoing_index := -1
 var crossfade_age := 0.0
 var crossfade_seconds := 2.0
-var speech_duck_db := 10.0
+var speech_duck_db := 6.0
 var duck_amount := 0.0
 var speaking := false
 var paused := false
 var muted := false
 var unlocked := false
 var diagnostics_age := 0.0
+var volume_percent := 75.0
+var music_enabled := true
+const SETTINGS_PATH := "user://audio_settings_v1.json"
+const SETTINGS_STORAGE := "qin.audio.v1"
 
 func _ready() -> void:
 	manifest=JSON.parse_string(FileAccess.get_file_as_string("res://data/music.json"))
 	crossfade_seconds=float(manifest["crossfade_seconds"])
 	speech_duck_db=float(manifest["speech_duck_db"])
+	volume_percent=float(manifest.get("default_volume_percent",75))
+	read_settings()
 	for key in manifest["tracks"]:
 		tracks[key]=load(str(manifest["tracks"][key]["path"])) as AudioStream
 	for i in range(2):
@@ -61,6 +67,35 @@ func start_track(key: String, restart: bool=false) -> void:
 func set_speaking(value: bool) -> void:
 	speaking=value
 
+func set_volume(value: float) -> void:
+	volume_percent=clampf(value,0,100)
+	apply_levels()
+	write_settings()
+
+func set_music_enabled(value: bool) -> void:
+	music_enabled=value
+	apply_levels()
+	write_settings()
+
+func read_settings() -> void:
+	var raw:=FileAccess.get_file_as_string(SETTINGS_PATH) if FileAccess.file_exists(SETTINGS_PATH) else ""
+	if OS.has_feature("web"):
+		var browser: Variant=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('qin.audio.v1')||''}catch(e){return ''}})()",true)
+		if browser is String and not browser.is_empty():raw=browser
+	var settings: Variant=JSON.parse_string(raw) if not raw.is_empty() else null
+	if settings is Dictionary and int(settings.get("schema",0))==1:
+		var saved_volume: Variant=settings.get("volume_percent",75)
+		if (saved_volume is int or saved_volume is float) and is_finite(float(saved_volume)):
+			volume_percent=clampf(float(saved_volume),0,100)
+		if settings.get("music_enabled") is bool:music_enabled=settings["music_enabled"]
+
+func write_settings() -> void:
+	var raw:=JSON.stringify({"schema":1,"volume_percent":volume_percent,"music_enabled":music_enabled})
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("(()=>{try{localStorage.setItem('qin.audio.v1',%s)}catch(e){}})()" % JSON.stringify(raw),true)
+	var file:=FileAccess.open(SETTINGS_PATH,FileAccess.WRITE)
+	if file:file.store_string(raw)
+
 func set_paused(value: bool) -> void:
 	if paused==value:return
 	paused=value
@@ -95,12 +130,16 @@ func _process(delta: float) -> void:
 
 func apply_levels() -> void:
 	if current.is_empty():return
-	var level:=float(manifest["tracks"][current]["volume_db"])-speech_duck_db*duck_amount
+	var user_gain:=linear_to_db(maxf(0.0001,volume_percent/100.0))
+	if not music_enabled or volume_percent<=0:
+		for player in players:player.volume_db=-80
+		return
+	var level:=float(manifest["tracks"][current]["volume_db"])+user_gain-speech_duck_db*duck_amount
 	var blend:=clampf(crossfade_age/crossfade_seconds,0,1)
 	players[active_index].volume_db=level+linear_to_db(maxf(0.0001,sin(blend*PI*0.5)))
 	if outgoing_index>=0:
 		var outgoing_key: String="court" if players[outgoing_index].stream==tracks["court"] else "command"
-		var outgoing_level:=float(manifest["tracks"][outgoing_key]["volume_db"])-speech_duck_db*duck_amount
+		var outgoing_level:=float(manifest["tracks"][outgoing_key]["volume_db"])+user_gain-speech_duck_db*duck_amount
 		players[outgoing_index].volume_db=outgoing_level+linear_to_db(maxf(0.0001,cos(blend*PI*0.5)))
 
 func on_finished(index: int) -> void:
@@ -111,7 +150,7 @@ func trace() -> void:
 	var channels:=[]
 	for player in players:
 		channels.append({"playing":player.playing,"paused":player.stream_paused,"db":player.volume_db,"position":player.get_playback_position(),"track":str(player.stream.resource_path) if player.stream!=null else ""})
-	JavaScriptBridge.eval("window.qinScore=%s;" % JSON.stringify({"context":requested,"track":current,"title":manifest.get("tracks",{}).get(current,{}).get("title",""),"unlocked":unlocked,"speaking":speaking,"duck":duck_amount,"muted":muted,"paused":paused,"crossfade":crossfade_age,"channels":channels}),true)
+	JavaScriptBridge.eval("window.qinScore=%s;" % JSON.stringify({"context":requested,"track":current,"title":manifest.get("tracks",{}).get(current,{}).get("title",""),"unlocked":unlocked,"speaking":speaking,"duck":duck_amount,"muted":muted,"paused":paused,"music_enabled":music_enabled,"volume_percent":volume_percent,"crossfade":crossfade_age,"channels":channels}),true)
 
 func _exit_tree() -> void:
 	for player in players:

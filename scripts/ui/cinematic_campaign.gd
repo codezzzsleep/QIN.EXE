@@ -72,6 +72,11 @@ var last_dialogue := ""
 var last_scene := -1
 var muted := false
 var soundtrack: ImperialSoundtrack
+var music_controls: MusicControls
+var music_entry: Button
+var preview_context := ""
+var music_owner := ""
+var owner_was_paused := false
 var uprising: AudioStreamPlayer
 var effects: AudioStreamPlayer
 var character_voice: CharacterVoice
@@ -154,6 +159,7 @@ func _ready() -> void:
 	if not saved.is_empty():
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 	audio_setup()
+	build_music_controls()
 	show_title()
 	get_viewport().size_changed.connect(layout)
 	layout()
@@ -419,6 +425,7 @@ func _process(delta: float) -> void:
 		curve.queue_redraw()
 
 func show_title() -> void:
+	if is_instance_valid(music_controls) and music_controls.visible:close_music_controls()
 	cancel_dialogue()
 	if is_instance_valid(rain_audience):
 		rain_audience.close()
@@ -953,6 +960,9 @@ func on_voice_state(status: String) -> void:
 
 func sync_soundtrack() -> void:
 	if not is_instance_valid(soundtrack):return
+	if is_instance_valid(music_controls) and music_controls.visible:
+		if music_owner=="prologue" and prologue.visible and not prologue.paused:prologue.toggle_pause()
+		elif music_owner=="audience" and rain_audience.visible and not rain_audience.paused:rain_audience.toggle_pause()
 	var voices: Array=[character_voice,prologue.narration,rain_audience.voice]
 	if rain_audience is CinematicPresence:voices.append(rain_audience.emperor)
 	var speaking_now:=false
@@ -961,13 +971,57 @@ func sync_soundtrack() -> void:
 			speaking_now=true
 	soundtrack.set_speaking(speaking_now)
 	var scene_paused: bool=(prologue.visible and prologue.paused) or (rain_audience.visible and rain_audience.paused)
-	soundtrack.set_paused(scene_paused)
+	soundtrack.set_paused(scene_paused and not music_controls.visible)
 	for player in [uprising,effects]:
 		if is_instance_valid(player):player.stream_paused=muted or scene_paused
 	var context: String="court"
 	if rain_audience.visible and (rain_audience.paper.visible or view.get("phase","")=="result"):context="command"
 	elif ending_group.visible and view.get("ending",{}).get("code","")=="guardian":context="command"
+	if not preview_context.is_empty():context=preview_context
 	soundtrack.set_context(context)
+	if OS.has_feature("web") and is_instance_valid(music_controls):
+		JavaScriptBridge.eval("window.qinMusicControls=%s;" % JSON.stringify({"visible":music_controls.visible,"preview":preview_context,"owner":music_owner,"owner_was_paused":owner_was_paused}),true)
+
+func build_music_controls() -> void:
+	music_entry=button(canvas,"音乐",Vector2(871,29),Vector2(108,38),open_music_controls)
+	music_entry.name="OpenMusic"
+	music_entry.z_index=20
+	music_controls=MusicControls.new()
+	music_controls.z_index=21
+	canvas.add_child(music_controls)
+	music_controls.close_requested.connect(close_music_controls)
+	music_controls.preview_requested.connect(preview_music)
+	music_controls.global_sound_requested.connect(toggle_audio)
+
+func open_music_controls() -> void:
+	if music_controls.visible:return
+	soundtrack.unlock()
+	preview_context=soundtrack.requested
+	music_owner="prologue" if prologue.visible else "audience" if rain_audience.visible else ""
+	owner_was_paused=prologue.paused if music_owner=="prologue" else rain_audience.paused if music_owner=="audience" else false
+	if not owner_was_paused:
+		if music_owner=="prologue":prologue.toggle_pause()
+		elif music_owner=="audience":rain_audience.toggle_pause()
+	music_controls.open(soundtrack)
+	sync_soundtrack()
+
+func close_music_controls() -> void:
+	if not is_instance_valid(music_controls) or not music_controls.visible:return
+	music_controls.hide()
+	preview_context=""
+	if not owner_was_paused:
+		if music_owner=="prologue" and prologue.visible and prologue.paused:prologue.toggle_pause()
+		elif music_owner=="audience" and rain_audience.visible and rain_audience.paused:rain_audience.toggle_pause()
+	music_owner=""
+	sync_soundtrack()
+
+func preview_music(track: String) -> void:
+	if not music_controls.visible:return
+	preview_context=track
+	soundtrack.set_music_enabled(true)
+	if soundtrack.volume_percent<=0:soundtrack.set_volume(75)
+	if muted:toggle_audio()
+	soundtrack.set_context(track)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(rain_audience) and rain_audience.visible:
