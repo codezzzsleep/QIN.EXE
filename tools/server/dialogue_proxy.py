@@ -103,6 +103,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
   except (BrokenPipeError,ConnectionResetError):pass
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--data',default=str(pathlib.Path(__file__).resolve().parents[2]/'data/scenarios.json'));p.add_argument('--port',type=int,default=8064);args=p.parse_args()
-Handler.engine=Engine(json.loads(pathlib.Path(args.data).read_text(encoding='utf-8')),os.getenv('MINIMAX_API_KEY',''),os.getenv('QIN_DIALOGUE_MODEL','MiniMax-M3.1-Flash'))
+ Handler.engine=Engine(json.loads(pathlib.Path(args.data).read_text(encoding='utf-8')),os.getenv('MINIMAX_API_KEY',''),os.getenv('QIN_DIALOGUE_MODEL','MiniMax-M3.1-Flash'))
  Handler.speech=SpeechService(os.getenv('MINIMAX_API_KEY',''))
  http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
