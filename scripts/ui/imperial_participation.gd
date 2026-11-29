@@ -211,6 +211,9 @@ func present_beat() -> void:
 	sequence_age=0
 	cue_art=str(cue["art"])
 	stage_art.texture=load(resolve_art(cue_art))
+	var holds_evidence: bool=cue_art in [shot("meng_presents"),shot("meng_witness")]
+	actor_label.position.y=542 if holds_evidence else 480
+	dialogue_scroll.position.y=590 if holds_evidence else 528
 	portrait.hide()
 	line_signature=""
 	# Player-entered words are shown as spoken intent without an unbounded TTS POST.
@@ -249,6 +252,13 @@ func next_beat() -> void:
 func show_idle() -> void:
 	actions.show();toolrow.show();scene_controls.hide()
 	stage_art.modulate=Color.WHITE
+	actor_label.position.y=480
+	dialogue_scroll.position.y=528
+	if view["phase"]!="audience":
+		objective.hide();trail.hide();prompt.show()
+		scene_note.text=""
+		return
+	stage_art.texture=load(core.chapter()["image"])
 	objective.show();prompt.hide()
 	objective.position=Vector2(82,384)
 	trail.hide()
@@ -313,6 +323,7 @@ func open_proof(id: String) -> void:
 
 func open_words() -> void:
 	var retained: String=free_words.text if modal=="words" and is_instance_valid(free_words) else ""
+	var retained_caret: int=free_words.caret_column if modal=="words" and is_instance_valid(free_words) else 0
 	var actors: Array=core.chapter()["actors"].duplicate()
 	if not view["companion"].is_empty() and view["companion"] not in actors:actors.append(view["companion"])
 	if addressed_actor not in actors:addressed_actor=core.chapter()["actor"]
@@ -331,6 +342,7 @@ func open_words() -> void:
 	free_words.text=retained
 	free_words.add_theme_font_size_override("font_size",24)
 	modal_panel.add_child(free_words)
+	free_words.caret_column=mini(retained_caret,retained.length())
 	free_words.text_submitted.connect(func(_words: String):submit_words())
 	button(modal_panel,"submit_words","朕问",Vector2(1150,548),Vector2(190,66),submit_words,true)
 	button(modal_panel,"close_modal","先收回这句话",Vector2(90,696),Vector2(1250,50),close_modal)

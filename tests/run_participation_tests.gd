@@ -39,6 +39,10 @@ func run() -> void:
 	check(restored.restore(game.data,legacy) and restored.state["court_memory"].is_empty(),"previous seven-campaign progress remains structurally loadable")
 	game.addressed_actor="zhao"
 	check(game.conversation_context()["actor"]=="zhao" and game.conversation_context()["encounters"][0]["approach"]=="private","free question targets the selected person with their actual remembered treatment")
+	game.open_words();game.free_words.text="Tell me why";game.free_words.caret_column=11
+	game.addressed_actor="meng";game.open_words();game.free_words.insert_text_at_caret(".")
+	check(game.free_words.text=="Tell me why." and game.free_words.caret_column==12,"continuing words after changing recipient preserves text and insertion position")
+	game.close_modal()
 	game.core.ask("road");finish(game);game.core.inspect("road");finish(game);game.core.ask("trade");finish(game);game.core.inspect("trade");finish(game)
 	game.core.propose("gold");var draft: Dictionary=game.view["draft"].duplicate(true)
 	game.core.confirm(draft["id"],int(game.view["revision"]))
@@ -55,6 +59,9 @@ func run() -> void:
 	check(game.view["grain"]==2220 and game.view["history"].size()==1,"replayed command stays idempotent through the new presentation")
 	game.core.return_to_map()
 	check(game.map_caption.text.contains("回书已入案") and game.view["history"][0]["approach"]=="private","map and history retain actual personal treatment")
+	game.core.enter_recruit("zhangqian")
+	check(game.view["phase"]=="recruit" and game.prompt.visible and not game.prompt.text.is_empty(),"recruitment keeps its own question visible outside the directed audience")
+	game.core.leave_recruit()
 	game.begin_chapter(1)
 	check(game.sequence[0]["text"]==actual["history"][0]["result"],"next chapter begins with real consequences of the previous decree")
 	game.show_title();game.queue_free();await create_timer(0.5).timeout
