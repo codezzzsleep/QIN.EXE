@@ -9,6 +9,8 @@ const JADE := Color("#79d5cf")
 const RED := Color("#d9937f")
 const SAVE_PATH := "user://cinematic_campaign_v2.json"
 const STORAGE := "qin.campaign.v2"
+const PRESENTATION_PATH := "user://campaign_presentation_v1.json"
+const PRESENTATION_STORAGE := "qin.presentation.v1"
 var core := ScenarioCore.new()
 var data: Dictionary
 var view: Dictionary = {}
@@ -76,9 +78,18 @@ var character_voice: CharacterVoice
 var voice_status: Label
 var voice_button: Button
 var voice_enabled := true
+var prologue: ComicPrologue
+var presentation: Dictionary = {"schema":1,"intro_active":false,"intro_page":0,"guide_dismissed":false}
+var start_button: Button
+var intro_replay := false
+var guide: Control
+var guide_title: Label
+var guide_text: Label
+var guide_focus := Rect2()
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenarios.json"))
+	read_presentation()
 	var font := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 	font.fallbacks = [preload("res://assets/fonts/NotoEmoji-Variable.ttf"),preload("res://assets/fonts/NotoSansSymbols2-Regular.ttf")]
 	theme = Theme.new()
@@ -116,6 +127,13 @@ func _ready() -> void:
 	character_voice = CharacterVoice.new()
 	add_child(character_voice)
 	character_voice.state_changed.connect(on_voice_state)
+	prologue = ComicPrologue.new()
+	canvas.add_child(prologue)
+	prologue.completed.connect(finish_prologue)
+	prologue.return_requested.connect(show_title)
+	prologue.panel_changed.connect(on_prologue_panel)
+	prologue.sound_toggled.connect(toggle_audio)
+	prologue.narration.state_changed.connect(on_voice_state)
 	core.scenario_changed.connect(on_change)
 	read_save()
 	if not saved.is_empty():
@@ -196,11 +214,13 @@ func build_title() -> void:
 	label(title_group,"大秦 · 2076",Vector2(88,175),Vector2(950,106),76)
 	label(title_group,"天下，是谁的天下",Vector2(95,294),Vector2(900,65),35,GOLD)
 	label(title_group,str(data["premise"]),Vector2(95,392),Vector2(715,110),24)
-	label(title_group,"四幕奏对 · 一道道有后果的命令\n读懂人，比看见数字更难。",Vector2(95,524),Vector2(750,70),19,MUTED)
-	button(title_group,"登御座，听第一份奏报 →",Vector2(92,630),Vector2(340,48),start_game,true).name = "StartCampaign"
+	label(title_group,"先从一段故事开始。\n四幕奏对，决定天下，也决定谁握着命令。",Vector2(95,524),Vector2(750,70),19,MUTED)
+	start_button = button(title_group,"开启序章 · 天下未安 →",Vector2(92,630),Vector2(340,48),begin_prologue,true)
+	start_button.name = "StartCampaign"
 	button(title_group,"军粮首章",Vector2(465,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/imperial_chapter.tscn"))
 	button(title_group,"旧版沙盘",Vector2(660,637),Vector2(175,38),func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
-	label(title_group,"图片立绘与殿内演出 · 无须联网也可完整通关",Vector2(95,742),Vector2(1040,32),15,MUTED)
+	button(title_group,"重温序章",Vector2(855,637),Vector2(175,38),replay_prologue).name = "ReplayPrologue"
+	label(title_group,"连环画序章 · 人物配音 · 可跳过与重看 · 离线也可完整通关",Vector2(95,742),Vector2(1140,32),15,MUTED)
 
 func build_audience() -> void:
 	audience = group(canvas)
@@ -224,6 +244,13 @@ func build_audience() -> void:
 	edict_button.name = "OpenCampaignEdict"
 	button(audience,"案卷 · 已取得的证据",Vector2(1155,459),Vector2(238,42),open_evidence).name = "CampaignEvidence"
 	outside = label(audience,"",Vector2(42,610),Vector2(240,72),17,MUTED)
+	var guide_panel := panel(audience,Vector2(42,355),Vector2(247,140))
+	guide_panel.add_theme_stylebox_override("panel",style(Color(0.025,0.045,0.05,0.96),Color("#655a45"),0))
+	guide = group(guide_panel)
+	guide.custom_minimum_size = Vector2(245,138)
+	guide_title = label(guide,"",Vector2(12,8),Vector2(220,27),17,GOLD)
+	guide_text = label(guide,"",Vector2(12,41),Vector2(220,66),16)
+	button(guide,"收起引导",Vector2(112,105),Vector2(116,29),dismiss_guide).add_theme_font_size_override("font_size",14)
 	var subtitle_panel := panel(audience,Vector2(300,494),Vector2(830,193))
 	subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	subtitle_panel.add_theme_stylebox_override("panel",style(Color(0.02,0.03,0.035,0.91),Color("#6a5a40"),0))
@@ -376,6 +403,8 @@ func _process(delta: float) -> void:
 
 func show_title() -> void:
 	cancel_dialogue()
+	if is_instance_valid(prologue):
+		prologue.close()
 	if is_instance_valid(character_voice):
 		character_voice.stop()
 	close_modals()
@@ -384,11 +413,48 @@ func show_title() -> void:
 	result_group.hide()
 	ending_group.hide()
 	background.texture = load("res://assets/cinematic/palace.jpg") if ResourceLoader.exists("res://assets/cinematic/palace.jpg") else load("res://assets/textures/bg_xianyang_desk.jpg")
+	start_button.text = "继续序章 →" if presentation.get("intro_active",false) else "开启序章 · 天下未安 →"
 	if not saved.is_empty() and not title_group.has_node("ContinueCampaign"):
 		button(title_group,"继续御前奏对 →",Vector2(92,688),Vector2(340,42),resume_game).name = "ContinueCampaign"
 
+func begin_prologue() -> void:
+	open_prologue(false,int(presentation.get("intro_page",0)) if presentation.get("intro_active",false) else 0)
+
+func replay_prologue() -> void:
+	open_prologue(true,0)
+
+func open_prologue(replay: bool, page: int) -> void:
+	cancel_dialogue()
+	character_voice.stop()
+	close_modals()
+	title_group.hide()
+	audience.hide()
+	result_group.hide()
+	ending_group.hide()
+	intro_replay = replay
+	prologue.narration.set_enabled(voice_enabled)
+	prologue.set_muted(muted)
+	prologue.open(page,replay)
+
+func on_prologue_panel(page: int) -> void:
+	if not intro_replay:
+		presentation["intro_active"] = true
+		presentation["intro_page"] = page
+		write_presentation()
+
+func finish_prologue() -> void:
+	if intro_replay:
+		show_title()
+		return
+	presentation["intro_active"] = false
+	presentation["intro_page"] = 0
+	presentation["guide_dismissed"] = false
+	write_presentation()
+	start_game()
+
 func start_game() -> void:
 	cancel_dialogue()
+	prologue.close()
 	last_scene = -1
 	last_dialogue = ""
 	core.start(data)
@@ -396,6 +462,7 @@ func start_game() -> void:
 	play("res://assets/audio/sfx_turn_chime.wav")
 
 func resume_game() -> void:
+	prologue.close()
 	last_dialogue = ""
 	if not core.restore(data,saved):
 		notify("上次记录不完整，保留旧记录并开启新局。")
@@ -464,6 +531,32 @@ func refresh() -> void:
 		refresh_ending()
 	if is_instance_valid(uprising):
 		uprising.volume_db = -16 if view["atmosphere"] == "unrest" else -28 if view["atmosphere"] == "strained" else -60
+	refresh_guide()
+
+func refresh_guide() -> void:
+	guide.get_parent().visible = view.get("phase","") == "audience" and int(view.get("scene_index",-1)) == 0 and not presentation.get("guide_dismissed",false)
+	guide_focus = Rect2()
+	if not guide.get_parent().visible:
+		return
+	objective.text = "眼前的事\n赵明要三百石粮出征。\n你要判断：粮能不能送到？"
+	var known: Array = view["known"]
+	if not known.has("west_receipt"):
+		guide_title.text = "第一问 · 问清来处"
+		guide_text.text = "先听完奏报。\n点下方第一句，追问“九成”从何而来。"
+		guide_focus = Rect2(298,705,274,44)
+	elif not known.has("west_road"):
+		guide_title.text = "第二问 · 对照新路"
+		guide_text.text = "旧表不等于今日实测。\n点第二句，看看粮车要走的路。"
+		guide_focus = Rect2(578,705,274,44)
+	else:
+		guide_title.text = "由你裁决 · 展诏"
+		guide_text.text = "现在你有了新路报。\n可继续追问，或展诏比较代价，再盖玺。"
+		guide_focus = Rect2(1153,376,242,65)
+
+func dismiss_guide() -> void:
+	presentation["guide_dismissed"] = true
+	write_presentation()
+	refresh_guide()
 
 func ask_action(index: int) -> void:
 	cancel_dialogue()
@@ -625,6 +718,29 @@ func read_save() -> void:
 			if value is Dictionary and float(value.get("_saved_at",0)) >= float(saved.get("_saved_at",0)):
 				saved = value
 
+func read_presentation() -> void:
+	var raw := FileAccess.get_file_as_string(PRESENTATION_PATH) if FileAccess.file_exists(PRESENTATION_PATH) else ""
+	var local: Variant = JSON.parse_string(raw) if not raw.is_empty() else null
+	if local is Dictionary and local.get("schema") == 1:
+		presentation.merge(local,true)
+	if OS.has_feature("web"):
+		var browser: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)||'';}catch(e){return '';}})()" % JSON.stringify(PRESENTATION_STORAGE),true)
+		if browser is String and not browser.is_empty():
+			var value: Variant = JSON.parse_string(browser)
+			if value is Dictionary and value.get("schema") == 1 and float(value.get("_saved_at",0)) >= float(presentation.get("_saved_at",0)):
+				presentation.merge(value,true)
+
+func write_presentation() -> void:
+	presentation["_saved_at"] = Time.get_unix_time_from_system()
+	var serialized := JSON.stringify(presentation)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);}catch(e){}})()" % [JSON.stringify(PRESENTATION_STORAGE),JSON.stringify(serialized)],true)
+	var file := FileAccess.open(PRESENTATION_PATH+".tmp",FileAccess.WRITE)
+	if file:
+		file.store_string(serialized)
+		file.close()
+		DirAccess.rename_absolute(PRESENTATION_PATH+".tmp",PRESENTATION_PATH)
+
 func save_game() -> void:
 	saved = core.export_save()
 	saved["_saved_at"] = Time.get_unix_time_from_system()
@@ -694,6 +810,8 @@ func draw_atmosphere() -> void:
 			var pulse := sin(float(i)*0.6+elapsed*12)*4+exp(-pow(fmod(float(i)+elapsed*25,30)-14,2))*30
 			points.append(Vector2(x,465-pulse))
 		canvas.draw_polyline(points,JADE,1.5,true)
+	if guide_focus.has_area() and not shade.visible:
+		canvas.draw_rect(guide_focus,Color(0.85,0.72,0.46,0.5+sin(elapsed*3)*0.25),false,2.0)
 
 func audio_setup() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -727,6 +845,8 @@ func toggle_audio() -> void:
 			player.stream_paused = muted
 	if is_instance_valid(character_voice):
 		character_voice.mute(muted)
+	if is_instance_valid(prologue):
+		prologue.set_muted(muted)
 	notify("殿内声音已关闭" if muted else "殿内声音已开启")
 
 func speak_current() -> void:
@@ -756,6 +876,8 @@ func on_voice_state(status: String) -> void:
 		ambience.volume_db = -34 if status == "playing" else -25
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(prologue) and prologue.visible:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		cancel_dialogue()
 		close_modals()

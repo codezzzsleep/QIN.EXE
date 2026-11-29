@@ -4,6 +4,14 @@
 
 本版剧情与人物为架空演绎，不作为真实历史复原。新版本以静态背景、3:4人物立绘、字幕、扫描、鼎火和盖玺动效呈现；没有调用视频生成接口，也不靠视频才能继续游戏。现有12条音轨保留复用。
 
+## 从连环画进入御座
+
+新游戏先经过五幅有旁白的动态连环画：六国归一、捷报背面的民生、来自2076的终端、御座上的不同声音、赵明的第一份奏报。镜头推移、雨、火星、信号和淡入淡出由Godot实时演出；插画是原创静态图片，没有生成视频。序章交代你是嬴政、为什么拥有2076视界，以及一道命令如何影响士卒与百姓。
+
+序章按配音和阅读时间逐幅推进，末幅等玩家亲自宣赵明入殿。可暂停、前后翻页、跳过或回御座，空格与方向键也可翻页。中途刷新后点“继续序章”恢复到上一幅；标题的“重温序章”结束后返回标题，原对局不受影响。有对局存档时也可直接继续奏对。
+
+首幕引导随实际查证推进：先问“九成”来自谁的实测，再对照新路报，最后展诏比较代价。也可以自由追问或收起引导；引导本身不发现证据、不扣粮、不代替玩家盖玺。序章页数与引导设置使用独立的`campaign_presentation_v1.json` / `qin.presentation.v1`，不会覆盖`qin.campaign.v2`对局。
+
 ## 四幕的事实和取舍
 
 | 幕 | 奏报冲突 | 可查证的事实 | 主要取舍 |
@@ -47,7 +55,7 @@
 
 ## 人物配音
 
-四名角色采用不同的 MiniMax `speech-2.8-turbo` 系统音色。40段固定开场、追问、证据、扫描和本地回退台词随游戏提供，离线可播放；字幕保持可读，无须等台词播完才能操作。这次仅调用语音合成，没有生成音乐或视频。音色、台词、来源与音频指纹见 `assets/voices/provenance.json`。
+四名角色采用不同的 MiniMax `speech-2.8-turbo` 系统音色。40段人物开场、追问、证据、扫描和本地回退台词，加上5段序章旁白随游戏提供，离线可播放；字幕保持可读，无须等台词播完才能操作。这次仅调用语音合成，没有生成音乐或视频。音色、台词、来源与音频指纹见 `assets/voices/provenance.json`。
 
 御前奏对右侧提供“重听台词”和独立“配音 开/关”。重听复用已生成文件；更换台词、扫描、展诏、查证、换幕和离开场景会停止当前配音。人物说话时压低背景声，顶部声音开关同时静音人声、环境声和音效。配音操作不改变证据、进度或资源。
 
@@ -66,6 +74,7 @@
 ```sh
 godot --headless --path . -s res://tests/run_scenario_tests.gd
 godot --headless --path . -s res://tests/run_voice_tests.gd
+godot --headless --path . -s res://tests/run_prologue_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py
 python3 -m unittest discover -s tests -p test_speech_service.py
 python3 -m unittest discover -s tests -p test_provider_transport.py

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "generation": "MiniMax still illustrations only; Godot supplies all movement, no video/music model",
+  "assets": [
+    {
+      "asset": "unification.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T06:21:34.670227+00:00",
+      "prompt": "Use case: illustration-story. Original animated-comic still panel for a fictional Qin dynasty science-fiction game, circa221BCE. Wide16:9 cinematic hand-painted graphic novel, detailed ink contours, layered gouache shading, subtle handmade paper grain, dramatic readable silhouettes, rich charcoal black, antique gold, muted warm earth, restrained teal accents. Serious epic storytelling with visible human faces and material detail, not photorealistic, not a game screenshot. Use a visually strong single storytelling scene, no panel dividers, no letters, no text, no writing on banners, no captions, no UI, no watermark, no logos. Main story in upper two-thirds; bottom may be darker. Original characters, no existing franchise designs. Scene: a powerful Chinese emperor in his thirties wearing layered black Qin robes, bronze ceremonial crown with hanging bead strings, seen from behind and in profile at the right foreground on a tall ancient city wall, looking across an immense river valley. Below, multiple columns of Qin soldiers and plain black banners converge toward a walled capital, the remnants of conquered armies retreat in distant dust. Sunrise breaks through clouds in amber rays, epic sense of the world newly united but the horizon still immense. Emperor head and shoulders fully inside frame, no modern elements, no fantasy European armor. Layered foreground wall, midground banners and distant mountains for parallax.",
+      "request_identity": "2e546196-6f11-45f9-aebd-295ece443881",
+      "size": "1536x864",
+      "original_sha256": "dbce9c5b5ba6ebd21bf0e5f923fb9447657cab7c6aef37b1f1da3b88d4143c9d",
+      "integrated_sha256": "dbce9c5b5ba6ebd21bf0e5f923fb9447657cab7c6aef37b1f1da3b88d4143c9d",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7986,
+        "input_tokens": 3906,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3906,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "purpose": "original image-based animated comic prologue; no video generation",
+      "review": "Original-image review passed: no visible watermarks or major anatomy defects; full illustration retained inside motion frame to preserve child and emperor crown. Final integrated screenshots separately checked."
+    },
+    {
+      "asset": "cost.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T06:24:17.560778+00:00",
+      "prompt": "Use case: illustration-story. Original animated-comic still panel for a fictional Qin dynasty science-fiction game, circa221BCE. Wide16:9 cinematic hand-painted graphic novel, detailed ink contours, layered gouache shading, subtle handmade paper grain, dramatic readable silhouettes, rich charcoal black, antique gold, muted warm earth, restrained teal accents. Serious epic storytelling with visible human faces and material detail, not photorealistic, not a game screenshot. Use a visually strong single storytelling scene, no panel dividers, no letters, no text, no writing on banners, no captions, no UI, no watermark, no logos. Main story in upper two-thirds; bottom may be darker. Original characters, no existing franchise designs. Scene: at a muddy broken bridge on the long frontier supply road, weary Qin soldiers struggle to pull a wooden ox grain cart from mud at center-left, hemp sacks visibly wet, a broken wooden bridge over a swollen stream in the middle distance. At the right foreground an ordinary farming mother in simple coarse clothes holds her child beside a small remaining sack of seed grain and watches the soldiers. Her face must be clearly visible, dignified and worried, no injury or gore. Light diagonal rain, grey-blue sky, warm dim village windows far behind. Strong human contrast between military dispatch and ordinary people bearing its cost, avoid victory parade, no imperial throne, no modern elements.",
+      "request_identity": "2425cf9a-fc29-4dd7-8e17-980bce153d58",
+      "size": "1536x864",
+      "original_sha256": "9076041fa685bc27258dd872d416570f0a4998cb9f73730c193d80e5cb12d40a",
+      "integrated_sha256": "9076041fa685bc27258dd872d416570f0a4998cb9f73730c193d80e5cb12d40a",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 7402,
+        "input_tokens": 3322,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3322,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "purpose": "original image-based animated comic prologue; no video generation",
+      "review": "Original-image review passed: no visible watermarks or major anatomy defects; full illustration retained inside motion frame to preserve child and emperor crown. Final integrated screenshots separately checked."
+    },
+    {
+      "asset": "awakening.jpg",
+      "model": "MiniMax-H3-Image",
+      "generated_at": "2026-11-29T06:24:17.560621+00:00",
+      "prompt": "Use case: illustration-story. Original animated-comic still panel for a fictional Qin dynasty science-fiction game, circa221BCE. Wide16:9 cinematic hand-painted graphic novel, detailed ink contours, layered gouache shading, subtle handmade paper grain, dramatic readable silhouettes, rich charcoal black, antique gold, muted warm earth, restrained teal accents. Serious epic storytelling with visible human faces and material detail, not photorealistic, not a game screenshot. Use a visually strong single storytelling scene, no panel dividers, no letters, no text, no writing on banners, no captions, no UI, no watermark, no logos. Main story in upper two-thirds; bottom may be darker. Original characters, no existing franchise designs. Scene: late night in a grand dim Qin palace study, a seated black-robed Chinese emperor in his thirties at left in three-quarter back view recoils slightly as a small dark bronze faceted object on the middle of a low wooden table opens into an impossible hovering cyan quantum ring. Thin teal light threads illuminate bamboo slips, the emperor face and a bronze ritual vessel; warm amber brazier at far right. Palace pillars recede into darkness. Wonder and unease, clear focal point of impossible artifact, historical setting invaded by subtle future technology, no computer monitor, no screens with text, no modern city, no modern armor. Keep the complete emperor upper body within frame, visually distinct amber and teal light.",
+      "request_identity": "51ef7d9f-46cf-47c2-bf44-9058a7a76583",
+      "size": "1536x864",
+      "original_sha256": "9fadc608aceabaf7b3fc4b5c9311ff5b1755d245e0bea8e5bd80b23f600d656a",
+      "integrated_sha256": "9fadc608aceabaf7b3fc4b5c9311ff5b1755d245e0bea8e5bd80b23f600d656a",
+      "usage": {
+        "generated_images": 1,
+        "total_tokens": 8016,
+        "input_tokens": 3936,
+        "output_tokens": 4080,
+        "input_tokens_details": {
+          "text_tokens": 3936,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 4080
+        }
+      },
+      "purpose": "original image-based animated comic prologue; no video generation",
+      "review": "Original-image review passed: no visible watermarks or major anatomy defects; full illustration retained inside motion frame to preserve child and emperor crown. Final integrated screenshots separately checked."
+    }
+  ]
+}

@@ -241,6 +241,36 @@
       "text": "陛下，臣不能替尚未查明的事作保。请追问眼前的奏报、证据与代价；涉及执行，仍须由您展诏盖玺。",
       "path": "res://assets/voices/8974d5817b6be3711fd3633cc2e19d252ab2cf9106bc01af71f1b1a9ce9ba833.mp3",
       "duration": 10.26
+    },
+    "9ecdc5ad94f0dd6e12e41e4daaac663935aee3aa24509c093cd2cd7a04aafd2f": {
+      "actor": "terminal",
+      "text": "始皇帝，我来自二〇七六年。我能帮你寻找奏报之外的线索，计算远征的道路。但相信谁，把权力交给谁，仍要由你决定。",
+      "path": "res://assets/voices/9ecdc5ad94f0dd6e12e41e4daaac663935aee3aa24509c093cd2cd7a04aafd2f.mp3",
+      "duration": 11.052
+    },
+    "a788babe0cc3c87db790a657c4f8b010b4a0498ffcec2d0ece5a7e1d4fbf104c": {
+      "actor": "meng",
+      "text": "将军想赢，督运想带士卒回家，御史想保住秩序。他们说的，未必是同一个天下。先听，追问，查证；等你想明白了，再展诏盖玺。",
+      "path": "res://assets/voices/a788babe0cc3c87db790a657c4f8b010b4a0498ffcec2d0ece5a7e1d4fbf104c.mp3",
+      "duration": 12.96
+    },
+    "7964ff828f95bfb1610672477887cbafffc031a5c9048c328dc5aeae93ecc4d3": {
+      "actor": "meng",
+      "text": "报——西征少将赵明，殿外候旨。他要三百石粮，三日夺关。先听他说完，再问一句：九成送达，凭谁的实测？",
+      "path": "res://assets/voices/7964ff828f95bfb1610672477887cbafffc031a5c9048c328dc5aeae93ecc4d3.mp3",
+      "duration": 11.268
+    },
+    "114725df52a304c74fb52c10fa7cc0830939eeaf033eafbaafe57e346d66194a": {
+      "actor": "meng",
+      "text": "六国的旗帜相继落下。你，嬴政，终于成为天下的始皇帝。可山河之外，还有你从未抵达的土地。",
+      "path": "res://assets/voices/114725df52a304c74fb52c10fa7cc0830939eeaf033eafbaafe57e346d66194a.mp3",
+      "duration": 9.252
+    },
+    "798f642e720d2e6295a894510514e6bff72b25e9f2849e6c2a757fd5c41e4762": {
+      "actor": "meng",
+      "text": "宫中每天都有捷报，路上却有运不到的粮、回不了家的兵。你的一道命令，可以让玄旗向前，也可以让一户人家失去来年的种粮。",
+      "path": "res://assets/voices/798f642e720d2e6295a894510514e6bff72b25e9f2849e6c2a757fd5c41e4762.mp3",
+      "duration": 11.16
     }
   }
 }

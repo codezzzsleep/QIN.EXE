@@ -2,6 +2,8 @@
 
 > 参赛队伍：望秦社 · [2026 开源游戏开发大赛（OSGJ）](https://2026gamejam.osgame.org/) · 主题「守·望」
 
+新游戏先进入五幅带配音的连环画序章，交代秦始皇、2076视界与命令的代价，再引入赵明的第一份奏报。可暂停、翻页、跳过、重看和刷新恢复；首幕引导随真实追问推进，详见 [四幕玩法](docs/CINEMATIC_CAMPAIGN.md)。
+
 ## 当前分支：秦始皇的四幕御前奏对
 
 你就是拥有2076视界的秦始皇。从玉门外的捷报、雨季里的病营，到大泽乡的沉默与终端的永久授权，四次奏对会决定谁掌握天下最后一道命令。
@@ -68,6 +70,7 @@ godot --headless --path . -s res://tests/run_chapter_tests.gd
 ```bash
 godot --headless --path . -s res://tests/run_scenario_tests.gd
 godot --headless --path . -s res://tests/run_voice_tests.gd
+godot --headless --path . -s res://tests/run_prologue_tests.gd
 python3 -m unittest discover -s tests -p test_dialogue_proxy.py
 python3 -m unittest discover -s tests -p test_speech_service.py
 ```

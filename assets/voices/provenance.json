@@ -1291,6 +1291,166 @@
       "duration": 10.26,
       "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP",
       "recovery": null
+    },
+    {
+      "label": "prologue:awakening",
+      "actor": "terminal",
+      "text": "始皇帝，我来自二〇七六年。我能帮你寻找奏报之外的线索，计算远征的道路。但相信谁，把权力交给谁，仍要由你决定。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_News_Anchor",
+        "speed": 0.99,
+        "pitch": -1,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "86b77f66bd274ba2ab06f1e6720b4271",
+      "trace_id": "075af790bf5ced4c76ef97fbeb4caeeb",
+      "generated_at": "2026-11-29T06:22:05.462766+00:00",
+      "usage": {
+        "audio_length": 11052,
+        "audio_sample_rate": 32000,
+        "audio_size": 178548,
+        "bitrate": 128000,
+        "word_count": 54,
+        "invisible_character_ratio": 0,
+        "usage_characters": 101,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "aded076877c793f4e933b203e5ed0efea11cc7cf5413b017dec1654b6dc06c12",
+      "asset": "9ecdc5ad94f0dd6e12e41e4daaac663935aee3aa24509c093cd2cd7a04aafd2f.mp3",
+      "asset_sha256": "ac22eb42dc6989eb44be0beb71b7375b6a5e0cfd97a8d192575a6954a2e7a191",
+      "duration": 11.052,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP"
+    },
+    {
+      "label": "prologue:throne",
+      "actor": "meng",
+      "text": "将军想赢，督运想带士卒回家，御史想保住秩序。他们说的，未必是同一个天下。先听，追问，查证；等你想明白了，再展诏盖玺。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "fccd635a7aa94684989c448606421f21",
+      "trace_id": "075af793e72bfcbe1a333359c2c937e4",
+      "generated_at": "2026-11-29T06:22:10.405912+00:00",
+      "usage": {
+        "audio_length": 12960,
+        "audio_sample_rate": 32000,
+        "audio_size": 209076,
+        "bitrate": 128000,
+        "word_count": 58,
+        "invisible_character_ratio": 0,
+        "usage_characters": 106,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "9f19a09e5457ba998038455eee99be5236e33a4955d47de5bbd260e89563fd5b",
+      "asset": "a788babe0cc3c87db790a657c4f8b010b4a0498ffcec2d0ece5a7e1d4fbf104c.mp3",
+      "asset_sha256": "11cd1f0d1b28fb2f18298e4a08c283e6bcab05a49b4716cf7ab7f5d6951beae8",
+      "duration": 12.96,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP"
+    },
+    {
+      "label": "prologue:dispatch",
+      "actor": "meng",
+      "text": "报——西征少将赵明，殿外候旨。他要三百石粮，三日夺关。先听他说完，再问一句：九成送达，凭谁的实测？",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "cb68c87b787f4696a6439e7ad6f9cd19",
+      "trace_id": "075af799bf5af470c65ee77f2bcb80f5",
+      "generated_at": "2026-11-29T06:22:14.144450+00:00",
+      "usage": {
+        "audio_length": 11268,
+        "audio_sample_rate": 32000,
+        "audio_size": 182004,
+        "bitrate": 128000,
+        "word_count": 49,
+        "invisible_character_ratio": 0,
+        "usage_characters": 88,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "a997d68eb6cf0941048378d91d9dca88758207afae4dd140d710376689d48f73",
+      "asset": "7964ff828f95bfb1610672477887cbafffc031a5c9048c328dc5aeae93ecc4d3.mp3",
+      "asset_sha256": "469360602731ab91ae4f0086e2f024a07710a277e5b115fc6ede1e6d953ad734",
+      "duration": 11.268,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP"
+    },
+    {
+      "label": "prologue:unification",
+      "actor": "meng",
+      "text": "六国的旗帜相继落下。你，嬴政，终于成为天下的始皇帝。可山河之外，还有你从未抵达的土地。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "63f2d082a8e6486ea722ac7960f3dc7a",
+      "trace_id": "075af7822b78f78b70ab9ee3bf8e23c3",
+      "generated_at": "2026-11-29T06:21:34.670005+00:00",
+      "usage": {
+        "audio_length": 9252,
+        "audio_sample_rate": 32000,
+        "audio_size": 149748,
+        "bitrate": 128000,
+        "word_count": 43,
+        "invisible_character_ratio": 0,
+        "usage_characters": 80,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "f80fcebd1932f84cc6ecb8581e068f768c2b2fc01f07cae382f7d689a2e66f52",
+      "asset": "114725df52a304c74fb52c10fa7cc0830939eeaf033eafbaafe57e346d66194a.mp3",
+      "asset_sha256": "9079194ce4f52a7e3686919951624c78f4a90d9f8375bcc483d4927bfacc412e",
+      "duration": 9.252,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP"
+    },
+    {
+      "label": "prologue:cost",
+      "actor": "meng",
+      "text": "宫中每天都有捷报，路上却有运不到的粮、回不了家的兵。你的一道命令，可以让玄旗向前，也可以让一户人家失去来年的种粮。",
+      "model": "speech-2.8-turbo",
+      "voice_setting": {
+        "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+        "speed": 0.96,
+        "pitch": -2,
+        "vol": 1,
+        "emotion": "calm"
+      },
+      "request_identity": "745c58a2da6b45edaede4da3e7320965",
+      "trace_id": "075af78a7c68859f6421128da88f47e1",
+      "generated_at": "2026-11-29T06:21:56.942819+00:00",
+      "usage": {
+        "audio_length": 11160,
+        "audio_sample_rate": 32000,
+        "audio_size": 180276,
+        "bitrate": 128000,
+        "word_count": 57,
+        "invisible_character_ratio": 0,
+        "usage_characters": 108,
+        "audio_format": "mp3",
+        "audio_channel": 1
+      },
+      "original_sha256": "3b62fddf0539b546f3016441239dc3ce5402cd3c00a50619d8f552f8a514e4b5",
+      "asset": "798f642e720d2e6295a894510514e6bff72b25e9f2849e6c2a757fd5c41e4762.mp3",
+      "asset_sha256": "73e0374c1e785d99d480127e11427ccccd6b1fcd2c8bba1959caeb83b3fcb1b4",
+      "duration": 11.16,
+      "processing": "MP3 mono32kHz96kbps, loudness normalized to -18LUFS/-1.5dBTP"
     }
   ]
 }
