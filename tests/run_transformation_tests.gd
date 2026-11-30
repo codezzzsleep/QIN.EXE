@@ -79,6 +79,8 @@ func run():
  var patrol:=TransformationOperation.new();patrol.start("steppe");patrol.action("inspect","north");patrol.action("deploy","cavalry@camp");patrol.action("launch");patrol.action("advance")
  var lost: int=patrol.state["cargo"];patrol.action("replan");patrol.action("deploy","watch@east");patrol.action("launch");patrol.action("advance")
  check(patrol.state["cargo"]==lost and patrol.state["intercepted"]==1,"reactive patrol adjustment intercepts the next raid without refunding the first loss")
+ var pact:=TransformationOperation.new();pact.start("europe",all_caps);execute(pact,["trade:yes","garrison:yes","review:no"])
+ check(pact.state["status"]=="won"and pact.state["capability"]=="alliance_network","two-party alliance cannot invent a human review institution that was never promised")
  var loaded_ship:=TransformationOperation.new();loaded_ship.start("americas",all_caps);loaded_ship.action("inspect","trade_wind");loaded_ship.action("deploy","ship@trade_wind");loaded_ship.action("launch");loaded_ship.action("advance");loaded_ship.action("replan")
  check(not loaded_ship.action("configure","sail:light") and loaded_ship.state["cargo"]==160,"mid-ocean changes cannot create or reload cargo")
  var fresh:=TransformationCampaign.new();fresh.start(data);check(TransformationCampaign.new().restore(data,fresh.export_save()),"fresh unopened campaign also restores its exact initial budget")

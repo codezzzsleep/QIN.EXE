@@ -224,12 +224,12 @@ func highlight(id: String) -> void:
  selection_ring=MeshInstance3D.new();selection_ring.mesh=shape;selection_ring.material_override=mat(Color("#d7bb74"),.3);selection_ring.position=sites[id]+Vector3(0,.14,0);stage.add_child(selection_ring)
 
 func show_empire(record: Array,available: int) -> void:
- clear_stage();world_mode=true;landscape("west")
- var coordinates: Array=[Vector3(-6,0,0),Vector3(-2,0,-3.4),Vector3(-3,0,2.7),Vector3(1.5,0,3.6),Vector3(1,0,-2),Vector3(6,0,0),Vector3(6,0,-4.2)]
+ clear_stage();world_mode=true;world_landscape()
+ var coordinates: Array=[geo(73,38),geo(102,57),geo(27,19),geo(93,-4),geo(4,59),geo(-104,30),Vector3(7.4,.18,4.1)]
  var titles: Array=["西域","草原","西亚北非","南亚大洋","欧罗巴","美洲","悖论核心"]
  for i in range(7):
   var p: Vector3=coordinates[i];sites[str(i)]=p
-  model("tower",p,.65 if i<=available else .4)
+  model("tower",p,.42 if i<=available else .3)
   if i<record.size():
    model("banner",p+Vector3(.7,0,.4),.85)
    var cap: String=record[i].get("capability","")
@@ -237,8 +237,34 @@ func show_empire(record: Array,available: int) -> void:
    elif cap=="clean_water":model("well",p+Vector3(-.8,0,.8),.65)
    elif cap=="ocean_network":model("ship",p+Vector3(-.8,0,.8),.35)
    else:model("soldier",p+Vector3(-.8,0,.8),.65)
-  label_at(titles[i]+(" · 已改变"if i<record.size()else" · 当前"if i==available else""),p+Vector3(0,2.7,0))
+  var caption:=label_at(titles[i],p+Vector3(0,1.85,0));caption.visible=false;captions[str(i)]=caption
   if i>0:beam(coordinates[i-1]+Vector3(0,.2,0),p+Vector3(0,.2,0),Color("#bca16c")if i<=record.size()else Color("#3d4941"))
+
+func geo(longitude: float,latitude: float) -> Vector3:return Vector3(longitude/180*8.6,.12,-latitude/90*4.8)
+func world_landscape() -> void:
+ cube(Vector3(0,-.6,0),Vector3(19,.8,12),Color("#352c21"))
+ cube(Vector3(0,-.17,0),Vector3(18.6,.09,11.6),Color("#274e54"))
+ var continents: Array=[
+  [[-166,66],[-130,70],[-105,80],[-57,58],[-80,25],[-97,16],[-113,28],[-125,45],[-153,58]],
+  [[-81,12],[-48,-1],[-35,-8],[-43,-25],[-68,-55],[-75,-25]],
+  [[-11,36],[3,60],[34,71],[71,74],[132,61],[176,60],[151,44],[124,21],[112,0],[95,6],[76,7],[64,28],[45,12],[28,35]],
+  [[-17,34],[9,36],[35,30],[51,12],[38,-19],[20,-35],[10,-22],[-1,5],[-17,15]],
+  [[113,-22],[130,-11],[151,-22],[154,-38],[134,-44],[115,-34]],
+  [[-53,59],[-22,72],[-40,83],[-61,77]],
+  [[-172,-69],[-121,-70],[-61,-65],[3,-72],[59,-67],[129,-70],[173,-69],[174,-84],[-171,-84]]]
+ for points in continents:
+  var polygon:=PackedVector2Array()
+  for p in points:
+   var v:=geo(p[0],p[1]);polygon.append(Vector2(v.x,v.z))
+  var indices:=Geometry2D.triangulate_polygon(polygon);var surface:=SurfaceTool.new();surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+  for idx in indices:
+   var v: Vector2=polygon[idx];surface.set_color(Color("#8c8d62").srgb_to_linear());surface.add_vertex(Vector3(v.x,.08,v.y))
+  surface.generate_normals();var land:=MeshInstance3D.new();land.mesh=surface.commit();land.material_override=FieldAssets.material();stage.add_child(land)
+  for i in range(polygon.size()):
+   var a: Vector2=polygon[i];var b: Vector2=polygon[(i+1)%polygon.size()]
+   beam(Vector3(a.x,.09,a.y),Vector3(b.x,.09,b.y),Color("#c1ab71"),.025)
+ for latitude in [-60,-30,0,30,60]:beam(geo(-178,latitude),geo(178,latitude),Color("#426b6d"),.015)
+ label_at("架空远征图 · 地形示意",Vector3(-5,.15,4.6),Color("#bbb896"))
 
 func pick(point: Vector2) -> String:
  var best:="";var distance_px:=65.0

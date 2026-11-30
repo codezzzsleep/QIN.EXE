@@ -27,7 +27,7 @@ var world_origin:=Vector2.ZERO
 var last_large_subtitles:=false
 const WORLD_RECT:=Rect2(24,222,988,446)
 const COURT_ART:="res://assets/transformation/court.jpg"
-const CAP_NAMES={"verified_supply":"可信签收网","cavalry":"归附骑兵","patrol_network":"边地巡防","trade_network":"互市航运网","clean_water":"清水转运制","civil_review":"具名地方复核","ocean_network":"跨洋补给网","human_governance":"人类守望链","machine_governance":"终端执行网"}
+const CAP_NAMES={"verified_supply":"可信签收网","cavalry":"归附骑兵","patrol_network":"边地巡防","trade_network":"互市航运网","clean_water":"清水转运制","civil_review":"具名地方复核","alliance_network":"地方盟约网","ocean_network":"跨洋补给网","human_governance":"人类守望链","machine_governance":"终端执行网"}
 const OP_GOALS={"west":"送达至少210份粮，并保住护送队伍。","steppe":"三夜至少截住两次夜袭，保住70份补给。","markets":"在900钱预算内，让对方接受至少70份真实可运的补给合同。","monsoon":"运行四日，让发热人数降到14人以下，保有可饮水。","europe":"让三方中至少两方愿意签署能兑现的约。","americas":"船队抵达5格外的新洲，货物不少于65份，淡水不断。","paradox":"实际运行三轮警报，验证执行与撤回到底归谁。"}
 
 func _ready() -> void:
@@ -168,10 +168,11 @@ func show_world() -> void:
  mode="world";clear_shell();var count: int=view["completed"].size()
  header("你的天下 / 已兑现%d道军令 / 国库%d石"%[count,view["grain"]],"你建立的东西，会跟着下一道军令走。")
  attach_world();board.show_empire((core as TransformationCampaign).world_record(),count)
+ build_world_targets(count)
  var record: Array=(core as TransformationCampaign).world_record();var text:="第一份奏报正在等你。\n秦已有军队与工匠，尚缺可靠的远征签收网络。"
  if not record.is_empty():
   text="最近改变的现场\n\n"
-  for entry in record.slice(maxi(0,record.size()-2)):
+  for entry in record.slice(maxi(0,record.size()-1)):
    text+=str(data["chapters"][TransformationOperation.KINDS.find(entry["region"])]["region"])+"\n"+CAP_NAMES.get(entry["capability"],"现场已处置")+"\n"+entry["reason"]+"\n\n"
  paragraph(text,Vector2(1040,178),Vector2(365,290),19)
  var row:=0
@@ -181,6 +182,14 @@ func show_world() -> void:
  if count<7:button(shell,"chapter:"+str(count),"继续主线 · "+data["chapters"][count]["region"],Vector2(29,683),Vector2(1380,54),func():begin_chapter(count),true).disabled=core.mandatory_crisis()
  button(shell,"camp","招贤 / 选择随行名臣",Vector2(29,748),Vector2(681,48),open_camp)
  button(shell,"world_record","回顾已建的制度与能力",Vector2(729,748),Vector2(680,48),show_capabilities)
+func build_world_targets(count: int) -> void:
+ var offsets: Array=[Vector2(45,35),Vector2(38,-65),Vector2(-190,65),Vector2(38,60),Vector2(-190,-60),Vector2(-85,-45),Vector2(-170,45)]
+ for i in range(7):
+  var id:=str(i);var index:=i
+  var b:=button(shell,"world_site:"+id,data["chapters"][i]["region"]+(" · 已建"if i<count else" · 当前"if i==count else" · 未达"),Vector2.ZERO,Vector2(204,35),func():if index==count and count<7:begin_chapter(index)
+  else:show_capabilities(),i==count)
+  b.add_theme_font_size_override("font_size",14);b.set_meta("map_offset",offsets[i]);site_buttons[id]=b
+ update_targets()
 func show_capabilities() -> void:
  show_modal("capabilities");panel_at(modal_panel,Vector2(110,70),Vector2(1220,670))
  text_at(modal_panel,"你亲手建立的天下",Vector2(150,110),Vector2(1130,49),30,GOLD)
@@ -215,9 +224,7 @@ func show_court() -> void:
  var spoken:=text_at(speech,line["text"],Vector2.ZERO,Vector2(1150,0),25 if preference_panel.large_subtitles else 20);spoken.custom_minimum_size.x=1150
  play_line(line)
  if phase in ["intro","reversal"]:
-  paragraph("先听清奏报。
-你可以追问、读原件、当面质询；
-颁诏后，还须组织人手亲自兑现。",Vector2(1040,286),Vector2(365,163),22)
+  paragraph(chapter_cause(chapter["id"])if phase=="intro"else"当事人的回答已留下。原件和实际部署，仍然需要你亲自核对。",Vector2(1040,279),Vector2(365,232),21)
   button(shell,"continue_court","开始御前质询 →"if phase=="intro"else"继续追问与决断 →",Vector2(1036,547),Vector2(374,67),func():if phase=="intro":perform(core.finish_intro())
   else:perform(core.finish_reversal()),true)
   button(shell,"demo","重看如何亲手改变现场",Vector2(27,750),Vector2(1382,48),show_demo)
@@ -242,6 +249,9 @@ func show_court() -> void:
  button(shell,"companion","名臣进言",Vector2(770,750),Vector2(163,48),func():perform(core.consult_companion(int(view["revision"])))).disabled=view["companion"].is_empty()or view["companion_used"]
  button(shell,"decree","展诏 · 选择要兑现的办法 →",Vector2(945,750),Vector2(466,48),open_decree,true)
  if chapter["id"]=="paradox":button(shell,"council","听在场名臣议权",Vector2(1036,638),Vector2(374,33),open_council)
+
+func chapter_cause(id: String) -> String:
+ return {"west":"统一六国以后，秦的征发体系走到陌生的远路。赵明凭旧图催军，实收簿却只有132份。先问清差额，再让粮抵达。","steppe":"西域粮路已经留下可靠签收。下一段经过草原，粮车的位置清楚了，夜里谁来袭、谁肯示警，仍要你决定怎样守。","markets":"守住边地以后，军队走到港口。秦的护航与签收有了价值，商人的船、仓与风险也是真实的。怎样让双方肯履约？","monsoon":"商路让补给穿过海港，也让人群和疫水连在一起。现在要把运输能力变成清水与隔离，才能为更远航程留下船和人。","europe":"清水和商运让驻军能够久留。可是长久的秩序要靠各方愿意执行的约；三方利益不同，刀兵无法替你写出共同承诺。","americas":"商路、清水与共同守望已经建立。现在把这些优势装上同一艘船：风带、载重与淡水会共同决定能否抵达新洲。","paradox":"天下网络已由你亲手建起。青铜台上的光纹，是2076要接管的权限链。它确实更快；最后要验证的是，人是否仍能叫停。"}.get(id,"")
 
 func play_line(line: Dictionary) -> void:
  var signature: String=line["actor"]+"|"+line["text"]
@@ -379,7 +389,7 @@ func update_targets() -> void:
   var b: Button=site_buttons[id]
   if not is_instance_valid(b):continue
   var p: Vector2=board.camera.unproject_position(board.sites[id]+Vector3(0,2.0,0))
-  var offset: Vector2={"bridge":Vector2(-153,-25),"camp":Vector2(30,-47),"ridge":Vector2(-190,-40),"north":Vector2(-90,-47),"east":Vector2(-90,-47)}.get(id,Vector2(-b.size.x/2,-35))
+  var offset: Vector2=b.get_meta("map_offset",{"bridge":Vector2(-153,-25),"camp":Vector2(30,-47),"ridge":Vector2(-190,-40),"north":Vector2(-90,-47),"east":Vector2(-90,-47)}.get(id,Vector2(-b.size.x/2,-35)))
   b.position=WORLD_RECT.position+p+offset
   b.position.x=clampf(b.position.x,WORLD_RECT.position.x,WORLD_RECT.end.x-b.size.x)
   b.position.y=clampf(b.position.y,WORLD_RECT.position.y,WORLD_RECT.end.y-b.size.y)
@@ -416,11 +426,12 @@ func show_prediction() -> void:
  var op: TransformationOperation=(core as TransformationCampaign).operation()
  if not op.state["forecast"]:(core as TransformationCampaign).act("forecast")
  op=(core as TransformationCampaign).operation();show_modal("forecast")
- panel_at(modal_panel,Vector2(170,170),Vector2(1100,470))
- text_at(modal_panel,"2076 / 预测不是已经发生的结果",Vector2(211,203),Vector2(1010,58),30,GOLD)
- var text: String=op.prediction()+"\n\n"+op.estimate()["text"]
- var label:=text_at(modal_panel,text,Vector2(211,287),Vector2(1010,281),24);label.size=Vector2(1010,281)
- button(modal_panel,"close_modal","朕知道了，回去亲自部署 →",Vector2(212,586),Vector2(1010,60),close_modal,true)
+ panel_at(modal_panel,Vector2(130,90),Vector2(1180,640))
+ text_at(modal_panel,"2076 / 未来的知识，仍需眼前的人兑现",Vector2(170,122),Vector2(1090,58),29,GOLD)
+ var scroll:=ScrollContainer.new();scroll.position=Vector2(172,207);scroll.size=Vector2(1090,390);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;modal_panel.add_child(scroll)
+ var text: String="原本可以怎样做\n"+op.customary_method()+"\n\n2076能多看见什么\n"+op.prediction()+"\n\n当前部署的推演\n"+op.estimate()["text"]
+ var label:=text_at(scroll,text,Vector2.ZERO,Vector2(1050,0),23);label.custom_minimum_size.x=1050
+ button(modal_panel,"close_modal","知道依据与未知，回去亲自部署 →",Vector2(172,647),Vector2(1090,51),close_modal,true)
 
 func _input(event: InputEvent) -> void:
  if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and not selected_tool.is_empty():
@@ -516,7 +527,7 @@ func trace() -> void:
   for id in board.sites:
    var p: Vector2=board.camera.unproject_position(board.sites[id]+Vector3(0,.6,0));p=canvas.get_global_transform()*(WORLD_RECT.position+p)
    sites[id]={"x":p.x,"y":p.y}
- JavaScriptBridge.eval("window.qinTransformation=%s"%JSON.stringify({"mode":mode,"viewport":{"w":get_viewport_rect().size.x,"h":get_viewport_rect().size.y},"controls":live,"sites":sites,"operation":op.state,"capabilities":(core as TransformationCampaign).inherited_capabilities()if not view.is_empty()else{},"world":(core as TransformationCampaign).world_record()if not view.is_empty()else[]}),true)
+ JavaScriptBridge.eval("window.qinTransformation=%s"%JSON.stringify({"mode":mode,"viewport":{"w":get_viewport_rect().size.x,"h":get_viewport_rect().size.y},"revision":view.get("revision",0),"words":free_words.text if modal=="words"and is_instance_valid(free_words)else"","controls":live,"sites":sites,"operation":op.state,"capabilities":(core as TransformationCampaign).inherited_capabilities()if not view.is_empty()else{},"world":(core as TransformationCampaign).world_record()if not view.is_empty()else[]}),true)
 func collect_controls(node: Node,target: Dictionary) -> void:
  for child in node.get_children():
   if child is Button and child.is_visible_in_tree():

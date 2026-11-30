@@ -215,7 +215,7 @@ func tick_europe() -> void:
  if yes:state["signed"]+=1
  state["changes"][who]="signed"if yes else"refused"
  note("%s%s：%s"%[site_name(who),"签署"if yes else"拒绝",{"senate":"自治与复核必须写进约里。","ports":"贸易承诺要有能兑现的商路。","legions":"驻防或可信的共同安全缺一不可。"}[who]])
- if state["turn"]>=3:finish(state["signed"]>=2,"三方中%d方签署。%s"%[state["signed"],"协议有了能兑现的执行者。"if state["signed"]>=2 else"威压没有形成稳定的共同约束。"],2 if state["signed"]==3 else 1,"civil_review")
+ if state["turn"]>=3:finish(state["signed"]>=2,"三方中%d方签署。%s"%[state["signed"],"协议有了能兑现的执行者。"if state["signed"]>=2 else"威压没有形成稳定的共同约束。"],2 if state["signed"]==3 else 1,"civil_review"if state["review"]else"alliance_network")
 
 func tick_americas() -> void:
  state["leg"]+=1
@@ -289,6 +289,9 @@ func prediction() -> String:
  var source: String="输入：%s。"%"、".join(state["inspected"].map(func(x):return site_name(x)))
  if state["inspected"].is_empty():return "2076：还没有现场输入。只能提供旧知识，不能把未知当作事实。"
  return source+{"west":"可比较修桥的工期与绕行损耗。巡哨风险仍需本地护卫处理。","steppe":"足迹与换班指向北→东的风险窗，营中预警是否可信取决于你给出的保护。","markets":"报价需覆盖港口承载与护航，替代港能削弱独占，但不能承诺超载。","monsoon":"降低接触污染与混住能让发热曲线下降；净水必须实际部署并持续运行。","europe":"三方利益不同，贸易网络和共同复核能让承诺具有兑现能力。","americas":"风带改变速度，载重影响损伤，停靠与既有净水能力决定续航。","paradox":"可模拟执行效率与停令链。我的建议不能替代你决定谁有最终权力。"}.get(kind,"")
+
+func customary_method() -> String:
+ return {"west":"秦已有仓储、工匠和征发。按旧图催车省下核查时间，却无法知道桥是否仍能承重；实地验修可靠，但要付等待和口粮。","steppe":"把兵分守各口最稳妥，但现有一支巡哨不能处处常驻。当地人的信号比增派一纸军令更快，保护承诺也必须兑现。","markets":"征发能快取一仓之粮，高价可换现有船运。前者会损害以后开港的意愿，后者持续消耗国库；商人也有承载与护航成本。","monsoon":"秦有医官与取水经验，问题是看不见混水如何回流。逐人救治仍会被新的污染抵消；煮水也不是免费，要一直有燃料。","europe":"驻军可以形成威慑，无法替代城邦履约。三方要求不同，一份强制统一口径的约可能没有共同执行者。","americas":"沿岸航行容易辨路，也更慢。既有船体和淡水储量不会因新海图增加，重载与续航必须共同计算。","paradox":"人类逐份签署能够问责，处理速度有限。终端合并观测更快，但把建议直接变成执行会把未核实数据一起放大。"}.get(kind,"")
 
 func estimate() -> Dictionary:
  if state["inspected"].size()<2:return {"known":false,"text":"只有一处输入。先补足现场，再比较数量预测；未知风险仍然保留。"}
