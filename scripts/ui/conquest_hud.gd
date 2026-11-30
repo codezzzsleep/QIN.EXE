@@ -4,6 +4,11 @@ extends Control
 
 var core: ConquestCore
 const CJK_FONT = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+const TITLE_FONT = preload("res://assets/conquest/NotoSerifCJKsc-SemiBold-Conquest.otf")
+const PAPER := Color("#f4e8d1")
+const GOLD := Color("#e8c688")
+const STONE := Color("#c1bba5")
+const LACQUER := Color("#9a5140")
 var _data_cache: Dictionary = {}
 var _battle_labels: Dictionary = {}
 var _battle_focus_buttons: Dictionary = {}
@@ -29,11 +34,16 @@ var _fps_label: Label
 var _fps_elapsed := 0.0
 var _show_fps := false
 var _pan := Vector3.ZERO
-var _zoom := 17.8
+var _zoom := ConquestTerrainAdapter.CAMP_ZOOM
 var _stage: Control
+var _scene_shade: TextureRect
 var _pins: Control
 var _pin_buttons: Dictionary = {}
 var _pin_locations: Dictionary = {}
+var _formation_pins: Dictionary = {}
+var _roster_buttons: Dictionary = {}
+var _heading_font: FontVariation
+var _shipment_markers: Dictionary = {}
 var _camp_tab := ""
 var _camp_plot := ""
 var _field_scenario := ""
@@ -67,13 +77,16 @@ func _ready() -> void:
 	var parsed: Variant = JSON.parse_string(data_text)
 	if parsed is Dictionary:
 		_data_cache = parsed
+	_heading_font = FontVariation.new()
+	_heading_font.base_font = TITLE_FONT
+	_heading_font.fallbacks = [CJK_FONT]
 	theme = Theme.new()
 	theme.default_font = CJK_FONT
 	theme.default_font_size = 16
-	theme.set_stylebox("normal", "Button", _button_style(Color("#294541"), Color("#689484")))
-	theme.set_stylebox("hover", "Button", _button_style(Color("#3b5f55"), Color("#e1c994")))
-	theme.set_stylebox("pressed", "Button", _button_style(Color("#326258"), Color("#f3d99c")))
-	theme.set_stylebox("disabled", "Button", _button_style(Color("#243431"), Color("#536056")))
+	theme.set_stylebox("normal", "Button", _button_style(Color("#292f29ed"), Color("#a790674e")))
+	theme.set_stylebox("hover", "Button", _button_style(Color("#44493b"), Color("#d2b785")))
+	theme.set_stylebox("pressed", "Button", _button_style(Color("#58604b"), Color("#e7ca91")))
+	theme.set_stylebox("disabled", "Button", _button_style(Color("#2b2f299c"), Color("#9b9b755c")))
 	theme.set_color("font_color", "Button", Color("#f1e8d1"))
 	theme.set_color("font_hover_color", "Button", Color("#fff6df"))
 	theme.set_color("font_disabled_color", "Button", Color("#9ca59b"))
@@ -97,7 +110,7 @@ func _ready() -> void:
 	## Build top-level layout
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color("#172e2e")
+	bg.color = Color("#222c2a")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -106,19 +119,22 @@ func _ready() -> void:
 	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
+	_scene_shade = _make_scene_shade()
+	_stage.add_child(_scene_shade)
 	_pins = Control.new()
 	_pins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_pins)
+	_pins.draw.connect(_draw_formation_links)
 
 	var vroot := VBoxContainer.new()
 	vroot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vroot.offset_left = 18
-	vroot.offset_top = 13
-	vroot.offset_right = -18
+	vroot.offset_left = 22
+	vroot.offset_top = 17
+	vroot.offset_right = -22
 	vroot.offset_bottom = -10
 	vroot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vroot.add_theme_constant_override("separation", 12)
+	vroot.add_theme_constant_override("separation", 15)
 	add_child(vroot)
 
 	## Top resource bar
@@ -181,7 +197,10 @@ func _process(delta: float) -> void:
 		if direction != Vector3.ZERO:
 			_terrain.set_view(_pan)
 	if _terrain_kind == "camp" and _snap.get("phase") == "camp" and is_instance_valid(_convoys):
+		_convoys.paused = core.clock.paused
 		_convoys.sync(core.logistics.shipments, core.economy.facilities, delta)
+		_position_shipments()
+	if _snap.get("phase") in ["camp", "prebattle"] and is_instance_valid(_field):
 		_position_pins()
 	if _notice_timer > 0:
 		_notice_timer -= delta
@@ -227,8 +246,7 @@ func _on_battle_event(events: Array) -> void:
 		_battle_view.hit(events)
 	for e in events:
 		if e.get("type") == "result":
-			var status: String = e.get("status", "")
-			_notify("⚔ " + ("胜利" if status == "won" else "失败"))
+			_status_label.text = ""
 
 func _on_battle_tick(attacker: Array, defender: Array) -> void:
 	if _snap.get("phase") != "battle" or not is_instance_valid(_battle_summary):
@@ -237,7 +255,8 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 	_clock_text()
 	if is_instance_valid(_battle_view):
 		_battle_view.sync({"battle_id": core.battle.battle_id, "tick": core.battle.tick,
-			"attacker": attacker, "defender": defender, "escort": core.battle.escort})
+			"attacker": attacker, "defender": defender, "escort": core.battle.escort,
+			"compact": _field.stretch_shrink == 3})
 		_terrain.set_gate_open(core.battle.gate_hp <= 0)
 	if is_instance_valid(_objective_label):
 		if not core.battle.reinforcements.is_empty():
@@ -325,28 +344,53 @@ func _button_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.bg_color = background
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(7)
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
+	style.set_corner_radius_all(4)
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	return style
 
-func _card(parent: Node) -> VBoxContainer:
+func _card(parent: Node, accent: Color = Color("#b59a62")) -> VBoxContainer:
 	var card := PanelContainer.new()
-	var surface := _button_style(Color("#193532f3"), Color("#719280"))
-	surface.content_margin_top = 13
-	surface.content_margin_bottom = 13
-	surface.content_margin_left = 14
-	surface.content_margin_right = 14
+	var surface := _button_style(Color("#202820f2"), Color("#c7ad7966"))
+	surface.border_color = accent.darkened(0.18)
+	surface.border_width_left = 2
+	surface.border_width_right = 0
+	surface.border_width_top = 0
+	surface.border_width_bottom = 0
+	surface.shadow_color = Color("#15190f5c")
+	surface.shadow_size = 8
+	surface.shadow_offset = Vector2(1, 4)
+	surface.content_margin_top = 15
+	surface.content_margin_bottom = 16
+	surface.content_margin_left = 16
+	surface.content_margin_right = 16
 	card.add_theme_stylebox_override("panel", surface)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_theme_constant_override("separation", 8)
+	stack.add_theme_constant_override("separation", 9)
 	card.add_child(stack)
 	return stack
+
+func _make_scene_shade() -> TextureRect:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.16, 0.69, 0.89, 1.0])
+	gradient.colors = PackedColorArray([Color("#1a221d93"), Color("#1a221d00"), Color("#1a221d00"),
+		Color("#1a221d22"), Color("#1a221d84")])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_to = Vector2(0, 1)
+	texture.width = 4
+	texture.height = 256
+	var shade := TextureRect.new()
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return shade
 
 func _show_field(kind: String, height: float, immerse: bool = false) -> void:
 	var parent: Control = _stage if immerse else _center
@@ -358,16 +402,11 @@ func _show_field(kind: String, height: float, immerse: bool = false) -> void:
 		_terrain_kind = kind
 		_field_scenario = ""
 		_pan = Vector3.ZERO
-		_zoom = 17.8 if kind == "camp" else 15.9
+		_zoom = ConquestTerrainAdapter.CAMP_ZOOM if kind == "camp" else ConquestTerrainAdapter.BATTLE_ZOOM
 		_field = SubViewportContainer.new()
 		_field.stretch = true
 		_field.mouse_filter = Control.MOUSE_FILTER_STOP
-		var renderer := RenderingServer.get_video_adapter_name().to_lower()
-		var reduced_scale := OS.has_feature("web") or "llvmpipe" in renderer
-		if kind == "battle" and reduced_scale:
-			_field.stretch_shrink = 3
-		elif kind == "battle" or reduced_scale:
-			_field.stretch_shrink = 2
+		_field.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_field.gui_input.connect(_on_stage_input)
 		var viewport := SubViewport.new()
 		viewport.own_world_3d = true
@@ -392,8 +431,12 @@ func _show_field(kind: String, height: float, immerse: bool = false) -> void:
 		parent.add_child(_field)
 	if immerse:
 		_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_stage.move_child(_field, 0)
 		_stage.move_child(_pins, -1)
 		_stage.show()
+		var renderer := RenderingServer.get_video_adapter_name().to_lower()
+		if kind == "battle" and (OS.has_feature("web") or "llvmpipe" in renderer):
+			_field.stretch_shrink = 3 if _snap.phase == "battle" and _snap.battle.attacker.size() + _snap.battle.defender.size() >= 9 else 1
 	_field.custom_minimum_size.y = height
 	if kind == "camp":
 		_sync_facilities()
@@ -405,6 +448,8 @@ func _on_stage_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if _snap.phase == "result":
+			return
 		_zoom = clampf(_zoom + (-1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.2), 12.0, 26.0)
 		_terrain.camera.size = _zoom
 	elif event.button_index == MOUSE_BUTTON_LEFT and _snap.get("phase") == "camp":
@@ -427,14 +472,52 @@ func _position_pins() -> void:
 	var view := _field.get_child(0) as SubViewport
 	if view.size.x < 2 or view.size.y < 2:
 		return
+	var bounds := Rect2(Vector2(10, 61), _stage.size - Vector2(20, 121))
 	for id in _pin_buttons:
 		var pin: Button = _pin_buttons[id]
-		var position := _screen_at(_pin_locations[id])
-		pin.position = position - Vector2(pin.size.x / 2.0, pin.size.y)
-		pin.visible = Rect2(Vector2(18, 64), _stage.size - Vector2(36, 146)).has_point(position)
+		var point := _screen_at(_pin_locations[id])
+		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y)
+		pin.visible = bounds.has_point(point)
+	for slot in _formation_pins:
+		var pin: Button = _formation_pins[slot]
+		var at := _battle_view.slot_point(slot, true) + Vector3(-2.29, 0.12, 0.18)
+		var point := _screen_at(at)
+		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y * 0.56)
+		pin.visible = bounds.has_point(point)
+	if not _formation_pins.is_empty():
+		_pins.queue_redraw()
+
+func _draw_formation_links() -> void:
+	for slot in _formation_pins:
+		var button: Button = _formation_pins[slot]
+		if button.visible and not button.disabled:
+			var from := button.position + Vector2(button.size.x + 2.0, button.size.y * 0.58)
+			var to := _screen_at(_battle_view.slot_point(slot, true) + Vector3(-1.08, 0.065, 0.21))
+			_pins.draw_line(from, to, Color("#e3cd91bb"), 1.35, true)
+			_pins.draw_circle(to, 2.5, Color("#e3cd91bb"))
+
+func _position_shipments() -> void:
+	var view := _field.get_child(0) as SubViewport
+	if view.size.x < 2 or view.size.y < 2:
+		return
+	for shipment in _snap.logistics.shipments:
+		var marker: PanelContainer = _shipment_markers.get(shipment.id)
+		var point := _convoys.wagon_position(shipment.id)
+		if marker == null or point == Vector3.ZERO:
+			continue
+		var label := marker.get_child(0) as Label
+		label.text = "%d%s在途  ·  %.1f秒" % [int(shipment.amount),
+			_resource_name(shipment.resource), float(shipment.ticks_left) / 10.0]
+		marker.position = _screen_at(point + Vector3(0, 0.14, 1.11)) - Vector2(marker.size.x * 0.5, 0)
+		marker.visible = Rect2(Vector2(14, 65), _stage.size - Vector2(28, 143)).has_point(marker.position)
 
 func _camp_pin(id: String, name: String, point: Vector3, primary: bool) -> void:
 	var button := _add_button(_pins, name, func(): _select_plot(id), primary, 15)
+	var border := Color("#ddbd80") if primary else Color("#b0bb9966")
+	var normal := _button_style(Color("#e3c287") if primary else Color("#27342ced"), border)
+	normal.content_margin_left = 15
+	normal.content_margin_right = 15
+	button.add_theme_stylebox_override("normal", normal)
 	button.size = button.get_combined_minimum_size()
 	_pin_buttons[id] = button
 	_pin_locations[id] = point
@@ -449,7 +532,7 @@ func _configure_field_battle(node: Dictionary, gate_alive: bool) -> void:
 	if id == _field_scenario:
 		return
 	_field_scenario = id
-	_terrain.configure_battle(node, gate_alive)
+	_terrain.configure_battle(node, gate_alive, id)
 
 func _preview_battle(node: Dictionary, roster: Dictionary) -> void:
 	var attackers: Array = []
@@ -474,13 +557,13 @@ func _refresh() -> void:
 	_stage.hide()
 	var left := _left.get_parent() as ScrollContainer
 	var right := _right.get_parent() as ScrollContainer
-	left.custom_minimum_size.x = 198 if phase == "battle" else (322 if phase == "title" else 265)
-	right.custom_minimum_size.x = 208 if phase == "battle" else 272
+	left.custom_minimum_size.x = {"title": 360, "battle": 190, "prebattle": 218, "result": 276}.get(phase, 246)
+	right.custom_minimum_size.x = 206 if phase in ["battle", "prebattle"] else 258
 	left.visible = true
 	right.visible = true
 	_battle_labels.clear()
 	_battle_focus_buttons.clear()
-	_phase_label.text = "[ %s ]" % _phase_chinese(phase)
+	_phase_label.text = _phase_chinese(phase)
 	match phase:
 		"title":    _show_title()
 		"camp":
@@ -501,6 +584,9 @@ func _clear_panels() -> void:
 	_objective_label = null
 	_pin_buttons.clear()
 	_pin_locations.clear()
+	_formation_pins.clear()
+	_roster_buttons.clear()
+	_shipment_markers.clear()
 	for column in [_left, _center, _right, _footer, _pins]:
 		for child in column.get_children():
 			column.remove_child(child)
@@ -512,11 +598,14 @@ func _update_top_bar() -> void:
 		_top_bar.remove_child(child)
 		child.queue_free()
 	_numbers.clear()
-	_chip("大秦 · 2076", Color("#fee2a8"), 19)
+	var mark := _chip("大秦  ·  2076", PAPER, 18)
+	mark.add_theme_font_override("font", _heading_font)
 	var title: bool = _snap.get("phase") == "title"
 	if not title:
+		var resource_colors := {"food": Color("#eac984"), "material": Color("#d4dfb4"),
+			"money": Color("#efdba2"), "supplies": Color("#d6ccc3")}
 		for resource in CampEconomy.RESOURCES:
-			_numbers[resource] = _chip("", Color("#f2dfb9"), 16)
+			_numbers[resource] = _chip("", resource_colors[resource], 16)
 	var gap := Control.new()
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -534,7 +623,10 @@ func _update_top_bar() -> void:
 func _chip(text: String, color: Color, points: int) -> Label:
 	var cell := PanelContainer.new()
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.add_theme_stylebox_override("panel", _button_style(Color("#18312ff3"), Color("#668a79")))
+	var style := _button_style(Color("#262d25ed"), Color("#b9a57c55"))
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	cell.add_theme_stylebox_override("panel", style)
 	_top_bar.add_child(cell)
 	var label := _add_label(cell, text, color, points)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -574,15 +666,16 @@ func _cost_text(cost: Dictionary) -> String:
 
 func _show_title() -> void:
 	_show_field("camp", 0.0, true)
-	_pan = Vector3(-3.75, 0, 0.0)
+	_pan = Vector3(-3.6, 0, -0.6)
 	_terrain.set_view(_pan)
-	_add_spacer(_left, 53)
-	var title := _card(_left)
-	_add_label(title, "公元前230年 · 秦王政东出", Color("#d8bd8e"), 15)
-	_add_label(title, "征讨世界", Color("#fae1a4"), 48)
-	_add_label(title, "收粮练兵，打下城关。\n接通粮路，向海外远征。", Color("#d1e0d1"), 18)
-	_add_spacer(title, 8)
+	_add_spacer(_left, 68)
+	var title := _card(_left, Color("#ccb278"))
+	_add_label(title, "公元前230年  ·  秦王政东出", GOLD, 15)
+	_headline(title, "征讨世界", 56)
+	_add_label(title, "运粮入仓，练兵出征。夺下城关，再把新领地接进你的粮路。", PAPER, 17)
+	_add_spacer(title, 10)
 	var entries := HBoxContainer.new()
+	entries.add_theme_constant_override("separation", 9)
 	title.add_child(entries)
 	_add_button(entries, "新征程", _new_campaign, true, 18)
 	if core.has_saved_progress():
@@ -679,19 +772,25 @@ func _show_camp() -> void:
 	_show_field("camp", 0.0, true)
 
 	var task := _card(_left)
-	_add_label(task, "东出前营", Color("#d8c18f"), 15)
-	_add_label(task, _camp_task_title(unlocks), Color("#fae1aa"), 25)
-	_add_label(task, _camp_instruction(eco, army, deliveries), Color("#e0e8d7"), 16)
-	if not deliveries.shipments.is_empty():
-		for shipment in deliveries.shipments:
-			_progress[shipment.id] = _add_label(task, "", Color("#9ce4bf"), 14)
+	_add_label(task, "东出前营  /  " + _camp_task_title(unlocks), GOLD, 14)
+	_headline(task, _camp_step(eco, army, deliveries), 28)
+	_add_label(task, _camp_instruction(eco, army, deliveries), PAPER, 15)
+	for shipment in deliveries.shipments:
+		var marker := PanelContainer.new()
+		marker.add_theme_stylebox_override("panel", _button_style(Color("#293b2eed"), Color("#c2c79c85")))
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var details := _add_label(marker, "", Color("#f2ecc8"), 15)
+		details.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_pins.add_child(marker)
+		marker.hide()
+		_shipment_markers[shipment.id] = marker
 	if _snap.clock.paused:
 		_add_button(task, "继续模拟", func(): _do("resume"), true)
 
 	for facility in eco.facilities:
 		var id: String = facility.id
 		var type: String = facility.type
-		var elevation := 0.88 if type == "farm" else 2.08
+		var elevation: float = {"farm": 0.79, "warehouse": 3.19, "lumber": 1.86}.get(type, 2.08)
 		var point := _terrain.facility_point(id) + Vector3.UP * elevation
 		var priority: bool = id == _camp_plot or (id == "farm_0" and not unlocks.has("first_collect"))
 		_camp_pin(id, _facility_name(type), point, priority)
@@ -709,10 +808,10 @@ func _show_camp() -> void:
 			_show_camp_supply(_card(_right), eco, deliveries)
 			_show_detachments()
 
-	_add_button(_footer, "天下", func(): _do("go_to_world"), army.units.size() >= 3)
-	_add_button(_footer, "建设", func(): _toggle_camp_tab("build"))
-	_add_button(_footer, "军备", func(): _toggle_camp_tab("army"))
-	_add_button(_footer, "补给", func(): _toggle_camp_tab("supply"))
+	_add_button(_footer, "天下", func(): _do("go_to_world"), army.units.size() >= 3, 16)
+	_add_button(_footer, "建设", func(): _toggle_camp_tab("build"), _camp_tab == "build", 16)
+	_add_button(_footer, "军备", func(): _toggle_camp_tab("army"), _camp_tab == "army", 16)
+	_add_button(_footer, "补给", func(): _toggle_camp_tab("supply"), _camp_tab == "supply", 16)
 	_footer_gap()
 	var paused: bool = _snap.clock.paused
 	var speed := int(_snap.clock.speed)
@@ -729,6 +828,20 @@ func _camp_task_title(unlocks: Dictionary) -> String:
 	if unlocks.has("first_win_Q01"):
 		return "攻取新郑"
 	return "攻取东出前哨"
+
+func _camp_step(eco: Dictionary, army: Dictionary, deliveries: Dictionary) -> String:
+	var unlocks: Dictionary = eco.unlocks
+	if unlocks.has("first_win_Q02"):
+		return "补给与扩张"
+	if unlocks.has("first_win_Q01"):
+		return "建军需坊" if not core.economy.has_facility("workshop") else "准备攻取新郑"
+	if not unlocks.has("first_collect"):
+		return "粮车在途" if not deliveries.shipments.is_empty() else "第一车粮"
+	if not unlocks.has("barracks_built"):
+		return "建造军营"
+	if army.units.size() < 3:
+		return "练第三队"
+	return "出征布阵"
 
 func _camp_instruction(eco: Dictionary, army: Dictionary, deliveries: Dictionary) -> String:
 	var unlocks: Dictionary = eco.unlocks
@@ -964,7 +1077,7 @@ func _show_world() -> void:
 		if not entries.has(_world_plot):
 			_world_plot = entries.keys()[0]
 
-	_add_label(_center, "天下 · 远征路线" if overseas else "天下 · 秦与六国", Color("#f5ddad"), 26)
+	_headline(_center, "天下 · 远征路线" if overseas else "天下 · 秦与六国", 28)
 	var atlas := ConquestAtlas.new()
 	atlas.sites = entries
 	atlas.won = _snap.map.first_wins
@@ -976,17 +1089,31 @@ func _show_world() -> void:
 		var owned: bool = _snap.map.owned.has(node_id)
 		var reachable := core.node_block_reason(node_id).is_empty()
 		var title: String = entries[id].name
-		var chip := title if selected or id == "Q02" else ("旗" if owned else ("＋" if reachable else "·"))
+		var chip := title if selected or id == "Q02" else ("▣" if owned else ("◇" if reachable else "·"))
 		var button := _add_button(atlas, chip, func():
 			_world_plot = node_id
 			_refresh(), selected, 14)
-		button.tooltip_text = title
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.tooltip_text = "%s · %s" % [title, "已攻取" if owned else ("可出征" if reachable else "尚未解锁")]
+		if not selected:
+			var tint := Color("#d3c087") if reachable or owned else Color("#91815e")
+			var paper := Color("#6c5838") if reachable or owned else Color("#313d32")
+			var pin_style := _button_style(paper, tint)
+			pin_style.content_margin_left = 6
+			pin_style.content_margin_right = 6
+			pin_style.content_margin_top = 2
+			pin_style.content_margin_bottom = 2
+			button.add_theme_stylebox_override("normal", pin_style)
 		button.size = button.get_combined_minimum_size()
 		atlas.resized.connect(func():
 			button.position = atlas.site_point(node_id) * atlas.size - button.size / 2.0)
 		button.position = atlas.site_point(node_id) * atlas.size - button.size / 2.0
 
+	var legend := HBoxContainer.new()
+	legend.add_theme_constant_override("separation", 20)
+	_center.add_child(legend)
+	_add_label(legend, "▣  已攻取", GOLD, 13)
+	_add_label(legend, "◇  可出征", Color("#f1e0b2"), 13)
+	_add_label(legend, "·  尚未解锁", STONE, 13)
 	_show_world_site(_card(_right), _world_plot, entries[_world_plot])
 	if _world_panel == "events":
 		_show_events()
@@ -1014,7 +1141,7 @@ func _show_world() -> void:
 
 func _show_world_site(panel: VBoxContainer, id: String, node: Dictionary) -> void:
 	_add_label(panel, "%s · %s" % [node.chapter, node.year], Color("#dcc592"), 14)
-	_add_label(panel, node.name, Color("#f6dea4"), 27)
+	_headline(panel, node.name, 27)
 	var region: Dictionary = _snap.map.integrated.get(id, {})
 	if not region.is_empty():
 		_progress["region:" + id] = _add_label(panel, "已安排接入", Color("#a3d4b2"))
@@ -1133,29 +1260,24 @@ func _show_prebattle() -> void:
 	_show_field("battle", 0.0, true)
 	_configure_field_battle(node, node.get("has_gate", false))
 	var scouting := _card(_left)
-	_add_label(scouting, "布阵", Color("#d6be90"), 14)
-	_add_label(scouting, str(node.name), Color("#f6dca2"), 26)
-	_add_label(scouting, "点部队，再点编队格。前排步阵护住后排弩队。", Color("#dee6d6"), 15)
+	_terrain.show_victory(false, _pan)
+	_add_label(scouting, "布阵", GOLD, 14)
+	_headline(scouting, str(node.name), 25)
+	_add_label(scouting, "选部队，再点地上的阵位。前排步阵护住后排弩队。", PAPER, 15)
 	_preview_battle(node, roster)
-	var skyline := Control.new()
-	skyline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	skyline.size_flags_vertical = SIZE_EXPAND_FILL
-	_center.add_child(skyline)
-	var formation := _card(_center)
-	formation.get_parent().size_flags_horizontal = SIZE_SHRINK_CENTER
-	var grid := GridContainer.new()
-	grid.columns = 3
-	formation.add_child(grid)
 	for slot in ArmyRoster.SLOTS:
 		var id: String = roster.formation.get(slot, "")
 		var unit := core.army.get_unit(id)
 		var open: bool = slot in roster.open_slots
-		var label := "%s\n%s" % [names[slot], _unit_name(unit.type) if not unit.is_empty() else ("空位" if open else "未开放")]
+		var label := "%s  %s" % [names[slot], _unit_name(unit.type) if not unit.is_empty() else ("空位" if open else "锁定")]
 		var chosen: String = slot
-		var button := _formation_button(grid, label, id, chosen, func(): _choose_slot(chosen, id))
-		button.custom_minimum_size = Vector2(88, 48)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var button := _formation_button(_pins, label, id, chosen, func(): _choose_slot(chosen, id))
+		button.add_theme_font_size_override("font_size", 14)
+		button.custom_minimum_size = Vector2(82, 36)
 		button.disabled = not open
+		button.size = button.get_combined_minimum_size()
+		_formation_pins[slot] = button
+	_position_pins()
 
 	if node.has("scenario"):
 		_add_label(scouting, str(node.scenario), Color("#bebfaa"), 15)
@@ -1168,12 +1290,13 @@ func _show_prebattle() -> void:
 	_add_label(recruits, "可用部队", Color("#cfebd5"), 19)
 	for unit in roster.units:
 		var id: String = unit.id
-		var label := "%s · 整备%d%s" % [_unit_name(unit.type), int(unit.readiness), " · 已选" if id == _selected_unit else ""]
-		var button := _formation_button(recruits, label, id, "", func():
-			_selected_unit = id
-			_refresh())
-		button.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		var label := "%s · 整备%d" % [_unit_name(unit.type), int(unit.readiness)]
+		var button := _formation_button(recruits, label, id, "", _select_formation_unit.bind(id))
+		button.size_flags_horizontal = SIZE_FILL
+		button.add_theme_font_size_override("font_size", 15)
 		button.disabled = int(unit.readiness) < 60 or not core.army.is_free(id)
+		_roster_buttons[id] = {"button": button, "label": label}
+	_select_formation_unit(_selected_unit)
 	if _snap.economy.unlocks.has("first_win_Q01"):
 		_add_label(recruits, "将领与谋士", Color("#d8ba75"), 16)
 	for kind in ["hero", "advisor"]:
@@ -1209,7 +1332,7 @@ func _formation_button(parent: Node, text_value: String, id: String, slot: Strin
 	button.unit_id = id
 	button.slot = slot
 	button.accept_unit = func(unit_id: String, target: String):
-		_selected_unit = ""
+		_select_formation_unit("")
 		_do("place_unit", {"unit_id": unit_id, "slot": target})
 	button.pressed.connect(clicked)
 	parent.add_child(button)
@@ -1218,11 +1341,27 @@ func _formation_button(parent: Node, text_value: String, id: String, slot: Strin
 func _choose_slot(slot: String, current: String) -> void:
 	if not _selected_unit.is_empty():
 		var picked := _selected_unit
-		_selected_unit = ""
+		_select_formation_unit("")
 		_do("place_unit", {"unit_id": picked, "slot": slot})
 	elif not current.is_empty():
-		_selected_unit = current
-		_refresh()
+		_select_formation_unit(current)
+
+func _select_formation_unit(id: String) -> void:
+	_selected_unit = id
+	for unit_id in _roster_buttons:
+		var entry: Dictionary = _roster_buttons[unit_id]
+		entry.button.text = entry.label + (" · 已选" if unit_id == id else "")
+		if unit_id == id:
+			entry.button.add_theme_stylebox_override("normal", _button_style(Color("#676248"), GOLD))
+		else:
+			entry.button.remove_theme_stylebox_override("normal")
+	for slot in _formation_pins:
+		var button: Button = _formation_pins[slot]
+		var active := not button.disabled and not id.is_empty()
+		var edge := GOLD if active else Color("#b3c6a48e")
+		button.add_theme_stylebox_override("normal", _button_style(Color("#3a412dec"), edge))
+	var roster: Dictionary = _snap.army
+	_battle_view.show_pads(ArmyRoster.SLOTS, roster.formation, roster.open_slots, id)
 
 ## ── Battle ───────────────────────────────────────────────────────────────────
 
@@ -1231,9 +1370,10 @@ func _show_battle() -> void:
 	var node: Dictionary = _get_data_dict("nodes")[_snap.current_node]
 	_show_field("battle", 0.0, true)
 	_configure_field_battle(node, int(btl.get("gate_hp", 0)) > 0)
+	_terrain.show_victory(false, _pan)
 	_battle_view.paused = _snap.clock.paused
 	var command := _card(_left)
-	_add_label(command, str(node.name), Color("#ffdf9f"), 25)
+	_headline(command, str(node.name), 25)
 	_battle_summary = _add_label(command, "交战", Color("#e4d1ae"), 15)
 	_add_label(command, "秦军", Color("#9be4c8"), 16)
 	for u in btl.get("attacker", []):
@@ -1290,13 +1430,28 @@ func _show_result() -> void:
 	_show_field("battle", 0.0, true)
 	_configure_field_battle(node, status != "won" and node.get("has_gate", false))
 	_battle_view.paused = true
-	var briefing := _card(_left)
-	_add_label(briefing, str(node.get("name", "")), Color("#e6d5b0"), 19)
+	_terrain.show_victory(status == "won", _pan)
+	if status == "won":
+		_show_winning_companies(res)
+	_add_spacer(_left, 42)
+	var briefing := _card(_left, GOLD if status == "won" else LACQUER)
+	_add_label(briefing, str(node.get("name", "")), GOLD, 16)
 	var headline := {"won": "攻取成功", "lost": "交战失利", "retreated": "已撤军"}.get(status, "战果") as String
-	_add_label(briefing, headline, Color("#fbe1a4") if status == "won" else Color("#f7baa1"), 30)
+	_headline(briefing, headline, 40, PAPER if status == "won" else Color("#f7baa1"))
 	var rewards: Dictionary = res.get("rewards", {})
+	if status == "won":
+		_add_label(briefing, "已纳入秦地", Color("#a9c6a1"), 14)
 	if not rewards.is_empty():
-		_add_label(briefing, "战利品 · " + _cost_text(rewards), Color("#ffd388"), 17)
+		var spoils := HFlowContainer.new()
+		spoils.add_theme_constant_override("h_separation", 8)
+		spoils.add_theme_constant_override("v_separation", 6)
+		briefing.add_child(spoils)
+		for resource in rewards:
+			var yield_plate := PanelContainer.new()
+			yield_plate.add_theme_stylebox_override("panel", _button_style(Color("#383724"), Color("#9c825e")))
+			var amount := _add_label(yield_plate, "+%d %s" % [int(rewards[resource]), _resource_name(resource)], GOLD, 17)
+			amount.autowrap_mode = TextServer.AUTOWRAP_OFF
+			spoils.add_child(yield_plate)
 	if status == "won" and res.get("node_id") == "Q01":
 		_add_label(briefing, "内史腾加入。回营建设军需坊，把战利品变成攻取新郑的补给。", Color("#d8edcd"), 15)
 	elif status == "won" and node.has("region_income"):
@@ -1319,6 +1474,20 @@ func _show_result() -> void:
 	_add_button(briefing, "回营", func(): _do("acknowledge_result"), true)
 	if status == "won" and res.get("node_id") == "Q12" and not _snap.unification_seen:
 		call_deferred("_show_unification")
+
+func _show_winning_companies(result: Dictionary) -> void:
+	var survivors: Array = []
+	var slots := {}
+	for slot in _snap.army.formation:
+		slots[_snap.army.formation[slot]] = slot
+	for loss in result.get("losses", []):
+		if float(loss.loss_ratio) >= 1.0:
+			continue
+		var unit := core.army.get_unit(loss.unit_id)
+		if not unit.is_empty():
+			survivors.append({"id": unit.id, "type": unit.type, "slot": slots.get(unit.id, "FC"),
+				"side": "attacker", "hp": 1, "max_hp": 1})
+	_battle_view.sync({"battle_id": "victory:" + str(result.get("battle_id", "")), "attacker": survivors})
 
 func _show_world_end() -> void:
 	_add_label(_center, "帝国终章", Color("#f4d596"), 31)
@@ -1378,6 +1547,11 @@ func _visible_controls(root: Node, result: Dictionary) -> void:
 		if child is Control or child is Window:
 			_visible_controls(child, result)
 
+func _headline(parent: Node, text: String, size: int, tone: Color = PAPER) -> Label:
+	var title := _add_label(parent, text, tone, size)
+	title.add_theme_font_override("font", _heading_font)
+	return title
+
 func _add_label(parent: Node, text: String,
                 color: Color = Color.WHITE, size: int = 14) -> Label:
 	var l := Label.new()
@@ -1404,7 +1578,7 @@ func _add_button(parent: Node, text: String, action: Callable,
 	if size != 14:
 		b.add_theme_font_size_override("font_size", size)
 	if primary:
-		b.add_theme_stylebox_override("normal", _button_style(Color("#e7c787"), Color("#f9dda6")))
+		b.add_theme_stylebox_override("normal", _button_style(Color("#dfbd7d"), Color("#f0d49b")))
 		b.add_theme_stylebox_override("hover", _button_style(Color("#f3d8a1"), Color("#fff0c6")))
 		b.add_theme_color_override("font_color", Color("#342b20"))
 		b.add_theme_color_override("font_hover_color", Color("#342b20"))

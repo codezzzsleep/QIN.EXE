@@ -1,70 +1,133 @@
 class_name ConquestBattleView
 extends Node3D
-## Animates existing companies from the simulation's positions and attack events.
+## Animates companies from the current simulation snapshot and attack events.
 
-const RANK_X := {"L": -5.0, "C": 0.0, "R": 5.0}
+const RANK_X := {"L": -4.65, "C": 0.0, "R": 4.65}
 const NAMES := {"infantry": "步阵", "archer": "弩队", "cavalry": "骑兵", "siege": "攻城队"}
 const CJK = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+const QIN := Color("#91dec9")
+const ENEMY := Color("#f8a47d")
+
 var _board: ConquestTerrainAdapter
 var _groups: Dictionary = {}
+var _pads: Dictionary = {}
 var _id := ""
 var _escort_wagon: MeshInstance3D
 var _bolt_style: StandardMaterial3D
 var _bolt_mesh: BoxMesh
-var _ground_ring: TorusMesh
-var _side_materials: Array[StandardMaterial3D] = []
+var _spark_mesh: BoxMesh
+var _meters: Array[Array] = []
 var _elapsed := 0.0
 var paused := false
 
 func setup(board: ConquestTerrainAdapter) -> void:
 	_board = board
-	_bolt_style = _unlit(Color("#ffe4aa"))
+	_bolt_style = StandardMaterial3D.new()
+	_bolt_style.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_bolt_style.albedo_color = Color("#ffdc92")
 	_bolt_mesh = BoxMesh.new()
-	_bolt_mesh.size = Vector3(0.037, 0.037, 0.70)
-	_ground_ring = TorusMesh.new()
-	_ground_ring.inner_radius = 0.81
-	_ground_ring.outer_radius = 0.87
-	_ground_ring.rings = 16
-	_ground_ring.ring_segments = 5
-	_side_materials.append(_unlit(Color("#79caba")))
-	_side_materials.append(_unlit(Color("#db8061")))
+	_bolt_mesh.size = Vector3(0.055, 0.044, 0.72)
+	_spark_mesh = BoxMesh.new()
+	_spark_mesh.size = Vector3(0.095, 0.095, 0.43)
+	for pigment in [QIN, ENEMY]:
+		var steps: Array[ImageTexture] = []
+		for step in range(21):
+			var image := Image.create(64, 8, false, Image.FORMAT_RGBA8)
+			image.fill(Color("#242b27"))
+			if step > 0:
+				image.fill_rect(Rect2i(2, 2, step * 3, 4), pigment)
+			steps.append(ImageTexture.create_from_image(image))
+		_meters.append(steps)
 
-func _unlit(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
-	return material
+func slot_point(slot: String, friendly: bool) -> Vector3:
+	var x: float = RANK_X.get(slot.right(1), 0.0)
+	var z := (5.85 if slot.begins_with("B") else 2.94) * (1.0 if friendly else -1.0)
+	return Vector3(x, _board.height_at(x, z), z)
+
+func show_pads(slots: Array, formation: Dictionary, open: Array, selected: String) -> void:
+	if _pads.is_empty():
+		var mesh := PlaneMesh.new()
+		mesh.size = Vector2(2.12, 1.59)
+		var shader := Shader.new()
+		shader.code = """
+			shader_type spatial;
+			render_mode unshaded, depth_draw_never, shadows_disabled;
+			uniform vec4 tint : source_color;
+			void fragment() {
+				vec2 d = abs(UV * 2.0 - 1.0);
+				float border = max(d.x, d.y);
+				float edge = smoothstep(0.91, 0.965, border);
+				float corner = smoothstep(0.53, 0.64, min(d.x, d.y));
+				ALBEDO = tint.rgb;
+				ALPHA = (0.16 + edge * (0.24 + corner * 0.47)) * tint.a;
+			}
+		"""
+		for slot in slots:
+			var pad := MeshInstance3D.new()
+			pad.mesh = mesh
+			var material := ShaderMaterial.new()
+			material.shader = shader
+			pad.material_override = material
+			pad.position = slot_point(slot, true) + Vector3.UP * 0.058
+			add_child(pad)
+			_pads[slot] = pad
+	for slot in _pads:
+		var pad: MeshInstance3D = _pads[slot]
+		var anchored: bool = not str(formation.get(slot, "")).is_empty()
+		var color := Color("#e8c77b") if (not selected.is_empty() and open.has(slot)) else QIN
+		if not open.has(slot):
+			color = Color("#aaa69465")
+		elif not anchored and selected.is_empty():
+			color.a = 0.68
+		pad.material_override.set_shader_parameter("tint", color)
+		pad.show()
 
 func sync(frame: Dictionary) -> void:
 	var id := str(frame.get("battle_id", ""))
-	var starting := id != _id
-	if starting:
+	if id != _id:
 		for group in _groups.values():
 			group.root.queue_free()
 		_groups.clear()
 		_id = id
 		_elapsed = 0.0
+	var preview := id.begins_with("preview:")
+	var parade := id.begins_with("victory:")
+	if not preview:
+		for pad: MeshInstance3D in _pads.values():
+			pad.hide()
 	var active := {}
 	var tick := int(frame.get("tick", 0))
+	var parade_index := 0
 	for unit in frame.get("attacker", []) + frame.get("defender", []):
 		active[unit.id] = true
 		var entering := not _groups.has(unit.id)
 		if entering:
-			_groups[unit.id] = _make_company(unit)
+			_groups[unit.id] = _make_company(unit, frame.get("compact", false))
 		var group: Dictionary = _groups[unit.id]
-		var friendly: bool = unit.side == "attacker"
+		var point := slot_point(unit.slot, group.friendly)
 		var back: bool = unit.slot.begins_with("B")
 		var ready := int(unit.get("ready_at", 0))
 		var forward := clampf(float(tick) / maxi(1, ready), 0.0, 1.0)
-		var distance := 0.0 if unit.type == "archer" else (1.0 if back else 3.1)
-		var z := ((5.62 if back else 4.31) - distance * forward) * (1.0 if friendly else -1.0)
-		var x: float = RANK_X.get(unit.slot.right(1), 0.0)
-		group.target = Vector3(x, _board.height_at(x, z) + 0.025, z)
+		var distance := 0.0 if unit.type == "archer" else (0.80 if back else 1.36)
+		if parade:
+			point.x = (float(parade_index % 3) - 0.77) * 2.85 + 1.44
+			point.z = -0.19 + floori(float(parade_index) / 3.0) * 2.83 + sin(point.x * 0.7) * 0.28
+			group.pieces.rotation.y = -2.66
+			parade_index += 1
+		else:
+			point.z -= distance * forward * (1.0 if group.friendly else -1.0)
+		point.y = _board.height_at(point.x, point.z) + 0.034
+		group.target = point
 		group.walking = distance > 0.0 and tick < ready and tick > 0
-		if entering or id.begins_with("preview:"):
+		if entering or preview or parade:
 			group.root.position = group.target
-		var lively := int(unit.hp) > 0
-		group.root.visible = lively
+		group.root.visible = int(unit.hp) > 0
+		group.nameplate.visible = preview and not group.friendly
+		group.meter.visible = not (preview or parade)
+		var rate := clampf(float(unit.hp) / float(maxi(1, int(unit.max_hp))), 0.0, 1.0)
+		var meter_texture: Texture2D = _meters[0 if group.friendly else 1][ceili(rate * 20.0)]
+		if group.meter.texture != meter_texture:
+			group.meter.texture = meter_texture
 	for old_id in _groups.keys():
 		if not active.has(old_id):
 			_groups[old_id].root.queue_free()
@@ -73,14 +136,14 @@ func sync(frame: Dictionary) -> void:
 	if not convoy.is_empty() and not convoy.arrived and int(convoy.hp) > 0:
 		if not is_instance_valid(_escort_wagon):
 			_escort_wagon = _board.add_mesh(self, "wagon", Vector3.ZERO, 1.03)
-		_escort_wagon.visible = true
+		_escort_wagon.show()
 		_escort_wagon.position = Vector3(lerpf(-9.0, 9.0, float(convoy.progress) / 400.0), 0.12, 6.71)
 		_escort_wagon.rotation.y = -PI / 2.0
 	elif is_instance_valid(_escort_wagon):
-		_escort_wagon.visible = false
+		_escort_wagon.hide()
 
 func _process(delta: float) -> void:
-	if paused or _id.begins_with("preview:"):
+	if paused or _id.begins_with("preview:") or _id.begins_with("victory:"):
 		return
 	_elapsed += delta
 	for group in _groups.values():
@@ -88,11 +151,11 @@ func _process(delta: float) -> void:
 			continue
 		group.attack = maxf(0.0, float(group.attack) - delta)
 		group.shock = maxf(0.0, float(group.shock) - delta)
-		var strike := sin(float(group.attack) * PI / 0.20) * 0.38
+		var strike := sin(float(group.attack) * PI / 0.27) * 0.30
 		var target: Vector3 = group.target + group.heading * strike
 		group.root.position = group.root.position.lerp(target, minf(delta * 12.0, 1.0))
-		group.pieces.position.y = absf(sin(_elapsed * 14.5 + float(group.seed))) * (0.115 if group.walking else 0.024)
-		group.pieces.rotation.x = float(group.shock) * (-0.63 if group.friendly else 0.63)
+		group.pieces.position.y = absf(sin(_elapsed * 14.5 + float(group.seed))) * (0.100 if group.walking else 0.013)
+		group.pieces.rotation.x = float(group.shock) * (-0.71 if group.friendly else 0.71)
 
 func hit(events: Array) -> void:
 	for event in events:
@@ -104,64 +167,83 @@ func hit(events: Array) -> void:
 		if _groups.has(event.to):
 			var target: Dictionary = _groups[event.to]
 			finish = target.root.position + Vector3(0, 0.75, 0)
-			target.shock = 0.17
+			target.shock = 0.23
+		elif event.to == "escort" and is_instance_valid(_escort_wagon):
+			finish = _escort_wagon.position + Vector3.UP * 0.63
 		elif event.to != "gate":
 			continue
-		origin.attack = 0.20
+		origin.attack = 0.27
 		origin.heading = Vector3(finish.x - start.x, 0, finish.z - start.z).normalized()
 		if origin.kind in ["archer", "siege"]:
 			_draw_shot(start, finish)
+		else:
+			_hit_spark(start.lerp(finish, 0.64))
 
 func _draw_shot(start: Vector3, finish: Vector3) -> void:
 	if start.distance_squared_to(finish) < 0.02:
 		return
-	var next := MeshInstance3D.new()
-	next.mesh = _bolt_mesh
-	next.material_override = _bolt_style
-	next.position = start
-	add_child(next)
-	next.look_at(finish)
+	var bolt := MeshInstance3D.new()
+	bolt.mesh = _bolt_mesh
+	bolt.material_override = _bolt_style
+	bolt.position = start
+	add_child(bolt)
+	bolt.look_at(finish)
 	var flight := create_tween()
-	flight.tween_property(next, "position", finish, 0.24)
-	flight.tween_callback(next.queue_free)
+	flight.tween_property(bolt, "position", finish, 0.22)
+	flight.tween_callback(_hit_spark.bind(finish))
+	flight.tween_callback(bolt.queue_free)
 
-func _make_company(unit: Dictionary) -> Dictionary:
+func _hit_spark(point: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var spark := MeshInstance3D.new()
+	spark.mesh = _spark_mesh
+	spark.material_override = _bolt_style
+	spark.position = point
+	spark.rotation = Vector3(0.72, point.x, 0.86)
+	add_child(spark)
+	var fade := create_tween().set_parallel()
+	fade.tween_property(spark, "scale", Vector3.ONE * 0.06, 0.21)
+	fade.tween_property(spark, "position:y", point.y + 0.28, 0.21)
+	fade.chain().tween_callback(spark.queue_free)
+
+func _make_company(unit: Dictionary, compact: bool) -> Dictionary:
 	var friendly: bool = unit.side == "attacker"
 	var root := Node3D.new()
 	add_child(root)
-	var emblem := MeshInstance3D.new()
-	emblem.mesh = _ground_ring
-	emblem.scale = Vector3(1.47, 0.26, 0.82)
-	emblem.position = Vector3(0, 0.04, 0)
-	emblem.material_override = _side_materials[0 if friendly else 1]
-	root.add_child(emblem)
+	_board.add_contact(root, Vector3.ZERO, Vector2(1.43, 0.94))
 	var group := MultiMeshInstance3D.new()
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = ConquestArt.model(unit.type, not friendly)
-	var wide: bool = unit.type in ["cavalry", "siege"]
+	batch.mesh = ConquestArt.model(unit.type, not friendly, compact)
+	var wide: bool = compact or unit.type in ["cavalry", "siege"]
 	batch.instance_count = 4 if wide else 5
 	for index in range(batch.instance_count):
 		var lane := index % 2 if wide else index % 3
 		var row := floori(index / (2.0 if wide else 3.0))
-		var location := Vector3((lane - (0.5 if wide else 1.0)) * (1.03 if wide else 0.72) + row * (0.0 if wide else 0.33),
-			0, (row - 0.5) * (0.83 if wide else 0.73))
-		var direction := Basis(Vector3.UP, (0.0 if friendly else PI) + (index % 3 - 1) * 0.08)
+		var x := (lane - (0.5 if wide else 1.0)) * (1.10 if wide else 0.76) + row * (0.0 if wide else 0.33)
+		var location := Vector3(x, 0, (row - 0.5) * (0.91 if wide else 0.78) + cos(index * 2.17) * 0.069)
+		var direction := Basis(Vector3.UP, (0.0 if friendly else PI) + (index % 3 - 1) * 0.075)
 		batch.set_instance_transform(index, Transform3D(direction, location))
 	group.multimesh = batch
 	root.add_child(group)
+	var plate_height := 2.64 if unit.type == "cavalry" else 2.01
 	var nameplate := Label3D.new()
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	nameplate.no_depth_test = true
 	nameplate.font = CJK
-	nameplate.font_size = 52
+	nameplate.font_size = 56
 	nameplate.text = str(NAMES.get(unit.type, unit.type))
-	nameplate.outline_size = 17
-	nameplate.pixel_size = 0.0072
-	nameplate.outline_modulate = Color("#263330")
-	nameplate.modulate = Color("#c5f4e1") if friendly else Color("#ffcfb4")
-	nameplate.position.y = 2.81 if unit.type == "cavalry" else 2.22
+	nameplate.outline_size = 13
+	nameplate.pixel_size = 0.0080
+	nameplate.outline_modulate = Color("#272c25")
+	nameplate.modulate = QIN if friendly else ENEMY
+	nameplate.position.y = plate_height
 	root.add_child(nameplate)
-	return {"root": root, "pieces": group, "target": Vector3.ZERO,
-		"kind": unit.type, "friendly": friendly, "walking": false, "heading": Vector3.FORWARD,
-		"attack": 0.0, "shock": 0.0, "seed": float(hash(str(unit.id)) % 24)}
+	var meter := Sprite3D.new()
+	meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	meter.pixel_size = 0.020
+	meter.position.y = plate_height
+	root.add_child(meter)
+	return {"root": root, "pieces": group, "target": Vector3.ZERO, "nameplate": nameplate,
+		"meter": meter, "kind": unit.type, "friendly": friendly, "walking": false,
+		"heading": Vector3.FORWARD, "attack": 0.0, "shock": 0.0, "seed": float(hash(str(unit.id)) % 24)}
