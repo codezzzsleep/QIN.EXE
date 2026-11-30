@@ -17,6 +17,7 @@ var live_dispatch_key:=""
 var reconnect_result:=false
 var cinema_age:=0.0
 var future_sight: FutureSightOverlay
+var audience: AudienceStage
 
 func _ready() -> void:
  core=LiveCampaignCore.new()
@@ -31,6 +32,38 @@ func _ready() -> void:
  for n in [overlay,preference_panel,desktop_options,music_controls]:canvas.move_child(n,canvas.get_child_count()-1)
  canvas.move_child(continuity,canvas.get_child_count()-1)
  rebuild_title()
+
+func ensure_audience() -> void:
+ if not is_instance_valid(audience):
+  audience=AudienceStage.new();audience.z_index=11;canvas.add_child(audience)
+ audience.configure(core.chapter()["id"],place_id,view.get("known",[]),view.get("reversal",false),data["characters"])
+ audience.show()
+
+func court_beat() -> bool:
+ return event_kind in ["intro","question","free_reply","proof","scan","companion","reversal"]
+
+func present_beat() -> void:
+ super.present_beat()
+ if not court_beat():
+  if is_instance_valid(audience):audience.hide()
+  return
+ ensure_audience()
+ audience.address(sequence[sequence_index]["actor"])
+ for n in play_layer.get_children():
+  if n is TextureRect:n.hide()
+  if event_kind in ["intro","reversal"]:n.hide()
+ hide_world_controls()
+ stage_kicker.hide();stage_title.hide();scene_note.hide()
+ actor_label.hide();dialogue_scroll.hide();scene_controls.hide()
+ in_world_dialogue=true;show_conversation()
+
+func build_sequence(kind: String,id: String) -> Array[Dictionary]:
+ var beats: Array[Dictionary]=super.build_sequence(kind,id)
+ # The courier already departed before the real field operation. Its arrival
+ # now opens the frontline report, without reenacting departure afterwards.
+ if kind=="result" and beats.size()>3:
+  return beats.slice(3)
+ return beats
 
 func read_record(path: String,key: String) -> Dictionary:
  return super.read_record(path.replace("expedition_","chronicle_"),key.replace("qin.expedition.","qin.chronicle."))
@@ -70,6 +103,7 @@ func begin_prologue(replay: bool=false) -> void:
 
 func show_cinema(kind: String,page: int=0) -> void:
  if not is_instance_valid(cinema):return
+ if is_instance_valid(audience):audience.hide()
  if is_instance_valid(movie):movie.stop()
  if is_instance_valid(film_voice):film_voice.stop()
  voice.stop();directing=false;cinema_kind=kind;cinema_page=page;cinema_paused=false;cinema_age=0
@@ -123,6 +157,7 @@ func hide_cinema() -> void:
  if is_instance_valid(cinema):cinema.hide()
 
 func show_title() -> void:
+ if is_instance_valid(audience):audience.hide()
  if is_instance_valid(cinema):hide_cinema()
  super.show_title()
  if is_instance_valid(cinema):rebuild_title()
@@ -141,6 +176,7 @@ func render_map() -> void:
    if i==count:n.text="继续主线 · "+data["chapters"][i]["region"]
 
 func show_report() -> void:
+ if is_instance_valid(audience):audience.hide()
  super.show_report()
  if view.get("history",[]).is_empty():return
  var operation: String=view["history"][-1]["operation"]
@@ -152,10 +188,23 @@ func show_report() -> void:
 func show_exploration(place: String="") -> void:
  super.show_exploration(place)
  if not is_instance_valid(play_layer) or mode!="explore" or not modal.is_empty():return
+ var court: bool=place_id!="road"
+ if court:
+  stage_art.hide()
+  ensure_audience();audience.address("meng" if place_id=="grain" else {"west":"zhao","steppe":"steppe","markets":"merchant","monsoon":"meng","europe":"roman","americas":"navigator","paradox":"terminal"}.get(core.chapter()["id"],"zhao"))
+  for n in play_layer.get_children():
+   if n is TextureRect:n.hide()
+   if n is Line2D:n.hide()
+   if n is Label and n.position.y>105 and n.position.y<632:n.hide()
+  position_audience_interactions()
+ else:
+  stage_art.show()
+  if is_instance_valid(audience):audience.hide()
  if is_instance_valid(coach):coach.queue_free()
  if is_instance_valid(coach_action):coach_action.queue_free()
  stage_kicker.hide();stage_title.hide()
  for n in play_layer.get_children():
+  if court and n is Label and n.position.y==24:n.text=core.chapter()["time"]+" / 御前 · "+("蒙毅呈簿" if place_id=="grain" else core.chapter()["region"]+"奏对")
   if n is Label and n.text.replace("\u2060","")=="亲自看，亲自问，再让这道军令走通。":n.position.y=53;n.add_theme_font_size_override("font_size",22)
  var task:=guide_task()
  coach=text_at(play_layer,task["text"],Vector2(47,632),Vector2(945,53),20,GOLD)
@@ -165,6 +214,19 @@ func show_exploration(place: String="") -> void:
  if is_instance_valid(scene_hint):scene_hint.hide()
  for c in controls:
   if is_instance_valid(c) and c.get_meta("action_id","")=="exp_decree" and play_layer.is_ancestor_of(c):c.text="展诏 · 点将与盖玺 →"
+
+func position_audience_interactions() -> void:
+ var points: Array=[]
+ for location in chapter_play()["scenes"]:
+  if location["id"]==place_id:points=location["points"]
+ for i in range(points.size()):
+  var p: Dictionary=points[i]
+  var at:=Vector2(586+i*203,556)
+  if core.chapter()["id"]=="west":at={"talk":Vector2(1200,417),"scan":Vector2(1133,218),"board":Vector2(785,557),"grain":Vector2(1200,417),"receipt":Vector2(785,557),"sacks":Vector2(1100,570)}.get(p["id"],at)
+  for b in controls:
+   if is_instance_valid(b) and play_layer.is_ancestor_of(b) and b.get_meta("action_id","")=="hotspot:"+p["id"]:b.position=at-Vector2(25,25)
+  var label:=text_at(play_layer,p.get("short",p["label"].split(" · ")[0]),at+Vector2(-90,28),Vector2(180,28),17,GOLD)
+  label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;label.add_theme_color_override("font_outline_color",Color.BLACK);label.add_theme_constant_override("outline_size",4)
 
 func guide_task() -> Dictionary:
  var c:=core.chapter()
@@ -256,6 +318,7 @@ func show_dispatch_once() -> void:
  else:open_live_field()
 
 func open_live_field() -> void:
+ if is_instance_valid(audience):audience.hide()
  if is_instance_valid(movie):movie.stop()
  var m: ExpeditionMission=(core as LiveCampaignCore).field_mission()
  if m.state.is_empty():return
@@ -343,6 +406,10 @@ func score_context() -> String:
 
 func _process(delta: float) -> void:
  super._process(delta)
+ if is_instance_valid(audience):
+  audience.motion=not preference_panel.reduced_motion
+  audience.suspended=explicit_pause()
+  if not stage_group.visible or mode in ["mission","loadout"] or not cinema_kind.is_empty():audience.hide()
  if is_instance_valid(cinema) and cinema.visible:
   cinema.show();play_layer.hide();conversation.hide()
   film_voice.player.stream_paused=cinema_paused or muted

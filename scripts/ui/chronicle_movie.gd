@@ -42,8 +42,11 @@ func _process(delta: float) -> void:
  if timer<.15:return
  timer=0
  var r:=get_global_rect()
- var values: Dictionary={"clip":clip,"x":r.position.x,"y":r.position.y,"w":r.size.x,"h":r.size.y,"paused":is_paused}
- JavaScriptBridge.eval("""(function(c){let v=window.qinFilmVideo;if(!v||v.dataset.clip!==c.clip){if(v){v.pause();v.remove();}v=document.createElement('video');v.dataset.clip=c.clip;v.src=new URL('cinema/'+c.clip+'.mp4',location.href).href;v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;z-index:5;pointer-events:none;object-fit:contain;background:transparent';v.onerror=()=>{v.style.visibility='hidden'};document.body.appendChild(v);window.qinFilmVideo=v;v.play().catch(()=>{});}let canvas=document.getElementById('canvas');let b=canvas.getBoundingClientRect();let sx=b.width/canvas.width,sy=b.height/canvas.height;v.style.left=(b.left+c.x*sx)+'px';v.style.top=(b.top+c.y*sy)+'px';v.style.width=c.w*sx+'px';v.style.height=c.h*sy+'px';if(c.paused){v.pause()}else if(v.paused&&!v.ended){v.play().catch(()=>{})}window.qinFilm={clip:c.clip,time:v.currentTime,ready:v.readyState,paused:v.paused,ended:v.ended,error:!!v.error};})(%s)""" % JSON.stringify(values),true)
+ # Control coordinates belong to the logical Godot viewport, not the canvas's
+ # device-pixel backing store. Those differ on high-DPI and stretched windows.
+ var viewport_size:=get_viewport_rect().size
+ var values: Dictionary={"clip":clip,"x":r.position.x,"y":r.position.y,"w":r.size.x,"h":r.size.y,"vw":viewport_size.x,"vh":viewport_size.y,"paused":is_paused}
+ JavaScriptBridge.eval("""(function(c){let v=window.qinFilmVideo;if(!v||v.dataset.clip!==c.clip){if(v){v.pause();v.remove();}v=document.createElement('video');v.dataset.clip=c.clip;v.src=new URL('cinema/'+c.clip+'.mp4',location.href).href;v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;z-index:5;pointer-events:none;object-fit:contain;background:#081011';v.onerror=()=>{v.style.visibility='hidden'};document.body.appendChild(v);window.qinFilmVideo=v;v.play().catch(()=>{});}let canvas=document.getElementById('canvas');let b=canvas.getBoundingClientRect();let sx=b.width/c.vw,sy=b.height/c.vh;v.style.left=(b.left+c.x*sx)+'px';v.style.top=(b.top+c.y*sy)+'px';v.style.width=c.w*sx+'px';v.style.height=c.h*sy+'px';if(c.paused){v.pause()}else if(v.paused&&!v.ended){v.play().catch(()=>{})}window.qinFilm={clip:c.clip,time:v.currentTime,ready:v.readyState,paused:v.paused,ended:v.ended,error:!!v.error,logicalViewport:{w:c.vw,h:c.vh}};})(%s)""" % JSON.stringify(values),true)
  browser_active=true
 
 func _exit_tree() -> void:stop()

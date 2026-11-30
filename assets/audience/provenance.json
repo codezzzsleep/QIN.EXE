@@ -1,0 +1,160 @@
+{
+  "method": "Offline local foreground extraction with rembg u2net; original generated source portraits retained",
+  "new_paid_generation": false,
+  "sources": {
+    "zhao": {
+      "source": "res://assets/participation/zhao_boast.jpg",
+      "source_sha256": "ccdf053ee1fabf1683fbd13dc53473075190f482bf41672b948adaa02ee073f1",
+      "output": "assets/audience/zhao.png",
+      "output_sha256": "1811939ac35d2e630f648b211772130757baab6ec9bf2e78e087483ca9140422",
+      "source_bounds": [
+        303,
+        20,
+        995,
+        720
+      ],
+      "pixels": [
+        692,
+        700
+      ]
+    },
+    "zhao_exposed": {
+      "source": "res://assets/participation/zhao_exposed.jpg",
+      "source_sha256": "4d474eb41a18919ee87ab0a97316b1c88b5d855ae385c161e480ba93eadce208",
+      "output": "assets/audience/zhao_exposed.png",
+      "output_sha256": "ace831ce47c4a06a179e87d618ceed6c0ef89273645c078062b021e1e007054c",
+      "source_bounds": [
+        303,
+        21,
+        993,
+        720
+      ],
+      "pixels": [
+        690,
+        699
+      ]
+    },
+    "meng": {
+      "source": "res://assets/participation/meng_presents.jpg",
+      "source_sha256": "2a2d1ed587b679553ed21f02963d560a0999e8df51a88bd9d2eecdaabb46234e",
+      "output": "assets/audience/meng.png",
+      "output_sha256": "b1e3785e18ca88506a35d52240443a039bc7cdb5ca49474e573407edf3441de4",
+      "source_bounds": [
+        372,
+        0,
+        1215,
+        720
+      ],
+      "pixels": [
+        760,
+        649
+      ]
+    },
+    "emperor": {
+      "source": "res://assets/participation/emperor_question.jpg",
+      "source_sha256": "94210e3284ebf197008bab7906fa355d3db81d25d43ca2897db9071ba84d488d",
+      "output": "assets/audience/emperor.png",
+      "output_sha256": "f19779c63e67330552ea50244c76a5eeb6c9a4c39522046ab178f762ad7e8c67",
+      "source_bounds": [
+        309,
+        128,
+        936,
+        641
+      ],
+      "pixels": [
+        627,
+        513
+      ]
+    },
+    "steppe": {
+      "source": "res://assets/participation/steppe_reaction.jpg",
+      "source_sha256": "e9fd4ffbe2a6293bb050575ae9be55d9fcdbbb4333f14a3779df7cf03b98f681",
+      "output": "assets/audience/steppe.png",
+      "output_sha256": "80490981778b13bb03c35bfef1d968acf6cd456cd6e95c0fd78e8c72f2f39310",
+      "source_bounds": [
+        131,
+        0,
+        996,
+        720
+      ],
+      "pixels": [
+        760,
+        633
+      ]
+    },
+    "merchant": {
+      "source": "res://assets/participation/merchant_reaction.jpg",
+      "source_sha256": "c49326504ae76dff4ed029c7c8e075910f64daf1907391cd938efe160626b66c",
+      "output": "assets/audience/merchant.png",
+      "output_sha256": "52803dcf7215deb3ae8f032b1fa37dffae63e529b0643ffb1a201d789f5cd592",
+      "source_bounds": [
+        188,
+        46,
+        1017,
+        710
+      ],
+      "pixels": [
+        760,
+        609
+      ]
+    },
+    "roman": {
+      "source": "res://assets/participation/roman_reaction.jpg",
+      "source_sha256": "23612148e552849c955b51082d483f425960828cf4e726641bede4c1679dfb49",
+      "output": "assets/audience/roman.png",
+      "output_sha256": "d76ecdab364d8ef7be03343ed414f8a5a5b953dcd95552d8741455dabdd271a2",
+      "source_bounds": [
+        79,
+        38,
+        759,
+        720
+      ],
+      "pixels": [
+        680,
+        682
+      ]
+    },
+    "navigator": {
+      "source": "res://assets/participation/navigator_reaction.jpg",
+      "source_sha256": "2f7de6249e8164545ed516d6976a42b75a2b00ef84ed88b4be7e0ab3c3f21b86",
+      "output": "assets/audience/navigator.png",
+      "output_sha256": "f2c2e047e30312a943be43414d69588fea5844fa72e76cef5281ae5e9d2cff4e",
+      "source_bounds": [
+        214,
+        41,
+        806,
+        720
+      ],
+      "pixels": [
+        592,
+        679
+      ]
+    },
+    "yan": {
+      "source": "res://assets/cinematic/yan_gao.jpg",
+      "source_sha256": "b96ec597e6167cdfc4d11001229f534119751f6ac3bc5ffe721a531802bcf7fe",
+      "output": "assets/audience/yan.png",
+      "output_sha256": "144bad66839aceb1003454cc32e2e6653fb42aa1881b84c9e37b83a625ab124f",
+      "source_bounds": [
+        40,
+        50,
+        720,
+        1024
+      ],
+      "pixels": [
+        628,
+        900
+      ]
+    }
+  },
+  "desk_edge": {
+    "source": "res://assets/participation/proof_receipt.jpg",
+    "crop": [
+      0,
+      410,
+      1160,
+      512
+    ],
+    "source_sha256": "86e847e3660affced4b95936e33a63eb1488fdb87649451a22cd42c0a1f34be0"
+  }
+}
