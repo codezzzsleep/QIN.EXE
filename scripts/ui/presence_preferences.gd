@@ -82,11 +82,11 @@ func save() -> void:
 		if file:file.store_string(raw)
 
 func save_path() -> String:
-	if storage_namespace in ["participation","expedition"]:return "user://%s_presence_preferences.json" % storage_namespace
+	if storage_namespace in ["participation","expedition","transformation"]:return "user://%s_presence_preferences.json" % storage_namespace
 	return "user://seven_presence_preferences.json" if storage_namespace=="seven" else SAVE
 
 func storage_key() -> String:
-	if storage_namespace in ["participation","expedition"]:return "qin.%s.presence.preferences" % storage_namespace
+	if storage_namespace in ["participation","expedition","transformation"]:return "qin.%s.presence.preferences" % storage_namespace
 	return "qin.seven.presence.preferences" if storage_namespace=="seven" else STORAGE
 
 func _input(event: InputEvent) -> void:

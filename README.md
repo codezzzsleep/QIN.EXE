@@ -2,13 +2,13 @@
 
 > 望秦社 · 2026 开源游戏开发大赛（OSGJ） · 主题「守·望」
 
-这一轮从六国归一、2076接入和玉门断粮危机开始，提供有动画的操作演示、章间前因与实际操作指引。正式盖玺之后亲自执行调度，失败补给会消耗真实军粮，再接回前线回书和下一章。详见[军令的旅程](docs/LIVING_CHRONICLE.md)，此前[粮道与兵阵](docs/PHYSICAL_LOGISTICS.md)与[连续现场](docs/CONTINUOUS_SCENE.md)保留。
+当前探索版把七关做成不同的实际行动：运输、巡防、议价、治疫、结盟、航海和权限治理。未来视界只能分析已知输入；玩家需要查明现场、拖动人手部署，再推进时间，看到粮车、设施、签约和权限链的变化。已经建立的签收、商路与清水制度，会改变后关的可行办法。完整要求与实施对照见[整体体验计划](docs/IMPERIAL_TRANSFORMATION_PLAN.md)和[逐项对照](data/transformation_requirements.json)。
 
 你是拥有 2076 未来视界的秦始皇。亲自质询群臣、查验凭据、当堂拆穿谎言，再落玺让命令成为现场。
 
 七关故事按[七关策划大纲](docs/daqin_2076_game_design_outline.md)依次推进：西域与中亚 → 北方草原 → 西亚与北非 → 南亚与大洋 → 欧罗巴 → 美洲 → 悖论核心。通过一关，沙盘插上玄旗，下一块大陆才会开放。
 
-图片、人物配音和引擎镜头构成短剧演出，当前不生成或播放视频。沿用两首既有 Suno 配乐，音乐入口可单独试听与调整音量；浏览器长配乐由媒体流播放，避免连续切场重复复制整首音频。
+完整朝堂镜头、人物配音、已生成短片与实际3D沙盘共同呈现；不是把半身照片拼进桌面。服饰和跨时代人物属于原作者的架空历史，不宣称严格重演史实。沿用两首既有 Suno 配乐，音乐入口可单独试听与调整音量；浏览器长配乐由媒体流播放，避免连续切场重复复制整首音频。
 
 ## 怎么玩
 
@@ -16,25 +16,27 @@
 2. 点击追问或按 `/` 亲自问话；人物呈上凭据后，必须亲自展开、确认，才算实际查明。每关可使用一次 2076 视界。
 3. 证据足够时举证对质。继续查证，或请合适的随行名臣助攻，解锁金色破局诏令。
 4. 展诏比较四条道路，先检视，再按住御玺约 0.9 秒颁布。短按、松开或失焦会取消，刷新不会替你下令。
-5. 看过战果再回沙盘。前五关各有两轮招贤问答；第二关起可带一位已入幕名臣。条件满足时，蓬莱、大泽乡与南极插曲会在沙盘显现。
+5. 颁诏后进入真实执行现场：点地点观察，将工匠、护卫或使者拖到地点，也可点击部署；用“部署细节”调整合同、载重等条件。2076可比较部署，但不代替执行。
+6. 开始行动并推进时间。巡防、治疫、航海可保留损失调整下一段部署；失利后补救消耗60石。只有真正成功才可带回新能力，终局必须验证撤回链。
+7. 回天下后继续远征或招贤。前五关各有两轮招贤问答；第二关起可带一位已入幕名臣。条件满足时，蓬莱、大泽乡与南极插曲会在沙盘显现。
 
 最终按真实选择与阵容结算五种终局，并揭示此前隐藏的民心曲线、命令记录和角色列传。完整实现与边界见[七关玩法说明](docs/SEVEN_CAMPAIGN.md)。3–5 分钟每关、招贤 1.5–2 分钟仍是待真人验证的目标，不由自动化操作推定。
 
 ## 浏览器与 Windows
 
-两端共用 `scenes/living_chronicle.tscn`、剧情数据与固定素材。浏览器用于方便试玩；Windows 发行包解压后双击 `QIN2076.exe`，无需安装 Godot 或 Python。`F11` 切换全屏，`Esc` 收起面板或暂停，音乐与演出偏好在设置中调整。
+两端共用 `scenes/imperial_transformation.tscn`、剧情数据与固定素材。浏览器用于方便试玩；Windows 发行包解压后双击 `QIN2076.exe`，无需安装 Godot 或 Python。`F11` 切换全屏，`Esc` 收起面板或暂停，音乐与演出偏好在设置中调整。
 
 固定流程、选项和随包配音可离线游玩。自由问答由 MiniMax 扮演当前人物，网络失败时明确提示并保留本地选项；AI 不执行诏令、不生成证据。密钥只在服务端。Windows 默认关闭联网问答，可在设置中开启。七关进度、音量和演出偏好独立保存；两端各保存在本机，不自动同步。
 
 开发环境使用 Godot **4.5.1**，打开 `project.godot` 按 `F5`。Windows 源码运行可双击 `run_game.cmd` 并配置 Godot。导出匹配的两端发行包：
 
 ```bash
-python3 tools/build_release.py --output export/expedition-preview --label expedition-preview
+python3 tools/build_release.py --output export/transformation-preview --label transformation-preview
 ```
 
 发行工具要求工作区干净，会记录源码提交、引擎版本、文件指纹与 Windows ZIP 校验。构建成功不代替目标平台体验验收。
 
-原亲征入口保留在 `scenes/imperial_expedition.tscn`，御前回声入口保留在 `scenes/imperial_participation.tscn`，原七关入口保留在 `scenes/seven_campaign.tscn`。用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
+此前军令的旅程保留在 `scenes/living_chronicle.tscn`。原亲征入口保留在 `scenes/imperial_expedition.tscn`，御前回声入口保留在 `scenes/imperial_participation.tscn`，原七关入口保留在 `scenes/seven_campaign.tscn`。用户认可的 V1 保留在 `v1.0.0`。此前四幕演出、军粮首章和卡牌场景仍保留在 `scenes/court_presence.tscn`、`scenes/imperial_chapter.tscn`、`scenes/main.tscn`，不作为新七关主线的完成证据；旧版本存档不迁入七关进度。
 
 Windows 桌面版默认离线，固定剧情配音和两首音乐已随包提供。可在“游玩设置”开启 AI 人物问答，使用现有游戏服务处理自由问话与新增回复配音；无网络或服务超时时回退本地回复，仍可完成剧情。客户端不需要填写模型密钥。`F11` 可切换全屏。
 
@@ -67,6 +69,8 @@ Web 版已打包 Noto 中文与符号字体，来源和 OFL 许可证见 [assets
 ## 行为验收
 
 ```bash
+godot --headless --path . -s res://tests/run_transformation_tests.gd
+godot --headless --path . -s res://tests/run_transformation_ui_tests.gd
 godot --headless --path . -s res://tests/run_seven_campaign_tests.gd
 godot --headless --path . -s res://tests/run_seven_ui_tests.gd
 python3 -m unittest discover -s tests -p test_seven_dialogue.py

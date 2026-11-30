@@ -114,12 +114,12 @@ func write_settings() -> void:
 	if file:file.store_string(raw)
 
 func settings_path() -> String:
-	if settings_namespace in ["participation","expedition"]:return "user://%s_audio_settings_v1.json" % settings_namespace
+	if settings_namespace in ["participation","expedition","transformation"]:return "user://%s_audio_settings_v1.json" % settings_namespace
 	if settings_namespace=="seven":return "user://seven_audio_settings_v1.json"
 	return "user://agency_audio_settings_v1.json" if settings_namespace=="agency" else SETTINGS_PATH
 
 func settings_storage() -> String:
-	if settings_namespace in ["participation","expedition"]:return "qin.%s.audio.v1" % settings_namespace
+	if settings_namespace in ["participation","expedition","transformation"]:return "qin.%s.audio.v1" % settings_namespace
 	if settings_namespace=="seven":return "qin.seven.audio.v1"
 	return "qin.agency.audio.v1" if settings_namespace=="agency" else SETTINGS_STORAGE
 

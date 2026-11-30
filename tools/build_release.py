@@ -62,6 +62,8 @@ def build(output: Path, label: str, godot: str) -> dict:
         'F11 切换全屏，Esc 关闭当前面板或暂停。固定剧情、已生成配音与音乐随包提供；少量无配音台词仍有完整字幕。\n'
         '“游玩设置”可开启 AI 人物问答；默认离线，不需要填写任何密钥。联机时问题、当前台词与已查明凭据发到游戏服务，网络不可用仍可按原选项继续。\n'
         '在人物说话时按 / 可以亲自问话；检视诏令后持续按住御玺才正式下令。\n'
+        '颁诏后点现场查明条件，把工匠、护卫或使者拖到地点，开始行动后推进时间看结果。\n'
+        '巡防、治疫、航海和权限运行中可保留进度调整部署；执行失利后可用60石征发补救。\n'
         '存档、音量与演出偏好保存在本机 Godot 用户目录，删除此免安装目录不会删除进度。\n'
         '探索版与版本一使用不同的存档键；浏览器与 Windows 各保存各的进度。\n\n'
         f'源码提交：{head}\n构建引擎：Godot {version}\n'
@@ -75,7 +77,8 @@ def build(output: Path, label: str, godot: str) -> dict:
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
             'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
             'entry_scene': re.search(r'^run/main_scene="res://([^"]+)"', (ROOT / 'project.godot').read_text(), re.M)[1],
-            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json',
+            'presentation_source': ('data/transformation_requirements.json' if 'imperial_transformation' in (ROOT / 'project.godot').read_text() else 'data/participation_direction.json'),
+            'gameplay_source': ('scripts/core/transformation_operation.gd' if 'imperial_transformation' in (ROOT / 'project.godot').read_text() else 'data/expedition_play.json'),
             'runtime_video_generation': False,
             'prerecorded_video_source': 'assets/chronicle/video-provenance.json'}
     for folder in (web, windows):

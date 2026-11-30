@@ -1,0 +1,58 @@
+{
+  "provider": "MiniMax-H3-Image via user-authorized MiniMax API",
+  "style": "Complete single-frame Qin military audience; no cutout collage",
+  "accepted": [
+    "court_authority",
+    "steppe",
+    "markets",
+    "monsoon_tools",
+    "europe",
+    "americas",
+    "paradox"
+  ],
+  "rejected_or_revised": [
+    "court (emperor lowered head and loose supporting expression)",
+    "monsoon: modern toolbox replaced; generated revision also changed which character carries basket"
+  ],
+  "court": {
+    "source_sha256": "90c193670c33f9f5dc2c515d192d5a8ded63647def4f6a1facf579fd014d0955",
+    "prompt": "编辑这张完整历史电影场景，严格保持同一秦帝、同一将领与文臣身份、秦代黑色冕服、青铜灯、咸阳宫的构图与整体摄影质感。重点修正人物的权力关系：左侧秦始皇挺直脊背、肩颈舒展、下巴水平抬起，视线稳定直望将领，嘴唇闭合，绝不低头缩肩，神情冷静威严，正在等待下属把事实交代清楚，不皱眉诉苦，不委屈，不笑，不狰狞怒吼。中央将领抬起一点头面对皇帝，紧绷不安、严肃，不笑；后方年长文臣闭嘴肃立，目光专注，不能张嘴呆笑。镜头从略低于皇帝肩部的后侧拍，皇帝肩背形成稳定垂直线，和将领相隔真实的殿中距离，所有人物仍处在同一连续空间，不要抠图、不要放大半身头像。皇帝的衣袍和将领的双手自然，完整电影镜头，16:9。照明仍克制暖灯与暗青环境，不加UI、文字、字幕、现代物件。保持画面下方有字幕空间。",
+    "output": "res://assets/transformation/court.jpg",
+    "review_scope": "One still image: lifted level chin and focused posture, serious officials; motion and subjective immersion pending"
+  },
+  "regional": {
+    "steppe": {
+      "sha256": "c3d9b9f5eb8e15974574806fc33b49dc38ea5d22415dbf3701d12737fc1e4e99",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：草原部族归附代表，四十岁蒙古/中亚男性，粗织深色骑装，克制防备、眉目严肃，双手呈上卷起的皮质烽号记录；不是野蛮怪人，没有嬉笑。秦军护卫在远处肃立，不侵犯私人空间。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness."
+    },
+    "markets": {
+      "sha256": "d97540fc723bd1835a53e9abd812169d04f634e2571b6f66aa9a2b065119bace",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：安息商帮领袖，五十岁中东男性，深蓝与暗褐织物外衣，短整胡须，成熟审慎、目光直接，双手握木盒中的算盘式计数石和货契，展示他也有运输风险，不能嬉笑谄媚。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness."
+    },
+    "monsoon": {
+      "sha256": "09cf9fcc2ae1aa2ed98b3eb0ac350b5f94c3ee947adf010bed988fda8b39a1d6",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：年长秦廷文臣向帝王呈上密封陶制水样与简牍，神色严肃有担当，秦军医官站在后方，桌边只有少量陶罐与洁布，不出现现代玻璃试管、现代医生或死人。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness.",
+      "revision_prompt": "精准修正参考图中唯一一处道具：后方医官手里的现代硬壳工具箱，改成秦代无盖竹编药篮，内有折叠的粗麻洁布、草药束和两只小陶罐。手提竹篮提梁，手指自然，不要金属搭扣、塑料、皮质医生箱。前景同一秦始皇、同一黑色冕服与红领、挺拔平视的权威姿态、老臣双手托陶制水样、宫柱灯光、透视和完整16:9构图全保持不变。不加人物，不改变脸，不嬉笑，不加文字或字幕。",
+      "actual_revision": "Old minister now carries open bamboo medicine basket; attendant empty-handed. Whole scene visually accepted; not a precise-only edit."
+    },
+    "europe": {
+      "sha256": "4257212bc4e9235078764b1e542eb720646fcf251092ef160af8d9e413e40a02",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：罗马使节，五十岁地中海男性，暗红边米灰披袍，短发，审视而自持、没有夸张轻蔑笑，手持封蜡书信，背后仅一名文书随员，和帝王平静对峙，双方空间尺度合理。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness.",
+      "limitation": "Wax-seal letter and robe read as general European period drama rather than strictly simultaneous Republican Rome."
+    },
+    "americas": {
+      "sha256": "68b2bb1c0a59927b44ec06187b45c72ae9ff8a8b1f4de9a85ed873ecbbf71907",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：四十岁秦军远洋校尉，玄色简洁军服与皮革肩甲，有风霜、严肃警觉，呈上卷起的星图与一只古代木船模型，双手自然，不能出现现代海军服、望远镜、蒸汽船。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness."
+    },
+    "paradox": {
+      "sha256": "6b5c308961fada688c1d855f54256676fb60329f603662d8951fdf8fd2454063",
+      "prompt": "完整秦廷历史电影镜头，严格保持参考中的皇帝同一人物、黑色冕服、水平下巴、挺直肩颈与冷静权威的侧后身姿，仍在左前景。保持同一殿堂透视、青铜灯、暗红漆柱、下方字幕空间，不抠贴头像、不加示意桌。只替换中景对面的当事人与其携带实物：殿中没有年轻将领，正中放一座古代青铜台，台上出现克制的淡青光环与无文字的权限连接光线；三名年长秦臣站在侧后方具名候命，帝王仍挺直，面对需要决定的执行权，不能出现人形机器人、未来都市、屏幕大字。。写实电影摄影，一体的光线与材质，同一帝王身份。没有黄色龙袍、清宫辫子、无意义笑脸、现代明星脸、卡通、血腥、字幕、图标、水印。画幅16:9。",
+      "review": "Full still examined for identity, composition, faces and hands; accepted for alternate-history drama. Does not prove strict period artifacts or animated correctness."
+    }
+  }
+}

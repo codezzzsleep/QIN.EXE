@@ -5,250 +5,419 @@
     {
       "id": "W01",
       "requirement": "古代人物与秦帝国已有能力可信",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "W02",
       "requirement": "AI输入来源与未知可见",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "W03",
       "requirement": "知识必须经人手/资源/时间变成实物",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "W04",
       "requirement": "局部扫描不直接判罪或结算",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "W05",
       "requirement": "大纲保留且架空/历史区分",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "W06",
       "requirement": "委托便利与控制权均实际发生",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P01",
       "requirement": "身份/危机/当前目标在首次操作前明确",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_ui_tests.gd: 14 assertions; demo, opening recovery, seal, actual operation models and camp"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P02",
       "requirement": "提示问题不代给答案",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P03",
       "requirement": "操作直接改变同一现场",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_ui_tests.gd: 14 assertions; demo, opening recovery, seal, actual operation models and camp"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P04",
       "requirement": "每关真实失败与恢复",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P05",
       "requirement": "不同可行策略有不同结果",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P06",
       "requirement": "已建能力跨关继承",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P07",
       "requirement": "七关规则不同且可实际操作",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P08",
       "requirement": "自由输入/质询/金令仍可达",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_ui_tests.gd: 14 assertions; demo, opening recovery, seal, actual operation models and camp"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P09",
       "requirement": "五名臣/三插曲/五终局仍可达",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "P10",
       "requirement": "只有实际行动能完成关卡",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "S01",
       "requirement": "费用/奖励/权限一次结算",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "S02",
       "requirement": "刷新重放恢复实际世界",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "S03",
       "requirement": "旧存档/V1保留",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "S04",
       "requirement": "模型回复不能改世界状态",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_tests.gd: 114 assertions; distinct strategies, actual failures, five authored endings, costs, replay, rights"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "V01",
       "requirement": "嬴政及臣子表情符合场景目的",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "assets/transformation/provenance.json",
+        "scripts/ui/imperial_transformation.gd"
+      ],
+      "verification": [
+        "Seven full-frame stills examined for faces, hands, posture and composition; monsoon revision and European period-detail limitations retained"
+      ],
+      "remaining": "Animation and final exported layout pending; strict historical costume/artifact accuracy is not established."
     },
     {
       "id": "V02",
       "requirement": "服饰/光线/人物一致，无清宫混搭",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "assets/transformation/provenance.json",
+        "scripts/ui/imperial_transformation.gd"
+      ],
+      "verification": [
+        "Seven full-frame stills examined for faces, hands, posture and composition; monsoon revision and European period-detail limitations retained"
+      ],
+      "remaining": "Animation and final exported layout pending; strict historical costume/artifact accuracy is not established."
     },
     {
       "id": "V03",
       "requirement": "完整镜头构图，无抠图+示意桌拼贴",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "assets/transformation/provenance.json",
+        "scripts/ui/imperial_transformation.gd"
+      ],
+      "verification": [
+        "Seven full-frame stills examined for faces, hands, posture and composition; monsoon revision and European period-detail limitations retained"
+      ],
+      "remaining": "Animation and final exported layout pending; strict historical costume/artifact accuracy is not established."
     },
     {
       "id": "V04",
       "requirement": "可操作3D设施/路线/资源可见",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "V05",
       "requirement": "影片布局适配DPR与窗口",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "A01",
       "requirement": "人物配音/配乐实际输出且读书连续",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_ui_tests.gd: 14 assertions; demo, opening recovery, seal, actual operation models and camp"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "A02",
       "requirement": "暂停/跳过/设置无状态副作用",
-      "status": "planned",
-      "implementation": [],
-      "verification": [],
-      "remaining": ""
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
+      "verification": [
+        "tests/run_transformation_ui_tests.gd: 14 assertions; demo, opening recovery, seal, actual operation models and camp"
+      ],
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "D01",
       "requirement": "实际Web逐关成功/失败/替代策略",
       "status": "planned",
-      "implementation": [],
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "D02",
       "requirement": "同源Windows实际EXE输入/保存/音画",
       "status": "planned",
-      "implementation": [],
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "D03",
       "requirement": "实际截图/片段逐场审看",
       "status": "planned",
-      "implementation": [],
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     },
     {
       "id": "D04",
       "requirement": "计划差距保持真实未完成",
-      "status": "planned",
-      "implementation": [],
+      "status": "implemented_pending",
+      "implementation": [
+        "scripts/ui/imperial_transformation.gd",
+        "scripts/core/transformation_operation.gd",
+        "scripts/core/transformation_campaign.gd"
+      ],
       "verification": [],
-      "remaining": ""
+      "remaining": "Exported Web/Windows and final scene/recording verification pending. Technical checks do not establish player enjoyment."
     }
-  ]
+  ],
+  "status_values": {
+    "planned": "计划",
+    "implemented_pending": "实现待验",
+    "passed": "验收通过",
+    "failed": "不通过"
+  }
 }
