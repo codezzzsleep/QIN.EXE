@@ -143,7 +143,8 @@ func _process(delta: float) -> void:
 		_pan += direction * delta * 7.0
 		_pan.x = clampf(_pan.x, -7.0, 7.0)
 		_pan.z = clampf(_pan.z, -5.0, 5.0)
-		_terrain.camera.position = Vector3(1.8, 18.2, 17.0) + _pan
+		if direction != Vector3.ZERO:
+			_terrain.camera.position = Vector3(1.8, 18.2, 17.0) + _pan
 	if _terrain_kind == "camp" and _snap.get("phase") == "camp" and is_instance_valid(_convoys):
 		_convoys.sync(core.logistics.shipments, core.economy.facilities)
 	if _notice_timer > 0:
@@ -296,6 +297,8 @@ func _show_field(kind: String, height: float) -> void:
 		_zoom = 23.9
 		_field = SubViewportContainer.new()
 		_field.stretch = true
+		if kind == "battle":
+			_field.stretch_shrink = 2
 		_field.gui_input.connect(func(event):
 			if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				_zoom = clampf(_zoom + (-1.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.5), 15, 35)
