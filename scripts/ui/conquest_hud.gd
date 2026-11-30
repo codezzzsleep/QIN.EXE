@@ -158,6 +158,7 @@ func _ready() -> void:
 
 	## Start title
 	_on_state_changed(core.snapshot())
+	DisplayServer.window_set_title("大秦：2076 · 征讨世界")
 
 func _process(delta: float) -> void:
 	if _web_check:
@@ -473,7 +474,8 @@ func _refresh() -> void:
 	_stage.hide()
 	var left := _left.get_parent() as ScrollContainer
 	var right := _right.get_parent() as ScrollContainer
-	left.custom_minimum_size.x = 322 if phase == "title" else 265
+	left.custom_minimum_size.x = 198 if phase == "battle" else (322 if phase == "title" else 265)
+	right.custom_minimum_size.x = 208 if phase == "battle" else 272
 	left.visible = true
 	right.visible = true
 	_battle_labels.clear()
