@@ -28,7 +28,7 @@ func run():
   var end:=op.state.duplicate(true);check(not op.action("advance")and op.state==end,id+": completed outcome is not processed again")
   var alternate:=TransformationOperation.new();alternate.start(id,all_caps,"delegate"if id=="paradox"else"steady");execute(alternate,ALT[id]);check(alternate.state["status"]=="won",id+": second actual strategy can succeed")
   check(alternate.state!=op.state,id+": another strategy leaves a different material or institutional record")
-  var bad:=TransformationOperation.new();bad.start(id,{} if id in ["paradox","americas"]else all_caps);execute(bad,BAD[id]);check(bad.state["status"]=="failed",id+": materially bad strategy fails instead of silently completing")
+  var bad:=TransformationOperation.new();bad.start(id,{} if id=="paradox"else all_caps);execute(bad,BAD[id]);check(bad.state["status"]=="failed",id+": materially bad strategy fails instead of silently completing")
   var forged:=op.export_save();forged["commands"].append({"id":"win","value":"all"});check(not TransformationOperation.new().restore(forged),id+": cannot invent a victory command")
  var rich:=TransformationOperation.new();rich.start("americas",all_caps);var poor:=TransformationOperation.new();poor.start("americas",{})
  check(rich.state["water"]>poor.state["water"],"clean-water institutions persist into actual ship endurance")
@@ -63,7 +63,7 @@ func run():
    if full.operation().state["status"]!="running":break
    full.act("recall"if full.operation().state.get("await_recall",false)else"advance")
   check(full.operation().state["status"]=="won","earned seven-region transformation: "+region)
-  var recovered:=TransformationCampaign.new();check(recovered.restore(data,full.export_save()),"canonical and operational full-run restoration: "+region)
+  var recovered:=TransformationCampaign.new();check(recovered.restore(data,JSON.parse_string(JSON.stringify(full.export_save()))),"canonical and operational JSON/disk full-run restoration: "+region)
   full.return_to_map()
  check(full.state["phase"]=="ending"and full.state["completed"].size()==7,"distinct operations reach the original ordered ending")
  # Final sovereignty must match the actual order and require a tested stop chain.
@@ -86,7 +86,7 @@ func run():
   var campaign:=campaign_route(data,final_id)
   var expected: String={"steady":"guardian","iron":"tyrant","delegate":"machine","gold":"watcher"}[final_id]
   check(campaign.state["phase"]=="ending"and campaign.state["ending"]["code"]==expected,"material seven-region route reaches authored ending "+expected)
-  check(TransformationCampaign.new().restore(data,campaign.export_save()),"material and authored ending both restore: "+expected)
+  check(TransformationCampaign.new().restore(data,JSON.parse_string(JSON.stringify(campaign.export_save()))),"material and authored ending both restore through JSON: "+expected)
  var uprising:=campaign_route(data,"uprising")
  check(uprising.state["ending"].get("code","")=="uprising"and uprising.world_record().size()==4,"failed Daze interlude retains four completed real operations before imperial collapse")
  print("Imperial transformation acceptance: %d passed, %d failed"%[passed,failed]);quit(0 if failed==0 else 1)

@@ -13,6 +13,9 @@ const EXECUTORS={"west":"蒙毅 · 粮队与工匠","steppe":"乌勒与边军校
 
 func start(region: String,inherited: Dictionary={},choice: String="steady") -> void:
  kind=region;capabilities=inherited.duplicate(true);stance=choice;commands=[]
+ # JSON stores numbers as floats; capability identity must survive a real disk round trip.
+ for value in capabilities.values():
+  if value is Dictionary and value.has("quality"):value["quality"]=int(value["quality"])
  state={"kind":kind,"turn":0,"status":"planning","inspected":[],"forecast":false,"plan":{},"log":[],"events":[],"reason":"","quality":0,"capability":"","delivered":0,"people":100,"changes":{},"permission":choice=="delegate","expense":0,"seed":731}
  match kind:
   "west":state.merge({"grain":300,"workers":2,"route":"bridge","bridge":0,"escort":false,"contract":false,"progress":0,"convoys":3})
@@ -221,7 +224,7 @@ func tick_americas() -> void:
  state["water"]-=consumption
  var speed:=2 if state["course"]=="trade_wind"else 1
  if state["sail"]=="heavy" and state["leg"]in[2,4]:
-  state["cargo"]-=30;state["people"]-=10;note("风带中的高载重令船体吃浪，后舱损失30份货物。")
+  state["cargo"]-=50;state["people"]-=10;note("高载重船在风浪段吃水过深，后舱损失50份货物。")
  if state["stop"] and state["leg"]==2:
   state["water"]+=5+(3 if capabilities.has("trade_network")else 0);note("船队在补给岛停靠，前关的商约开始为远航供水。")
  else:state["position"]+=speed

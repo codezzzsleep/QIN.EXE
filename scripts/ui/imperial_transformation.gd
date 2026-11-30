@@ -17,11 +17,14 @@ var latest_notice:=""
 var selected_tool:=""
 var dragging_tool:=false
 var tool_label: Label
+var court_movie: ChronicleMovie
+var court_movie_region:=""
 var video: ChronicleMovie
 var site_buttons: Dictionary={}
 var opening_page:=0
 var scene_picture: TextureRect
 var world_origin:=Vector2.ZERO
+var last_large_subtitles:=false
 const WORLD_RECT:=Rect2(24,222,988,446)
 const COURT_ART:="res://assets/transformation/court.jpg"
 const CAP_NAMES={"verified_supply":"可信签收网","cavalry":"归附骑兵","patrol_network":"边地巡防","trade_network":"互市航运网","clean_water":"清水转运制","civil_review":"具名地方复核","ocean_network":"跨洋补给网","human_governance":"人类守望链","machine_governance":"终端执行网"}
@@ -87,7 +90,7 @@ func header(kicker: String,title: String) -> void:
  button(shell,"home","御座",Vector2(1057,26),Vector2(80,39),show_title)
  button(shell,"music","音乐",Vector2(1145,26),Vector2(80,39),open_music)
  button(shell,"pause","继续"if paused else"暂停",Vector2(1233,26),Vector2(80,39),toggle_pause)
- button(shell,"preferences","设置",Vector2(1320,26),Vector2(88,39),open_preferences)
+ button(shell,"preferences","设置",Vector2(1320,26),Vector2(88,39),open_settings)
 func paragraph(text: String,at: Vector2,size_value: Vector2,font_size: int=22,color: Color=TEXT) -> Label:
  var label:=text_at(shell,text,at,size_value,font_size,color);label.size=size_value;label.clip_text=true;return label
 
@@ -190,21 +193,26 @@ func show_capabilities() -> void:
 
 func show_court() -> void:
  mode="court";clear_shell();var chapter:=core.chapter();var phase: String=view["phase"]
- scene_picture=image_at(shell,current_court(),Vector2(0,100),Vector2(1010,568))
- scene_picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ if not is_instance_valid(court_movie):
+  court_movie=ChronicleMovie.new();court_movie.position=Vector2(0,100);court_movie.size=Vector2(1010,568);court_movie.z_index=7;canvas.add_child(court_movie)
+ court_movie.show()
+ var clip: String="court_"+chapter["id"]
+ if not FileAccess.file_exists("res://assets/chronicle/"+clip+".ogv"):clip=""
+ if court_movie_region!=chapter["id"] or court_movie.clip.is_empty() and not clip.is_empty():
+  court_movie_region=chapter["id"];court_movie.open(clip,current_court())
  panel_at(shell,Vector2.ZERO,Vector2(1440,100),Color("#0b161a"))
  paragraph(chapter["time"]+" / "+chapter["region"],Vector2(28,15),Vector2(1030,25),16,JADE)
  paragraph(TransformationOperation.TITLES[chapter["id"]],Vector2(26,48),Vector2(1040,49),29,GOLD)
  for i in range(3):
-  button(shell,["home","music","preferences"][i],["御座","音乐","设置"][i],Vector2(1120+i*100,27),Vector2(90,39),[show_title,open_music,open_preferences][i])
+  button(shell,["home","music","preferences"][i],["御座","音乐","设置"][i],Vector2(1120+i*100,27),Vector2(90,39),[show_title,open_music,open_settings][i])
  panel_at(shell,Vector2(1010,100),Vector2(430,575),Color("#101e22"))
  paragraph("朕要改变的事",Vector2(1040,120),Vector2(365,28),17,GOLD)
  paragraph(OP_GOALS[chapter["id"]],Vector2(1040,158),Vector2(365,76),21,JADE)
- panel_at(shell,Vector2(24,529),Vector2(963,139),Color(.025,.045,.05,.96))
+ panel_at(shell,Vector2(27,675),Vector2(1386,62),Color(.025,.045,.05,.96))
  var line: Dictionary=view["dialogue"][-1]if not view["dialogue"].is_empty()else chapter["opening"]
- paragraph(data["characters"].get(line["actor"],{}).get("name",line["actor"]),Vector2(43,539),Vector2(912,28),19,GOLD)
- var speech:=ScrollContainer.new();speech.position=Vector2(43,578);speech.size=Vector2(921,79);speech.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;shell.add_child(speech)
- var spoken:=text_at(speech,line["text"],Vector2.ZERO,Vector2(895,0),21);spoken.custom_minimum_size.x=895
+ paragraph(data["characters"].get(line["actor"],{}).get("name",line["actor"]),Vector2(43,686),Vector2(155,28),19,GOLD)
+ var speech:=ScrollContainer.new();speech.position=Vector2(208,681);speech.size=Vector2(1180,49);speech.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;shell.add_child(speech)
+ var spoken:=text_at(speech,line["text"],Vector2.ZERO,Vector2(1150,0),25 if preference_panel.large_subtitles else 20);spoken.custom_minimum_size.x=1150
  play_line(line)
  if phase in ["intro","reversal"]:
   paragraph("先听清奏报。
@@ -212,7 +220,7 @@ func show_court() -> void:
 颁诏后，还须组织人手亲自兑现。",Vector2(1040,286),Vector2(365,163),22)
   button(shell,"continue_court","开始御前质询 →"if phase=="intro"else"继续追问与决断 →",Vector2(1036,547),Vector2(374,67),func():if phase=="intro":perform(core.finish_intro())
   else:perform(core.finish_reversal()),true)
-  button(shell,"demo","重看如何亲手改变现场",Vector2(27,718),Vector2(1382,61),show_demo)
+  button(shell,"demo","重看如何亲手改变现场",Vector2(27,750),Vector2(1382,48),show_demo)
   return
  for i in range(chapter["questions"].size()):
   var q: Dictionary=chapter["questions"][i];var qid: String=q["id"]
@@ -227,17 +235,31 @@ func show_court() -> void:
  if not unread.is_empty():paragraph("呈到你面前的原件",Vector2(1040,453),Vector2(365,27),17,GOLD)
  for i in range(mini(unread.size(),3)):
   var id: String=unread[i];var b:=button(shell,"proof:"+id,"展开 · "+chapter["evidence"][id]["title"],Vector2(1036,490+i*51),Vector2(374,44),func():open_proof(id),true);b.add_theme_font_size_override("font_size",16)
- button(shell,"words","亲自开口",Vector2(26,725),Vector2(163,54),open_words)
- button(shell,"scan","2076视界",Vector2(201,725),Vector2(163,54),func():perform(core.scan(int(view["revision"])))).disabled=view["scans"].has(chapter["id"])
- button(shell,"evidence","原件与举证",Vector2(376,725),Vector2(185,54),open_evidence)
- button(shell,"confront","当面质询",Vector2(573,725),Vector2(185,54),func():perform(core.confront(int(view["revision"]),"firm"))).disabled=not core.can_confront()
- button(shell,"companion","名臣进言",Vector2(770,725),Vector2(163,54),func():perform(core.consult_companion(int(view["revision"])))).disabled=view["companion"].is_empty()or view["companion_used"]
- button(shell,"decree","展诏 · 选择要兑现的办法 →",Vector2(945,719),Vector2(466,65),open_decree,true)
- if chapter["id"]=="paradox":button(shell,"council","听在场名臣议权",Vector2(1036,641),Vector2(374,39),open_council)
+ button(shell,"words","亲自开口",Vector2(26,750),Vector2(163,48),open_words)
+ button(shell,"scan","2076视界",Vector2(201,750),Vector2(163,48),func():perform(core.scan(int(view["revision"])))).disabled=view["scans"].has(chapter["id"])
+ button(shell,"evidence","原件与举证",Vector2(376,750),Vector2(185,48),open_evidence)
+ button(shell,"confront","当面质询",Vector2(573,750),Vector2(185,48),func():perform(core.confront(int(view["revision"]),"firm"))).disabled=not core.can_confront()
+ button(shell,"companion","名臣进言",Vector2(770,750),Vector2(163,48),func():perform(core.consult_companion(int(view["revision"])))).disabled=view["companion"].is_empty()or view["companion_used"]
+ button(shell,"decree","展诏 · 选择要兑现的办法 →",Vector2(945,750),Vector2(466,48),open_decree,true)
+ if chapter["id"]=="paradox":button(shell,"council","听在场名臣议权",Vector2(1036,638),Vector2(374,33),open_council)
 
 func play_line(line: Dictionary) -> void:
  var signature: String=line["actor"]+"|"+line["text"]
  if signature!=line_signature:line_signature=signature;voice.say(line["actor"],line["text"])
+func open_words() -> void:
+ super.open_words()
+ var draft:=read_record("user://transformation_words_v1.json","qin.transformation.words.v1")
+ if draft.get("run","")==view.get("run","") and int(draft.get("chapter",-1))==int(view["chapter"]):free_words.text=str(draft.get("text",""))
+ free_words.text_changed.connect(func(text: String):write_record("user://transformation_words_v1.json","qin.transformation.words.v1",{"run":view["run"],"chapter":view["chapter"],"text":text}))
+func submit_words() -> void:
+ if free_words.text.strip_edges().is_empty():return
+ write_record("user://transformation_words_v1.json","qin.transformation.words.v1",{})
+ super.submit_words()
+func apply_preferences() -> void:
+ super.apply_preferences()
+ if is_instance_valid(shell) and last_large_subtitles!=preference_panel.large_subtitles:
+  last_large_subtitles=preference_panel.large_subtitles
+  if not view.is_empty():render()
 func open_proof(id: String) -> void:
  modal_payload=id;show_modal("proof");var proof: Dictionary=core.chapter()["evidence"][id]
  panel_at(modal_panel,Vector2(115,145),Vector2(1210,536),Color("#d5c19b"))
@@ -357,7 +379,8 @@ func update_targets() -> void:
   var b: Button=site_buttons[id]
   if not is_instance_valid(b):continue
   var p: Vector2=board.camera.unproject_position(board.sites[id]+Vector3(0,2.0,0))
-  b.position=WORLD_RECT.position+p-Vector2(b.size.x/2,17)
+  var offset: Vector2={"bridge":Vector2(-153,-25),"camp":Vector2(30,-47),"ridge":Vector2(-190,-40),"north":Vector2(-90,-47),"east":Vector2(-90,-47)}.get(id,Vector2(-b.size.x/2,-35))
+  b.position=WORLD_RECT.position+p+offset
   b.position.x=clampf(b.position.x,WORLD_RECT.position.x,WORLD_RECT.end.x-b.size.x)
   b.position.y=clampf(b.position.y,WORLD_RECT.position.y,WORLD_RECT.end.y-b.size.y)
 func open_plan_details() -> void:
@@ -423,7 +446,8 @@ func stats(op: TransformationOperation) -> String:
 
 func show_optional() -> void:
  mode="optional";clear_shell();header("人、承诺与另一种可能","这一段经历，仍将进入你的天下。")
- image_at(shell,current_court(),Vector2(28,160),Vector2(926,465))
+ var scene_art: String=data["advisers"][view["recruit"]]["portrait"]if view["phase"]in["recruit","recruit_result"]else data["interludes"][view["interlude"]]["image"]
+ image_at(shell,scene_art,Vector2(28,160),Vector2(926,465)).stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
  var line: Dictionary=view["dialogue"][-1];paragraph(data["characters"].get(line["actor"],{}).get("name",line["actor"]),Vector2(986,184),Vector2(410,42),25,GOLD);paragraph(line["text"],Vector2(985,253),Vector2(414,322),23);play_line(line)
  if view["phase"]=="recruit":
   var adviser: Dictionary=data["advisers"][view["recruit"]];var round_data: Dictionary=adviser["rounds"][view["recruit_round"]]
@@ -440,8 +464,30 @@ func show_ending() -> void:
  mode="ending";clear_shell();var ending: Dictionary=view["ending"];header("你亲自建立的天下 / 最终史评",ending["title"])
  attach_world();board.show_empire((core as TransformationCampaign).world_record(),7)
  paragraph(ending["subtitle"]+"\n\n"+ending["body"],Vector2(984,186),Vector2(420,355),24)
- paragraph("七道军令已经留下实际设施、约定与权限。\n你可以开始另一局，用不同的办法改变这些结果。",Vector2(33,663),Vector2(1350,70),24,JADE)
- button(shell,"ending_home","回到御座",Vector2(33,748),Vector2(1371,48),show_title)
+ paragraph("军令已经留下实际设施、约定与权限。\n史评记录真实支出、民心与名臣经历，也保留失利。",Vector2(33,679),Vector2(1350,62),22,JADE)
+ button(shell,"ending_records","展开这局的青史与人物列传",Vector2(33,748),Vector2(913,48),show_final_records,true)
+ button(shell,"ending_home","回到御座",Vector2(964,748),Vector2(440,48),show_title)
+ var signature: String="ending:"+str(ending["code"])
+ if line_signature!=signature:line_signature=signature;voice.say("historian",ending["body"])
+func show_final_records() -> void:
+ show_modal("final_records");panel_at(modal_panel,Vector2(70,54),Vector2(1300,707))
+ text_at(modal_panel,"青史与列传 / 这一次天下怎样改变",Vector2(111,89),Vector2(1210,53),30,GOLD)
+ var scroll:=ScrollContainer.new();scroll.position=Vector2(112,163);scroll.size=Vector2(1212,505);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;modal_panel.add_child(scroll)
+ var text: String="民心由启程的64，走到了"+str(view.get("support",0))+"。\\n逐道军令："+" → ".join(view.get("support_curve",[]).map(func(x):return str(int(x))))+"\\n\\n"
+ for event in view["history"]:
+  text+=str(event.get("title",data["interludes"].get(event["scene"],{}).get("title",event["scene"])))+" / "+event["choice"]+"\\n国库支出%d石\\n"%event["cost"]
+  if event["kind"]=="main":
+   var op:=TransformationOperation.new();var work: Dictionary=(core as TransformationCampaign).state["works"][event["operation"]];op.restore(work["current"])
+   text+=op.state["reason"]+"\\n留下："+CAP_NAMES.get(op.state["capability"],"尚未兑现")+" / 实际失利%d次 / 额外征粮%d石\\n\\n"%[work["failures"].size(),work["expense"]]
+  else:text+=event["result"]+"\\n\\n"
+ for id in view["roster"]:
+  text+="列传 · "+data["advisers"][id]["name"]+" / "+data["advisers"][id]["office"]+"\\n"
+  var trips: Array[String]=[]
+  for event in view["history"]:
+   if event.get("companion","")==id:trips.append(event["title"]+("具名进言"if event.get("companion_used",false)else"随行"))
+  text+=("；".join(trips)if not trips.is_empty()else"在君臣问答中入幕，留在幕中候命。")+"\\n\\n"
+ var label:=text_at(scroll,text.replace("\\n","\n"),Vector2.ZERO,Vector2(1164,0),23);label.custom_minimum_size.x=1164
+ button(modal_panel,"close_modal","收起这一次天下",Vector2(112,696),Vector2(1210,44),close_modal,true)
 
 func score_context() -> String:return "frontline"if mode=="operation"else"chronicle"if mode in ["title","opening","demo"]else"court"
 func score_is_paused() -> bool:return paused and (modal.is_empty() or modal_prior_pause)
@@ -450,7 +496,9 @@ func automatic_scene_enabled() -> bool:return false
 func _process(delta: float) -> void:
  super._process(delta)
  update_targets()
- if is_instance_valid(board):board.paused=paused or not modal.is_empty()
+ if is_instance_valid(court_movie):
+  court_movie.visible=mode=="court";court_movie.is_paused=paused or preference_panel.reduced_motion;court_movie.suspended=not modal.is_empty()
+ if is_instance_valid(board):board.paused=paused or not modal.is_empty();board.reduced_motion=preference_panel.reduced_motion
  if is_instance_valid(video):video.is_paused=paused or not modal.is_empty()
  if demo_active and mode=="demo" and not paused:
   focus_age+=delta
@@ -468,7 +516,7 @@ func trace() -> void:
   for id in board.sites:
    var p: Vector2=board.camera.unproject_position(board.sites[id]+Vector3(0,.6,0));p=canvas.get_global_transform()*(WORLD_RECT.position+p)
    sites[id]={"x":p.x,"y":p.y}
- JavaScriptBridge.eval("window.qinTransformation=%s"%JSON.stringify({"mode":mode,"controls":live,"sites":sites,"operation":op.state,"capabilities":(core as TransformationCampaign).inherited_capabilities()if not view.is_empty()else{},"world":(core as TransformationCampaign).world_record()if not view.is_empty()else[]}),true)
+ JavaScriptBridge.eval("window.qinTransformation=%s"%JSON.stringify({"mode":mode,"viewport":{"w":get_viewport_rect().size.x,"h":get_viewport_rect().size.y},"controls":live,"sites":sites,"operation":op.state,"capabilities":(core as TransformationCampaign).inherited_capabilities()if not view.is_empty()else{},"world":(core as TransformationCampaign).world_record()if not view.is_empty()else[]}),true)
 func collect_controls(node: Node,target: Dictionary) -> void:
  for child in node.get_children():
   if child is Button and child.is_visible_in_tree():

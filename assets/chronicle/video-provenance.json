@@ -1,6 +1,6 @@
 {
-  "authorization": "2026-11-30 maximum 8 videos, each at most15 seconds",
-  "submitted_jobs": 5,
+  "authorization": "2026-11-30 cumulative maximum13 submissions, each at most15seconds; uncertainties consume slots",
+  "submitted_jobs": 12,
   "clips": [
     {
       "id": "unified",
@@ -58,12 +58,111 @@
       "web_sha256": "bde36dea31944de226476084a7abf97ddc756f4014b2ca32caf140c31d5b6ff8",
       "audio": false,
       "active": true
+    },
+    {
+      "id": "court_west",
+      "task_id": "468907297174133",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/court.jpg",
+      "reference_sha256": "90c193670c33f9f5dc2c515d192d5a8ded63647def4f6a1facf579fd014d0955",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。中景将领稍微压低呈简的双手，严肃抬眼等待君主发问，后方文臣保持专注。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "b478015caf452e5445df03c38aef0d1c94c9f082570049ab2c44d0b4436aa78b",
+      "native_sha256": "09008fe9a07e232b2677b15de360f0fccfe46e5171da3f87f3471b52145c313f",
+      "web_sha256": "1c80311f41aa35b895f385a8d5f82ba31597fb77bac6438a2db7b248bd8cc102",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established."
+    },
+    {
+      "id": "court_steppe",
+      "task_id": "468907443135072",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/steppe.jpg",
+      "reference_sha256": "c3d9b9f5eb8e15974574806fc33b49dc38ea5d22415dbf3701d12737fc1e4e99",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。草原使者稳稳呈着皮卷，呼吸自然，微微抬眼后停住；远方护卫肃立。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "5bb24b6b37267d0ea647e364e8304cd6bc03e121566ec908f60c3002088833e7",
+      "native_sha256": "39b8d94518eeb5c2093a47d0206ed282010783d8b3726a8a831b1b7d7e43483c",
+      "web_sha256": "53853afda226f574fa842e21b6a3bb21cdc4affae646f199692ddbac7ced699d",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established.",
+      "limitation": "Emissary opens mouth in later frames; silent loop does not claim lip synchronisation."
+    },
+    {
+      "id": "court_monsoon",
+      "task_id": "468907528327713",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/monsoon.jpg",
+      "reference_sha256": "09cf9fcc2ae1aa2ed98b3eb0ac350b5f94c3ee947adf010bed988fda8b39a1d6",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。老臣稳稳托着水样陶罐，小幅转向皇帝，让陶罐停在双方可见的位置。后方医官的古代竹编药篮保持稳定。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "83e936bd4dc8a4a06060eaef133c8b572c3f75b67655699d46d582f8bb50352b",
+      "native_sha256": "65a05cd197c4f601196752affc88cbc9eb0cb034afa086a6971c3f1dca229ad0",
+      "web_sha256": "6797cc3b9359c10481437db063403263ea381d1d928c9b33fb4f2ddb4983e844",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established.",
+      "limitation": "Reference revision changes minister from water-sample presentation to medicine basket; hand detail limited in sampled frames."
+    },
+    {
+      "id": "court_europe",
+      "task_id": "468907646009858",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/europe.jpg",
+      "reference_sha256": "4257212bc4e9235078764b1e542eb720646fcf251092ef160af8d9e413e40a02",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。罗马使节克制地略微抬起封蜡书信，平静审视帝王，随员肃立；没有嘲笑。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "db1a47cbe38edc4379125e0b69e2ae82b88e94004730a867c54b453ec81dc2c5",
+      "native_sha256": "55fc15a4b455c04aa0d5e8a0d165dcb0f5ae00841424b6de1f87d76a76859f3c",
+      "web_sha256": "1da39bc77333f96f48a56ecae0ff59267f494db0159ed979b927294177fcd17d",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established."
+    },
+    {
+      "id": "court_americas",
+      "task_id": "468907560157720",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/americas.jpg",
+      "reference_sha256": "68b2bb1c0a59927b44ec06187b45c72ae9ff8a8b1f4de9a85ed873ecbbf71907",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。远洋校尉保持木船模型和星图稳定，抬眼看向君主，表情严肃自然。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "e5227bedf2ba5e0db49a2eb22787f0f11f681c0157d121e7c9fec11feeff58db",
+      "native_sha256": "c1b33605bb9c108ce46b44c23f1b57f3fa390f8371b814af3c81e3f476d65449",
+      "web_sha256": "4a8b0dcb12852eafcd8bdc8f9cf45bca78b84f9f54782743f082e20adfb72c1e",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established."
+    },
+    {
+      "id": "court_paradox",
+      "task_id": "468907649806936",
+      "model": "MiniMax-H3",
+      "seconds": 6.583333,
+      "reference": "assets/transformation/paradox.jpg",
+      "reference_sha256": "6b5c308961fada688c1d855f54256676fb60329f603662d8951fdf8fd2454063",
+      "prompt": "6秒完整历史电影连续镜头。严格保持参考图的所有人物身份、脸、手、服饰、殿堂透视、灯光、人数与构图。前景同一秦始皇黑色冕服、绛领、挺直脊背、水平下巴，冷静审视，绝不低头缩肩、哭丧脸或无故愤怒。殿中的青铜器上方微弱淡青光环缓慢汇聚后停住，三臣认真注视，帝王的权威不被光效压过。固定摄影机，最多极轻微推进，不切镜头不裁冕冠。自然呼吸、细微衣袖动作与灯火摇曳；不做大幅表演、不张嘴说话、不鞠躬跪地、不增加新人物，不人物变形。16:9写实摄影，禁止抠图拼贴、卡通、黄色龙袍、清宫发辫、现代物件、屏幕文字、字幕、水印。没有语音或音乐。",
+      "source_sha256": "062ed1b80d0e0d6e224bc148f5af9d70291776540619a71e84c05015d0122b35",
+      "native_sha256": "9099b2f72afe26937b749c63adc87ff83c18de59c0fd1e863934426829e1bde2",
+      "web_sha256": "d6690bc8846e1c103b32e3a0169b3a0768a4b130f8e9ba55a8dc835ce444e4b7",
+      "audio": false,
+      "active": true,
+      "review": "Six evenly spaced frames inspected for identity, posture, facial expression, hands and props. No seamless-loop claim. Strict period artifacts and unseen intermediate frames not established.",
+      "restriction": "Only in explicitly introduced 2076 permission-core scene; not an unexplained ordinary historical court."
     }
   ],
   "unused_or_uncertain": [
     {
       "job_name": "awakening_v2",
-      "status": "submission_uncertain_without_task_id",
+      "status": "uncertain_or_rejected_no_resubmit",
+      "slot_consumed": true,
+      "not_retried": true
+    },
+    {
+      "job_name": "court_markets",
+      "status": "uncertain_or_rejected_no_resubmit",
       "slot_consumed": true,
       "not_retried": true
     }

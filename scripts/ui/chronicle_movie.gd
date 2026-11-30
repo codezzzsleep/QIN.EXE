@@ -22,10 +22,11 @@ func open(id: String,image_path: String) -> void:
  if not OS.has_feature("web") and FileAccess.file_exists(path):player.stream=load(path);player.play()
 
 func stop() -> void:
+ var stopping_clip:=clip
  clip="";browser_active=false
  if is_instance_valid(player):player.stop();player.stream=null
  if OS.has_feature("web"):
-  JavaScriptBridge.eval("if(window.qinFilmVideo){window.qinFilmVideo.pause();window.qinFilmVideo.remove();window.qinFilmVideo=null;}",true)
+  JavaScriptBridge.eval("if(window.qinFilmVideo && window.qinFilmVideo.dataset.clip===%s){window.qinFilmVideo.pause();window.qinFilmVideo.remove();window.qinFilmVideo=null;}"%JSON.stringify(stopping_clip),true)
 
 func _process(delta: float) -> void:
  var active: bool=is_visible_in_tree() and not clip.is_empty()
@@ -36,7 +37,8 @@ func _process(delta: float) -> void:
  if not OS.has_feature("web"):
   player.set_anchors_preset(Control.PRESET_TOP_LEFT)
   player.size=Vector2(size.y*16.0/9.0,size.y);player.position=Vector2((size.x-player.size.x)*.5,0)
-  player.paused=is_paused
+  player.paused=is_paused or suspended
+  player.visible=not suspended
   return
  timer+=delta
  if timer<.15:return
@@ -45,8 +47,8 @@ func _process(delta: float) -> void:
  # Control coordinates belong to the logical Godot viewport, not the canvas's
  # device-pixel backing store. Those differ on high-DPI and stretched windows.
  var viewport_size:=get_viewport_rect().size
- var values: Dictionary={"clip":clip,"x":r.position.x,"y":r.position.y,"w":r.size.x,"h":r.size.y,"vw":viewport_size.x,"vh":viewport_size.y,"paused":is_paused}
- JavaScriptBridge.eval("""(function(c){let v=window.qinFilmVideo;if(!v||v.dataset.clip!==c.clip){if(v){v.pause();v.remove();}v=document.createElement('video');v.dataset.clip=c.clip;v.src=new URL('cinema/'+c.clip+'.mp4',location.href).href;v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;z-index:5;pointer-events:none;object-fit:contain;background:#081011';v.onerror=()=>{v.style.visibility='hidden'};document.body.appendChild(v);window.qinFilmVideo=v;v.play().catch(()=>{});}let canvas=document.getElementById('canvas');let b=canvas.getBoundingClientRect();let sx=b.width/c.vw,sy=b.height/c.vh;v.style.left=(b.left+c.x*sx)+'px';v.style.top=(b.top+c.y*sy)+'px';v.style.width=c.w*sx+'px';v.style.height=c.h*sy+'px';if(c.paused){v.pause()}else if(v.paused&&!v.ended){v.play().catch(()=>{})}window.qinFilm={clip:c.clip,time:v.currentTime,ready:v.readyState,paused:v.paused,ended:v.ended,error:!!v.error,logicalViewport:{w:c.vw,h:c.vh}};})(%s)""" % JSON.stringify(values),true)
+ var values: Dictionary={"clip":clip,"x":r.position.x,"y":r.position.y,"w":r.size.x,"h":r.size.y,"vw":viewport_size.x,"vh":viewport_size.y,"paused":is_paused or suspended,"suspended":suspended}
+ JavaScriptBridge.eval("""(function(c){let v=window.qinFilmVideo;if(!v||v.dataset.clip!==c.clip){if(v){v.pause();v.remove();}v=document.createElement('video');v.dataset.clip=c.clip;v.src=new URL('cinema/'+c.clip+'.mp4',location.href).href;v.muted=true;v.playsInline=true;v.preload='auto';v.style.cssText='position:fixed;z-index:5;pointer-events:none;object-fit:contain;background:#081011';v.onerror=()=>{v.style.visibility='hidden'};document.body.appendChild(v);window.qinFilmVideo=v;v.play().catch(()=>{});}let canvas=document.getElementById('canvas');let b=canvas.getBoundingClientRect();let sx=b.width/c.vw,sy=b.height/c.vh;v.style.visibility=(c.suspended||v.error||v.readyState<2)?'hidden':'visible';v.style.left=(b.left+c.x*sx)+'px';v.style.top=(b.top+c.y*sy)+'px';v.style.width=c.w*sx+'px';v.style.height=c.h*sy+'px';if(c.paused){v.pause()}else if(v.paused&&!v.ended){v.play().catch(()=>{})}window.qinFilm={clip:c.clip,time:v.currentTime,ready:v.readyState,paused:v.paused,ended:v.ended,error:!!v.error,logicalViewport:{w:c.vw,h:c.vh}};})(%s)""" % JSON.stringify(values),true)
  browser_active=true
 
 func _exit_tree() -> void:stop()

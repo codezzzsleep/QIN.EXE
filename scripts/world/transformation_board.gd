@@ -11,6 +11,7 @@ var current: TransformationOperation
 var selected:=""
 var age:=0.0
 var paused:=false
+var reduced_motion:=false
 var orbit:=.06
 var distance:=12.2
 var water_material: StandardMaterial3D
@@ -23,6 +24,9 @@ var wheel_nodes: Array=[]
 var walking_bodies: Array=[]
 var selection_ring: MeshInstance3D
 var convoy_direction:=0.0
+var raiders: Node3D
+var raiders_goal:=Vector3.ZERO
+var last_wave:=-1
 const POS={"bridge":Vector3(0,.15,1),"ridge":Vector3(-2,1,-3.5),"camp":Vector3(5.7,.15,3.3),"north":Vector3(-5,.15,-3.7),"east":Vector3(5,.15,-3.3),"monopoly":Vector3(-4,.15,2),"alternate":Vector3(5,.15,1.5),"warehouse":Vector3(0,.15,-3.5),"upstream":Vector3(-5,.5,-3),"downstream":Vector3(4,.15,4),"senate":Vector3(0,.15,-3.5),"ports":Vector3(-5,.15,2),"legions":Vector3(5,.15,2),"coast":Vector3(-5,.15,2),"trade_wind":Vector3(0,.15,-2),"island":Vector3(4,.15,2),"observe":Vector3(-6,.15,-1),"advise":Vector3(-2,.15,-1),"execute":Vector3(2,.15,-1),"revoke":Vector3(6,.15,-1)}
 
 func _ready() -> void:
@@ -46,7 +50,7 @@ func label_at(text: String,at: Vector3,color: Color=Color("#f0ddb4")) -> Label3D
 
 func clear_stage() -> void:
  for n in stage.get_children():stage.remove_child(n);n.queue_free()
- items.clear();sites.clear();captions.clear();convoy=null;selection_ring=null
+ items.clear();sites.clear();captions.clear();convoy=null;selection_ring=null;raiders=null;last_wave=-1
  wheel_nodes.clear();walking_bodies.clear()
 
 func landscape(region: String) -> void:
@@ -80,7 +84,7 @@ func landscape(region: String) -> void:
   road([Vector3(-7,.21,3.8),Vector3(-3,.21,1.1),Vector3(-1.4,.21,1)],Color("#baa980"))
   road([Vector3(1.4,.21,1),Vector3(3,.21,1.7),Vector3(5.7,.21,3.3)],Color("#baa980"))
   road([Vector3(-7,.23,3.8),Vector3(-5,.23,-.7),Vector3(-3,1.55,-3.5),Vector3(1.8,.21,-3.3),Vector3(4.5,.21,-.5),Vector3(5.7,.21,3.3)],Color("#776d4c"))
-  label_at("出发粮仓 · 300份",Vector3(-7,1.85,4.5),Color("#c4c09c"))
+  label_at("出发粮仓 · 300份",Vector3(-7,3.3,4.5),Color("#c4c09c"))
   model("tent",Vector3(-7,.2,3.5),.6)
   for i in range(5):model("sack",Vector3(-8.2+i*.4,.2,4.6),1.1)
   for i in range(16):model("grass",Vector3(-8+fmod(i*3.5,16),.1,-5.3+fmod(i*1.7,10)),.45)
@@ -168,6 +172,11 @@ func refresh(op: TransformationOperation) -> void:
    if op.state["turn"]>0:
     var target: String=["north","east","camp"][mini(op.state["turn"]-1,2)]
     if op.state["changes"].get(target,"")=="burned":dynamic("banner","raid",POS[target]+Vector3(1.4,0,0),1)
+    if last_wave!=op.state["turn"]:
+     if is_instance_valid(raiders):raiders.queue_free()
+     raiders=Node3D.new();stage.add_child(raiders);raiders.position=POS[target]+Vector3(0,0,-3.5);raiders_goal=POS[target]+Vector3(0,0,-1);last_wave=op.state["turn"]
+     for i in range(3):
+      var rider:=model("horse",Vector3(i*.65-.65,0,0),.5,raiders);rider.material_override=mat(Color("#9f4637"))
   "markets":
    dynamic("banner","selected_port",POS[op.state["port"]]+Vector3(-1,0,0),.9)
    if op.state["escort"]:formation("harbor_guard",POS[op.state["port"]]+Vector3(0,0,-1.6),3,Color.GOLD)
@@ -187,7 +196,9 @@ func refresh(op: TransformationOperation) -> void:
    if op.state["trade"]:dynamic("ship","treaty_trade",POS["ports"]+Vector3(-1.4,0,1.4),.5)
    if op.state["garrison"]:formation("garrison",POS["legions"]+Vector3(0,0,-1.4),4,Color.GOLD)
    for site in op.state["votes"]:
-    if op.state["votes"][site]:dynamic("banner","signed"+site,POS[site]+Vector3(1,.1,0),1)
+    if op.state["votes"][site]:
+     dynamic("banner","signed"+site,POS[site]+Vector3(1,.1,0),1)
+     items["dynamic_treaty"+site]=beam(POS[site]+Vector3(0,.3,0),Vector3(0,.3,0),Color("#7db5a0"),.09)
   "americas":
    if convoy!=null:convoy_goal=Vector3(-7+float(op.state["position"])*2.3,.2,2-sin(float(op.state["position"])*.8)*1.4)
    var course: Array=[Vector3(-7,.18,2),POS[op.state["course"]]+Vector3(0,.18,0),Vector3(7,.18,0)]
@@ -239,9 +250,14 @@ func update_camera() -> void:
  camera.size=distance;camera.position=Vector3(sin(orbit)*24,20,cos(orbit)*24);camera.look_at(Vector3.ZERO)
 func _process(delta: float) -> void:
  if paused:return
+ if reduced_motion:
+  if convoy!=null:convoy.position=convoy_goal
+  if raiders!=null:raiders.position=raiders_goal
+  return
  age+=delta
  if convoy!=null:
   var traveling: bool=convoy.position.distance_to(convoy_goal)>.03
   convoy.position=convoy.position.lerp(convoy_goal,minf(1,delta*1.8))
   if traveling:
    for wheel in wheel_nodes:wheel.rotation.x+=delta*5
+ if raiders!=null:raiders.position=raiders.position.lerp(raiders_goal,minf(1,delta*1.7))
