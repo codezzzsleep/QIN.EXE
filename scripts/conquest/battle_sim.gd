@@ -1,0 +1,403 @@
+class_name BattleSim
+extends RefCounted
+## Deterministic auto-battle. Same initial state + commands → same result.
+## 6-slot grid: FL FC FR / BL BC BR
+## Slots index: front=rows 0, back=row 1; left=col 0, center=col 1, right=col 2
+
+const SLOTS := ["FL", "FC", "FR", "BL", "BC", "BR"]
+const FRONT := ["FL", "FC", "FR"]
+const BACK  := ["BL", "BC", "BR"]
+const COLS  := {"L": 0, "C": 1, "R": 2}
+
+## Max battle ticks (1800 = 180 sim-seconds at 10 ticks/sec)
+const MAX_TICKS := 1800
+## Command point rules
+const CP_MAX := 3
+const CP_REGEN_TICKS := 150   ## 1 point per 15 sim-seconds
+const ORDER_Q_TICKS := 80     ## 8 sim-seconds
+const ORDER_E_TICKS := 50     ## 5 sim-seconds
+
+var battle_id: String = ""
+var tick: int = 0
+var status: String = "idle"   ## idle | running | won | lost | retreated
+
+var attacker: Array = []  ## [{id,slot,type,hp,max_hp,attack,attack_ticks,armor,cooldown,...}]
+var defender: Array = []
+
+var cp: int = 2
+var cp_cooldown: int = 0
+var order_q: Dictionary = {}  ## {target_id, ticks_left}
+var order_e: Dictionary = {}  ## {ticks_left}
+
+var terrain: Array = []       ## [{slot, effect}]
+var has_gate: bool = false
+var gate_hp: int = 0
+var gate_max_hp: int = 0
+
+var hero_modifiers: Dictionary = {}
+var advisor_scheme: Dictionary = {}
+
+var log: Array = []
+var command_seq: int = 0
+
+## ── Setup ──────────────────────────────────────────────────────────────────
+
+func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
+           hero_def: Dictionary, advisor_scheme_def: Dictionary,
+           unit_defs: Dictionary, army: ArmyRoster) -> void:
+	battle_id = bid
+	tick = 0
+	status = "running"
+	cp = 2
+	cp_cooldown = 0
+	order_q = {}
+	order_e = {}
+	terrain = node_def.get("terrain", [])
+	log = []
+	command_seq = 0
+	hero_modifiers = hero_def
+	advisor_scheme = advisor_scheme_def
+
+	## Build attacker list from formation
+	attacker = []
+	for s in ArmyRoster.SLOTS:
+		var uid: String = player_formation.get(s, "")
+		if uid.is_empty():
+			continue
+		var u := army.get_unit(uid)
+		if u.is_empty():
+			continue
+		var def: Dictionary = unit_defs.get(u.type, {})
+		var base_hp: int = int(def.get("hp", 500))
+		var entry_hp: int = int(roundf(base_hp * float(u.get("readiness", 100)) / 100.0))
+		## Hero passive: entry_hp bonus
+		entry_hp = int(roundf(entry_hp * (1.0 + float(hero_modifiers.get("entry_hp_pct", 0.0)))))
+		var armor: int = int(def.get("armor", 10))
+		## Hero passive: infantry armor
+		if u.type == "infantry":
+			armor += int(hero_modifiers.get("infantry_armor_bonus", 0))
+		attacker.append({
+			"id": uid, "slot": s, "type": u.type,
+			"hp": entry_hp, "max_hp": entry_hp,
+			"attack": int(def.get("attack", 30)),
+			"attack_ticks": int(def.get("attack_ticks", 20)),
+			"armor": armor,
+			"cooldown": 0,
+			"type_bonus": def.get("type_bonus", {}),
+			"special": def.get("special", ""),
+			"gate_bonus": float(def.get("gate_bonus", 1.0)),
+			"vs_normal": float(def.get("vs_normal", 1.0)),
+			"side": "attacker"
+		})
+
+	## Build defender list from node definition
+	defender = []
+	for enemy_def in node_def.get("enemy", []):
+		defender.append({
+			"id": "e_" + enemy_def.get("slot", "?"),
+			"slot": enemy_def.get("slot", "FL"),
+			"type": enemy_def.get("type", "infantry"),
+			"hp": int(enemy_def.get("hp", 300)),
+			"max_hp": int(enemy_def.get("hp", 300)),
+			"attack": int(enemy_def.get("attack", 20)),
+			"attack_ticks": int(enemy_def.get("attack_ticks", 20)),
+			"armor": int(enemy_def.get("armor", 10)),
+			"cooldown": 0,
+			"type_bonus": {},
+			"special": "",
+			"gate_bonus": 1.0,
+			"vs_normal": 1.0,
+			"side": "defender"
+		})
+		## Advisor scheme: enemy armor debuff
+		if advisor_scheme.get("effect") == "enemy_armor_debuff":
+			defender[-1].armor = maxi(0,
+				defender[-1].armor + int(advisor_scheme.get("value", 0)))
+
+	## Gate setup
+	if node_def.get("has_gate", false):
+		has_gate = true
+		gate_hp = int(node_def.get("gate_hp", 1200))
+		gate_max_hp = gate_hp
+
+## ── Commands ───────────────────────────────────────────────────────────────
+
+## Issue order Q (focus fire) or E (hold). Returns ok/fail.
+func issue_order(order: String, target_id: String = "") -> Dictionary:
+	if status != "running":
+		return {"ok": false, "reason": "战斗未进行"}
+	if cp < 1:
+		return {"ok": false, "reason": "指挥点不足"}
+	if order == "Q":
+		if target_id.is_empty():
+			return {"ok": false, "reason": "集火需指定目标"}
+		## Verify target is alive
+		if not _unit_alive(target_id, "defender") and not (has_gate and target_id == "gate"):
+			return {"ok": false, "reason": "目标已不存在"}
+		## Duplicate target → reject, don't cost point
+		if order_q.get("target_id", "") == target_id:
+			return {"ok": false, "reason": "已经在集火该目标"}
+		cp -= 1
+		order_q = {"target_id": target_id, "ticks_left": ORDER_Q_TICKS}
+		command_seq += 1
+		return {"ok": true}
+	elif order == "E":
+		if not order_e.is_empty():
+			return {"ok": false, "reason": "坚守已生效，不叠加"}
+		cp -= 1
+		order_e = {"ticks_left": ORDER_E_TICKS}
+		command_seq += 1
+		return {"ok": true}
+	return {"ok": false, "reason": "未知命令"}
+
+func retreat() -> void:
+	status = "retreated"
+
+## ── Main tick ──────────────────────────────────────────────────────────────
+
+## Advance one sim tick. Returns event list (for animation/HUD).
+func advance_tick() -> Array:
+	if status != "running":
+		return []
+	tick += 1
+	var events: Array = []
+
+	## 1. Tick orders
+	_tick_orders(events)
+
+	## 2. CP regeneration
+	cp_cooldown += 1
+	if cp_cooldown >= CP_REGEN_TICKS:
+		cp_cooldown = 0
+		if cp < CP_MAX:
+			cp += 1
+
+	## 3. Collect attack intentions (simultaneous)
+	var attacks: Array = []
+	for u in attacker:
+		if u.hp <= 0: continue
+		u.cooldown += 1
+		if u.cooldown >= u.attack_ticks:
+			u.cooldown = 0
+			var tgt := _pick_target(u, defender, attacker)
+			if not tgt.is_empty():
+				attacks.append({"attacker": u, "target": tgt})
+
+	for u in defender:
+		if u.hp <= 0: continue
+		u.cooldown += 1
+		if u.cooldown >= u.attack_ticks:
+			u.cooldown = 0
+			var tgt := _pick_target(u, attacker, defender)
+			if not tgt.is_empty():
+				attacks.append({"attacker": u, "target": tgt})
+
+	## 4. Apply all damage simultaneously
+	for a in attacks:
+		var dmg := _calc_damage(a.attacker, a.target)
+		a.target.hp = maxi(0, a.target.hp - dmg)
+		events.append({"type": "attack", "from": a.attacker.id,
+		               "to": a.target.id, "damage": dmg})
+
+	## 5. Win/lose conditions
+	var atk_alive := attacker.any(func(u): return u.hp > 0)
+	var def_alive := defender.any(func(u): return u.hp > 0)
+	var gate_ok := not has_gate or gate_hp <= 0
+
+	if not atk_alive:
+		status = "lost"
+		events.append({"type": "result", "status": "lost", "reason": "全军覆没"})
+	elif not def_alive and gate_ok:
+		status = "won"
+		events.append({"type": "result", "status": "won"})
+	elif tick >= MAX_TICKS:
+		status = "lost"
+		events.append({"type": "result", "status": "lost", "reason": "超时"})
+
+	return events
+
+## ── Targeting ──────────────────────────────────────────────────────────────
+
+func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionary:
+	var col: String = unit.slot.right(1)   ## L, C, or R
+	var is_front: bool = unit.slot.left(1) == "F"
+
+	## Siege: gate first
+	if unit.type == "siege" and has_gate and gate_hp > 0:
+		return {"id": "gate", "type": "gate", "hp": gate_hp,
+		        "armor": 0, "slot": "gate", "side": "gate"}
+
+	## Collect alive enemies
+	var alive: Array = enemies.filter(func(u): return u.hp > 0)
+	if alive.is_empty():
+		return {}
+
+	## Focus fire override (Q order)
+	if unit.side == "attacker" and not order_q.is_empty():
+		var focus_id: String = order_q.get("target_id", "")
+		for e in alive:
+			if e.id == focus_id:
+				return e
+		## Target died – clear order
+		order_q = {}
+
+	## Cavalry flank: if own front col is empty and enemy back exists
+	if unit.type == "cavalry" and unit.special == "flank":
+		var front_slot: String = "F" + col
+		var front_ally_alive := attacker.any(
+			func(u): return u.slot == front_slot and u.hp > 0
+		) if unit.side == "attacker" else \
+		    defender.any(func(u): return u.slot == front_slot and u.hp > 0)
+		if not front_ally_alive:
+			## Check terrain – forest disables flank
+			for t in terrain:
+				if t.get("effect") == "forest" and t.get("slot", "") == unit.slot:
+					break  ## flank disabled
+			else:
+				var back_slot: String = "B" + col
+				for e in alive:
+					if e.slot == back_slot:
+						return e
+
+	## Normal priority: same column front → nearest front → nearest back
+	var priority := _sort_targets(alive, col, is_front)
+	if priority.size() > 0:
+		return priority[0]
+	return {}
+
+func _sort_targets(alive: Array, col: String, _is_front: bool) -> Array:
+	## Priority: front rank same col > front rank > back rank
+	## Tiebreak: column distance, then stable id
+	var copy := alive.duplicate()
+	copy.sort_custom(func(a, b):
+		var a_front: bool = a.slot.left(1) == "F"
+		var b_front: bool = b.slot.left(1) == "F"
+		var a_col: String = a.slot.right(1)
+		var b_col: String = b.slot.right(1)
+		var a_dist: int = absi(COLS.get(a_col, 1) - COLS.get(col, 1))
+		var b_dist: int = absi(COLS.get(b_col, 1) - COLS.get(col, 1))
+		if a_front != b_front: return a_front  ## front before back
+		if a_dist != b_dist: return a_dist < b_dist
+		return a.id < b.id
+	)
+	return copy
+
+## ── Damage ─────────────────────────────────────────────────────────────────
+
+func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
+	var base: int = attacker_u.attack
+	## Type bonus
+	var type_b: float = float(attacker_u.get("type_bonus", {})
+		.get(target.get("type", ""), 1.0))
+	if type_b == 0.0: type_b = 1.0
+
+	## Gate bonus / penalty
+	if target.get("type") == "gate" or target.get("id") == "gate":
+		type_b = attacker_u.get("gate_bonus", 0.5)
+
+	## vs_normal for siege against regular units
+	if attacker_u.type == "siege" and target.get("type") != "gate":
+		type_b *= attacker_u.get("vs_normal", 0.5)
+
+	## Terrain modifiers
+	var terrain_mult: float = 1.0
+	for t in terrain:
+		var e: String = t.get("effect", "")
+		if e == "forest" and attacker_u.type == "cavalry":
+			terrain_mult *= 0.8
+		elif e == "high_ground" and attacker_u.type == "archer":
+			terrain_mult *= 1.1
+		elif e == "ford" and attacker_u.slot in FRONT and tick < 100:
+			## Applied to defender front rank attack instead – handled below
+
+	## Order E: hold reduces damage received by 0.75
+	var defend_mult: float = 1.0
+	if not order_e.is_empty() and target.side == "attacker":
+		defend_mult = 0.75
+		## Hero bonus for E on infantry
+		if hero_modifiers.has("infantry_armor_bonus") and target.type == "infantry":
+			pass  ## already baked into armor
+
+	var armor: int = target.get("armor", 0)
+	var dmg: float = base * type_b * terrain_mult * defend_mult * 100.0 / (100.0 + armor)
+	return maxi(1, int(floorf(dmg)))
+
+## ── Helpers ────────────────────────────────────────────────────────────────
+
+func _unit_alive(uid: String, side: String) -> bool:
+	var arr := attacker if side == "attacker" else defender
+	for u in arr:
+		if u.id == uid and u.hp > 0:
+			return true
+	return false
+
+func _tick_orders(events: Array) -> void:
+	if not order_q.is_empty():
+		order_q.ticks_left -= 1
+		if order_q.ticks_left <= 0:
+			order_q = {}
+	if not order_e.is_empty():
+		order_e.ticks_left -= 1
+		if order_e.ticks_left <= 0:
+			order_e = {}
+			events.append({"type": "order_expired", "order": "E"})
+
+## Loss ratio per unit (for readiness deduction after battle).
+func loss_ratios() -> Array:
+	var result: Array = []
+	for u in attacker:
+		result.append({
+			"unit_id": u.id,
+			"loss_ratio": clampf(
+				1.0 - float(u.hp) / float(maxi(1, u.max_hp)), 0.0, 1.0
+			)
+		})
+	return result
+
+## ── State snapshot for UI ──────────────────────────────────────────────────
+
+func snapshot() -> Dictionary:
+	return {
+		"battle_id": battle_id, "tick": tick, "status": status,
+		"cp": cp, "cp_max": CP_MAX,
+		"order_q": order_q.duplicate(),
+		"order_e": order_e.duplicate(),
+		"attacker": attacker.map(func(u): return u.duplicate()),
+		"defender": defender.map(func(u): return u.duplicate()),
+		"has_gate": has_gate,
+		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp
+	}
+
+## ── Persistence ────────────────────────────────────────────────────────────
+
+func export_save() -> Dictionary:
+	return {
+		"battle_id": battle_id, "tick": tick, "status": status,
+		"cp": cp, "cp_cooldown": cp_cooldown,
+		"order_q": order_q.duplicate(),
+		"order_e": order_e.duplicate(),
+		"attacker": attacker.duplicate(true),
+		"defender": defender.duplicate(true),
+		"has_gate": has_gate,
+		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp,
+		"terrain": terrain.duplicate(true),
+		"hero_modifiers": hero_modifiers.duplicate(),
+		"command_seq": command_seq
+	}
+
+func restore_save(d: Dictionary) -> void:
+	battle_id = d.get("battle_id", "")
+	tick = int(d.get("tick", 0))
+	status = d.get("status", "idle")
+	cp = int(d.get("cp", 2))
+	cp_cooldown = int(d.get("cp_cooldown", 0))
+	order_q = d.get("order_q", {}).duplicate()
+	order_e = d.get("order_e", {}).duplicate()
+	attacker = d.get("attacker", []).duplicate(true)
+	defender = d.get("defender", []).duplicate(true)
+	has_gate = bool(d.get("has_gate", false))
+	gate_hp = int(d.get("gate_hp", 0))
+	gate_max_hp = int(d.get("gate_max_hp", 0))
+	terrain = d.get("terrain", []).duplicate(true)
+	hero_modifiers = d.get("hero_modifiers", {}).duplicate()
+	command_seq = int(d.get("command_seq", 0))

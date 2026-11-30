@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "rules_version": "v1.0-prototype",
+  "initial_state": {
+    "food": 120, "material": 90, "money": 60, "supplies": 30,
+    "worker_total": 6,
+    "facilities": [
+      {"id": "farm_0", "type": "farm", "level": 1, "workers": 1,
+       "local_buffer": 20, "local_cap": 60, "job_ticks": 0},
+      {"id": "warehouse_0", "type": "warehouse", "level": 1, "workers": 0,
+       "local_buffer": 0, "local_cap": 0, "job_ticks": 0}
+    ],
+    "units": [
+      {"id": "u_inf_0", "type": "infantry", "readiness": 100},
+      {"id": "u_arch_0", "type": "archer", "readiness": 100}
+    ],
+    "formation": {"FL": "u_inf_0", "FC": null, "FR": null,
+                  "BL": null, "BC": "u_arch_0", "BR": null},
+    "hero_slot": null,
+    "advisor_slot": null,
+    "shipments": [],
+    "pending_delivery": [],
+    "command_log": [],
+    "auto_collect": false,
+    "auto_produce_supplies": false
+  },
+  "facility_defs": {
+    "farm": {
+      "name": "农庄", "max_level": 3,
+      "build_cost": [{"material": 30, "money": 10}],
+      "build_ticks": [80],
+      "worker_slots": [1, 2, 3],
+      "output": {"resource": "food", "amounts": [12, 18, 24]},
+      "output_ticks": 200,
+      "local_cap": 60
+    },
+    "warehouse": {
+      "name": "仓库", "max_level": 3, "indestructible": true,
+      "build_cost": [], "build_ticks": [0],
+      "storage": [{"food": 300, "material": 200, "supplies": 200},
+                  {"food": 600, "material": 400, "supplies": 400},
+                  {"food": 1200, "material": 800, "supplies": 800}]
+    },
+    "lumber": {
+      "name": "材场", "max_level": 3,
+      "build_cost": [{"material": 20, "money": 0}],
+      "build_ticks": [60],
+      "unlock_after": "first_collect",
+      "worker_slots": [1, 2, 3],
+      "output": {"resource": "material", "amounts": [10, 15, 20]},
+      "output_ticks": 200,
+      "local_cap": 60
+    },
+    "barracks": {
+      "name": "军营", "max_level": 3,
+      "build_cost": [{"material": 25, "money": 10}],
+      "build_ticks": [50],
+      "unlock_after": "first_collect",
+      "action_slot": 1
+    },
+    "workshop": {
+      "name": "军需坊", "max_level": 3,
+      "build_cost": [{"material": 30, "money": 15}],
+      "build_ticks": [80],
+      "unlock_after": "first_win_Q01",
+      "worker_slots": [1, 2, 3],
+      "recipe": {"input": {"material": 3, "money": 2},
+                 "output": {"resource": "supplies", "amounts": [4, 6, 8]}},
+      "output_ticks": 200,
+      "local_cap": 60
+    },
+    "waystation": {
+      "name": "驿站", "max_level": 3,
+      "build_cost": [{"material": 40, "money": 30}],
+      "build_ticks": [120],
+      "unlock_after": "node_Q03",
+      "transport_bonus": [20, 20, 40]
+    },
+    "academy": {
+      "name": "工学馆", "max_level": 1,
+      "build_cost": [{"material": 50, "money": 50}],
+      "build_ticks": [150],
+      "unlock_after": "node_Q06"
+    }
+  },
+  "unit_defs": {
+    "infantry": {
+      "name": "步阵", "hp": 600, "attack": 40, "attack_ticks": 20,
+      "armor": 25, "unlock": "start",
+      "train_cost": {"food": 10, "supplies": 5}, "train_ticks": 50,
+      "type_bonus": {"cavalry": 1.2}
+    },
+    "archer": {
+      "name": "弩队", "hp": 360, "attack": 48, "attack_ticks": 30,
+      "armor": 10, "unlock": "start",
+      "train_cost": {"food": 10, "supplies": 5}, "train_ticks": 50,
+      "type_bonus": {"infantry": 1.2}
+    },
+    "cavalry": {
+      "name": "骑兵", "hp": 480, "attack": 36, "attack_ticks": 20,
+      "armor": 15, "unlock": "node_Q03",
+      "train_cost": {"food": 15, "supplies": 8}, "train_ticks": 80,
+      "type_bonus": {"archer": 1.2},
+      "special": "flank"
+    },
+    "siege": {
+      "name": "攻城队", "hp": 440, "attack": 60, "attack_ticks": 40,
+      "armor": 15, "unlock": "node_Q06",
+      "train_cost": {"food": 20, "supplies": 12}, "train_ticks": 100,
+      "gate_bonus": 2.0, "vs_normal": 0.5
+    }
+  },
+  "hero_defs": {
+    "neishiteng": {
+      "name": "内史腾", "unlock": "first_win_Q01", "type": "hero",
+      "passive": {"infantry_armor_bonus": 5},
+      "order_bonus": {"E": {"infantry_armor_bonus": 5}}
+    },
+    "wangjian": {
+      "name": "王翦", "unlock": "node_Q03_start", "type": "hero",
+      "passive": {"entry_hp_pct": 0.10},
+      "order_bonus": {"E": {"duration_bonus": 10}}
+    },
+    "lixin": {
+      "name": "李信", "unlock": "first_win_Q05", "type": "hero",
+      "passive": {"cavalry_speed_bonus": 0.2},
+      "order_bonus": {"Q": {"cavalry_attack_bonus": 0.1}}
+    },
+    "wangben": {
+      "name": "王贲", "unlock": "node_Q06_start", "type": "hero",
+      "passive": {"siege_gate_bonus": 0.15},
+      "order_bonus": {"Q": {"siege_work_bonus": 0.1}}
+    }
+  },
+  "advisor_defs": {
+    "lisi": {
+      "name": "李斯", "unlock": "first_win_Q02", "type": "advisor",
+      "schemes": {
+        "supply_coord": {"cost": {"money": 10}, "effect": "food_cost_pct", "value": -0.2},
+        "intake_plan": {"cost": {"material": 10}, "effect": "build_cost_pct", "value": -0.2}
+      }
+    },
+    "weiliao": {
+      "name": "尉缭", "unlock": "node_Q03_start", "type": "advisor",
+      "schemes": {
+        "scout": {"cost": {"money": 10}, "effect": "reveal_enemy"},
+        "break_formation": {"cost": {"supplies": 10},
+                            "effect": "enemy_armor_debuff", "value": -10}
+      }
+    }
+  },
+  "nodes": {
+    "Q01": {
+      "name": "东出前哨", "chapter": "韩", "year": "前230",
+      "prereqs": [],
+      "expedition_cost": {"food": 20, "supplies": 8},
+      "min_units": 3, "open_slots": ["FL", "FC", "BC"],
+      "enemy": [
+        {"slot": "FL", "type": "infantry", "hp": 360, "attack": 24,
+         "attack_ticks": 20, "armor": 15},
+        {"slot": "FC", "type": "infantry", "hp": 360, "attack": 24,
+         "attack_ticks": 20, "armor": 15},
+        {"slot": "BC", "type": "archer", "hp": 216, "attack": 29,
+         "attack_ticks": 30, "armor": 6}
+      ],
+      "first_win_reward": {"material": 30, "money": 20},
+      "unlock_on_win": ["neishiteng", "workshop_unlock"],
+      "time_budget": [150, 300],
+      "han_protection": true
+    },
+    "Q02": {
+      "name": "新郑", "chapter": "韩", "year": "前230",
+      "prereqs": ["Q01"],
+      "expedition_cost": {"food": 30, "supplies": 12},
+      "min_units": 3, "open_slots": ["FL", "FC", "FR", "BL", "BC", "BR"],
+      "enable_orders": true,
+      "enemy": [
+        {"slot": "FL", "type": "infantry", "hp": 600, "attack": 36,
+         "attack_ticks": 20, "armor": 20},
+        {"slot": "FC", "type": "infantry", "hp": 600, "attack": 36,
+         "attack_ticks": 20, "armor": 20},
+        {"slot": "BC", "type": "archer", "hp": 360, "attack": 43,
+         "attack_ticks": 30, "armor": 10}
+      ],
+      "first_win_reward": {"food": 50, "material": 50, "money": 80, "supplies": 20},
+      "unlock_on_win": ["lisi", "slot_FR", "auto_collect_unlock"],
+      "time_budget": [350, 700],
+      "han_protection": true
+    }
+  },
+  "terrain_effects": {
+    "forest": {"cavalry": {"attack_mult": 0.8, "flank_disabled": true}},
+    "high_ground": {"archer": {"attack_mult": 1.1}},
+    "ford": {"infantry_front": {"armor_penalty": 10, "duration_ticks": 100}},
+    "gate": {"siege": {"attack_mult": 2.0}, "normal_vs_gate": 0.5}
+  },
+  "transport": {
+    "base_capacity": 20,
+    "base_round_trip_ticks": 40
+  },
+  "economy_orders": [
+    {"id": "food_order", "name": "粮食供给",
+     "input": {"food": 20}, "output": {"money": 10},
+     "unlock": "first_collect"},
+    {"id": "material_order", "name": "营造材料",
+     "input": {"material": 16}, "output": {"money": 12},
+     "unlock": "lumber_built"},
+    {"id": "supplies_order", "name": "军需采购",
+     "input": {"supplies": 8}, "output": {"money": 12},
+     "unlock": "first_win_Q01"}
+  ]
+}
