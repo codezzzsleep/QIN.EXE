@@ -31,6 +31,9 @@ var _fps_elapsed := 0.0
 var _show_fps := false
 var _pan := Vector3.ZERO
 var _zoom := 23.9
+var _web_check := false
+var _web_check_age := 0.0
+var _last_action: Dictionary = {}
 
 class ConquestScore extends ImperialSoundtrack:
 	func settings_path() -> String:
@@ -78,6 +81,8 @@ func _ready() -> void:
 	_score.name = "ConquestScore"
 	add_child(_score)
 	_show_fps = "--conquest-perf" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		_web_check = JavaScriptBridge.eval("new URLSearchParams(location.search).get('conquest-check')||''", true) == "1"
 
 	## Build top-level layout
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -131,6 +136,11 @@ func _ready() -> void:
 	_on_state_changed(core.snapshot())
 
 func _process(delta: float) -> void:
+	if _web_check:
+		_web_check_age += delta
+		if _web_check_age >= 0.25:
+			_web_check_age = 0.0
+			_publish_web_check()
 	if _show_fps and is_instance_valid(_fps_label):
 		_fps_elapsed += delta
 		if _fps_elapsed >= 0.3:
@@ -430,8 +440,10 @@ func _show_title() -> void:
 	_add_label(_center, "公元前230年 · 秦王政东出", Color("#cbc09e"), 20)
 	_add_label(_center, "2076能推演新的办法。粮食、军队和道路仍由你组织。", Color("#bac6b7"), 16)
 	_add_spacer(_center, 20)
-	_add_button(_center, "新征程", _new_campaign, true)
-	_add_button(_center, "继续游戏", func(): _do("load"))
+	var new_game := _add_button(_center, "新征程", _new_campaign, true)
+	new_game.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	var continue_game := _add_button(_center, "继续游戏", func(): _do("load"))
+	continue_game.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	if FileAccess.file_exists(ConquestCore.SAVE_PATH + ".bak"):
 		_add_button(_center, "恢复上一份备份", func(): _do("load", {"backup": true}))
 	_add_button(_center, "返回大秦：2076", func():
@@ -460,9 +472,9 @@ func _music_settings() -> void:
 	menu.popup_centered()
 
 func _new_campaign() -> void:
-	var has_save := FileAccess.file_exists(ConquestCore.SAVE_PATH)
-	if OS.has_feature("web"):
-		has_save = JavaScriptBridge.eval("(()=>{try{return !!localStorage.getItem('conquest_v1')}catch(e){return false}})()", true) == true
+	var has_save := core.has_saved_progress()
+	if _web_check:
+		_last_action = {"action": "new_menu", "requires_confirmation": has_save}
 	if has_save:
 		_confirm("开启新征程", "开始新战役后自动存档将更新本存档槽。", func(): _do("start_new_game"))
 	else:
@@ -1052,12 +1064,30 @@ func _show_unification() -> void:
 
 func _do(cmd: String, payload: Dictionary = {}) -> void:
 	var result: Dictionary = core.command(cmd, payload)
+	if _web_check:
+		_last_action = {"action": cmd, "ok": result.get("ok", false), "reason": result.get("reason", "")}
 	if result.get("ok", false) and cmd in ["start_new_game", "load"]:
 		_score.unlock()
 	if not result.get("ok", false):
 		_notify("⚠ " + result.get("reason", "操作失败"))
 	elif result.get("ok", false) and cmd == "save":
 		_notify("✓ 已保存")
+
+func _publish_web_check() -> void:
+	var controls: Dictionary = {}
+	_visible_controls(self, controls)
+	var frame := {"phase": core.phase, "food": core.economy.available("food"), "tick": core.clock.tick,
+		"paused": core.clock.paused, "viewport": [get_viewport_rect().size.x, get_viewport_rect().size.y],
+		"controls": controls, "action": _last_action}
+	JavaScriptBridge.eval("window.qinConquestCheck=" + JSON.stringify(frame), true)
+
+func _visible_controls(root: Node, result: Dictionary) -> void:
+	for child in root.get_children():
+		if child is Button and child.is_visible_in_tree() and not child.disabled:
+			var center: Vector2 = child.get_global_rect().get_center()
+			result[child.text] = [center.x, center.y]
+		if child is Control or child is Window:
+			_visible_controls(child, result)
 
 func _add_label(parent: Node, text: String,
                 color: Color = Color.WHITE, size: int = 14) -> Label:

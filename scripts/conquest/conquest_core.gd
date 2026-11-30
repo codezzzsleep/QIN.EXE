@@ -1141,17 +1141,19 @@ func _normalize_save(value: Variant) -> Variant:
 		return int(value)
 	return value
 
-func _load(use_backup: bool = false) -> Dictionary:
-	var text := ""
+func has_saved_progress() -> bool:
+	return not _read_save_text(false).is_empty()
+
+func _read_save_text(use_backup: bool) -> String:
 	if OS.has_feature("web"):
 		var raw: Variant = JavaScriptBridge.eval(
-			"(()=>{try{return localStorage.getItem('conquest_v1')||''}catch(e){return ''}})()", true)
-		if raw is String:
-			text = raw
-	else:
-		var path := SAVE_PATH + ".bak" if use_backup else SAVE_PATH
-		if FileAccess.file_exists(path):
-			text = FileAccess.get_file_as_string(path)
+			"(()=>{try{return String(localStorage.getItem('conquest_v1')||'')}catch(e){return ''}})()", true)
+		return raw if raw is String else ""
+	var path := SAVE_PATH + ".bak" if use_backup else SAVE_PATH
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+func _load(use_backup: bool = false) -> Dictionary:
+	var text := _read_save_text(use_backup)
 	var parsed := _parse_save(text)
 	if not parsed.ok:
 		parsed["backup_available"] = not OS.has_feature("web") and FileAccess.file_exists(SAVE_PATH + ".bak")
