@@ -176,7 +176,7 @@ func guide_task() -> Dictionary:
    if id not in view["known"]:all_known=false
   if all_known:return {"kind":"case","text":"两份材料与奏报对不上。把直接相关的原件摆在一起。","button":"把凭据摆到他面前 →"}
   for q in c["questions"]:
-   if q["id"] not in view["asked"] and guide_question_ready(q):return {"kind":"question","id":q["id"],"text":"先问清楚，再读原件。"+story["journey"][int(view["chapter"])]["goal"],"button":"问蒙毅 · 核对实收粮数 →" if c["id"]=="west" and q["id"]=="grain" else "向当事人追问 →"}
+   if q["id"] not in view["asked"] and guide_question_ready(q):return {"kind":"question","id":q["id"],"text":"先问清楚，再读原件。"+story["journey"][int(view["chapter"])]["goal"],"button":("去粮帐问蒙毅 →" if place_id!="grain" else "问蒙毅 · 核对实收粮数 →") if c["id"]=="west" and q["id"]=="grain" else "向当事人追问 →"}
   if not view["scans"].has(c["id"]):return {"kind":"scan","text":"证词仍有缺口。用一次2076视界寻找可核对的线索。","button":"开启2076视界 →"}
  for q in c["questions"]:
   if q["id"] not in view["asked"] and guide_question_ready(q):return {"kind":"question","id":q["id"],"text":"事实已经反转。再追问，争取另一条可行的路。","button":"继续追问，找另一条路 →"}
