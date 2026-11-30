@@ -342,7 +342,7 @@ func _process(delta: float) -> void:
   if is_instance_valid(future_sight):future_sight.paused=cinema_paused
   if not cinema_paused:cinema_age+=delta
   if cinema_kind=="opening" and cinema_age>17 and not film_voice.player.playing:advance_cinema()
- if view.get("phase","")=="result" and (core as LiveCampaignCore).field_pending() and cinema_kind.is_empty() and mode!="mission" and is_instance_valid(cinema):show_dispatch_once()
+ if view.get("phase","")=="result" and (core as LiveCampaignCore).field_pending() and cinema_kind.is_empty() and mode!="mission" and not title_group.visible and is_instance_valid(cinema):show_dispatch_once()
 
 func _input(event: InputEvent) -> void:
  if not cinema_kind.is_empty() and event is InputEventKey and event.pressed and not event.echo:
