@@ -13,6 +13,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+CONQUEST_SCENE = 'scenes/conquest/conquest_main.tscn'
 
 
 def sha256(path: Path) -> str:
@@ -23,11 +24,26 @@ def sha256(path: Path) -> str:
     return value.hexdigest()
 
 
-def build(output: Path, label: str, godot: str) -> dict:
+def set_conquest_web_entry(path: Path) -> None:
+    html = path.read_text(encoding='utf-8')
+    match = re.search(r'^const GODOT_CONFIG = (.+);$', html, re.MULTILINE)
+    if not match:
+        raise SystemExit('Could not find the Godot Web export configuration.')
+    config = json.loads(match[1])
+    config['args'] += ['--scene', f'res://{CONQUEST_SCENE}']
+    html = html[:match.start(1)] + json.dumps(config, separators=(',', ':')) + html[match.end(1):]
+    html = html.replace('<html lang="en">', '<html lang="zh-CN">', 1)
+    html = re.sub(r'<title>[^<]*</title>', '<title>大秦：2076 · 征讨世界</title>', html, count=1)
+    path.write_text(html, encoding='utf-8')
+
+
+def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> dict:
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
     if dirty:
         raise SystemExit('Commit the reviewable source before making a release.')
+    if web_conquest and not (ROOT / CONQUEST_SCENE).is_file():
+        raise SystemExit('The Conquest entry scene is missing.')
     (ROOT / 'export').mkdir(exist_ok=True)
     (ROOT / 'export/.gdignore').touch()
     if output.exists():
@@ -38,17 +54,21 @@ def build(output: Path, label: str, godot: str) -> dict:
     windows = output / 'windows'
     web.mkdir()
     windows.mkdir()
-    for preset, target in [('Web', web / 'index.html'), ('Windows Desktop', windows / 'QIN2076.exe')]:
+    web_preset = 'Web Conquest' if web_conquest else 'Web'
+    for preset, target in [(web_preset, web / 'index.html'), ('Windows Desktop', windows / 'QIN2076.exe')]:
         with (output / (preset.replace(' ', '-').lower() + '-export.log')).open('w') as log:
             result = subprocess.run([godot, '--headless', '--path', str(ROOT), '--export-release', preset, str(target)],
                                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             raise SystemExit(f'{preset} export failed; preserve the log in {output}')
+    if web_conquest:
+        set_conquest_web_entry(web / 'index.html')
     # Browser video is a same-origin file; the native client uses packed Theora.
-    cinema = web / 'cinema'
-    for source in (ROOT / 'assets/chronicle/web').glob('*.mp4'):
-        cinema.mkdir(exist_ok=True)
-        shutil.copy2(source, cinema / source.name)
+    if not web_conquest:
+        cinema = web / 'cinema'
+        for source in (ROOT / 'assets/chronicle/web').glob('*.mp4'):
+            cinema.mkdir(exist_ok=True)
+            shutil.copy2(source, cinema / source.name)
     exported_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     exported_dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
     if exported_head != head or exported_dirty:
@@ -90,11 +110,13 @@ def build(output: Path, label: str, godot: str) -> dict:
     if conquest_data.exists():
         conquest = json.loads(conquest_data.read_text())
         info.update(rules_version=conquest['rules_version'], content_version=conquest['content_version'],
-                    conquest_scene='scenes/conquest/conquest_main.tscn',
+                    conquest_scene=CONQUEST_SCENE,
                     conquest_sources=['data/conquest/conquest_data.json', 'data/conquest/tech_data.json',
                                       'data/conquest/events_data.json', 'scripts/conquest/conquest_core.gd'])
-    for folder, filename in ((web, 'build.json'), (windows, 'BUILD.json' if conquest_data.exists() else 'build.json')):
-        (folder / filename).write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    web_info = {**info, 'entry_scene': CONQUEST_SCENE} if web_conquest else info
+    (web / 'build.json').write_text(json.dumps(web_info, ensure_ascii=False, indent=2) + '\n')
+    windows_metadata = 'BUILD.json' if conquest_data.exists() else 'build.json'
+    (windows / windows_metadata).write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
                      for p in sorted(windows.rglob('*')) if p.is_file()}
     (windows / 'SHA256SUMS.txt').write_text(''.join(f"{v['sha256']}  {name}\n" for name, v in windows_files.items()))
@@ -106,7 +128,7 @@ def build(output: Path, label: str, godot: str) -> dict:
         broken = bundle.testzip()
         if broken:
             raise SystemExit('Portable archive CRC check failed: ' + broken)
-    manifest = {**info, 'windows_files': windows_files,
+    manifest = {**info, 'web_entry_scene': web_info['entry_scene'], 'windows_files': windows_files,
                 'web_files': {str(p.relative_to(web)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
                               for p in sorted(web.rglob('*')) if p.is_file()},
                 'portable_zip': {'name': archive.name, 'bytes': archive.stat().st_size, 'sha256': sha256(archive)},
@@ -122,7 +144,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--label', required=True)
     parser.add_argument('--godot', default=os.environ.get('GODOT_EXE', 'godot'))
+    parser.add_argument('--web-conquest', action='store_true', help='Start the Web export at the Conquest menu.')
     options = parser.parse_args()
     if any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-' for ch in options.label):
         parser.error('Use an ASCII version label, for example presence-preview-1.')
-    build(options.output.resolve(), options.label, options.godot)
+    build(options.output.resolve(), options.label, options.godot, web_conquest=options.web_conquest)

@@ -1,7 +1,6 @@
 class_name ConquestHUD
 extends Control
-## Main conquest UI. Builds all panels in code; calls conquest_core.command().
-## Layout: top-bar resources | left-panel | center | right-panel
+## Controls and inspectors for the live Conquest scene.
 
 var core: ConquestCore
 const CJK_FONT = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
@@ -9,6 +8,7 @@ var _data_cache: Dictionary = {}
 var _battle_labels: Dictionary = {}
 var _battle_focus_buttons: Dictionary = {}
 var _battle_summary: Label
+var _defender_panel: VBoxContainer
 var _numbers: Dictionary = {}
 var _progress: Dictionary = {}
 var _clock_label: Label
@@ -22,7 +22,6 @@ var _terrain: ConquestTerrainAdapter
 var _convoys: ConquestLogisticsView
 var _battle_view: ConquestBattleView
 var _terrain_kind := ""
-var _facility_names: Dictionary = {}
 var _ceremony: ConquestUnificationScreen
 var _objective_label: Label
 var _score: ImperialSoundtrack
@@ -30,7 +29,17 @@ var _fps_label: Label
 var _fps_elapsed := 0.0
 var _show_fps := false
 var _pan := Vector3.ZERO
-var _zoom := 23.9
+var _zoom := 17.8
+var _stage: Control
+var _pins: Control
+var _pin_buttons: Dictionary = {}
+var _pin_locations: Dictionary = {}
+var _camp_tab := ""
+var _camp_plot := ""
+var _field_scenario := ""
+var _world_plot := ""
+var _world_panel := ""
+var _show_mainland := false
 var _web_check := false
 var _web_check_age := 0.0
 var _last_action: Dictionary = {}
@@ -47,9 +56,9 @@ var _top_bar: HBoxContainer
 var _left: VBoxContainer
 var _center: VBoxContainer
 var _right: VBoxContainer
+var _footer: HBoxContainer
 var _status_label: Label
 var _phase_label: Label
-var _notice: Label
 var _notice_timer: float = 0.0
 
 func _ready() -> void:
@@ -61,12 +70,13 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font = CJK_FONT
 	theme.default_font_size = 16
-	theme.set_stylebox("normal", "Button", _button_style(Color("#28332d"), Color("#56685a")))
-	theme.set_stylebox("hover", "Button", _button_style(Color("#384b3e"), Color("#bfac7e")))
-	theme.set_stylebox("pressed", "Button", _button_style(Color("#464333"), Color("#d4ba82")))
-	theme.set_stylebox("disabled", "Button", _button_style(Color("#202722"), Color("#37423a")))
-	for type in _get_data_dict("facility_defs"):
-		_facility_names[type] = _get_data_dict("facility_defs")[type].name
+	theme.set_stylebox("normal", "Button", _button_style(Color("#294541"), Color("#689484")))
+	theme.set_stylebox("hover", "Button", _button_style(Color("#3b5f55"), Color("#e1c994")))
+	theme.set_stylebox("pressed", "Button", _button_style(Color("#326258"), Color("#f3d99c")))
+	theme.set_stylebox("disabled", "Button", _button_style(Color("#243431"), Color("#536056")))
+	theme.set_color("font_color", "Button", Color("#f1e8d1"))
+	theme.set_color("font_hover_color", "Button", Color("#fff6df"))
+	theme.set_color("font_disabled_color", "Button", Color("#9ca59b"))
 
 	## Create core as a child Node (needs _process)
 	core = ConquestCore.new()
@@ -87,50 +97,64 @@ func _ready() -> void:
 	## Build top-level layout
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color("#151b19")
+	bg.color = Color("#172e2e")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+
+	_stage = Control.new()
+	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stage)
+	_pins = Control.new()
+	_pins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_pins)
 
 	var vroot := VBoxContainer.new()
 	vroot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vroot.offset_left = 18
+	vroot.offset_top = 13
+	vroot.offset_right = -18
+	vroot.offset_bottom = -10
+	vroot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vroot.add_theme_constant_override("separation", 12)
 	add_child(vroot)
 
 	## Top resource bar
 	_top_bar = HBoxContainer.new()
 	_top_bar.custom_minimum_size = Vector2(0, 44)
-	_top_bar.add_theme_constant_override("separation", 20)
-	var tb_bg := StyleBoxFlat.new()
-	tb_bg.bg_color = Color("#2a2015")
-	_top_bar.add_theme_stylebox_override("panel", tb_bg)
+	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_theme_constant_override("separation", 8)
 	vroot.add_child(_top_bar)
 
 	## Three-column middle
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cols.add_theme_constant_override("separation", 14)
 	vroot.add_child(cols)
 
-	_left = _column(cols, 285)
+	_left = _column(cols, 267)
 
 	_center = VBoxContainer.new()
 	_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cols.add_child(_center)
 
-	_right = VBoxContainer.new()
-	_right.custom_minimum_size = Vector2(240, 0)
-	cols.add_child(_right)
+	_right = _column(cols, 272)
+	_footer = HBoxContainer.new()
+	_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer.add_theme_constant_override("separation", 8)
+	vroot.add_child(_footer)
 
 	## Status bar
 	_status_label = Label.new()
-	_status_label.custom_minimum_size = Vector2(0, 28)
+	_status_label.custom_minimum_size = Vector2(0, 22)
+	_status_label.add_theme_color_override("font_color", Color("#fff0cf"))
+	_status_label.add_theme_color_override("font_outline_color", Color("#182e2b"))
+	_status_label.add_theme_constant_override("outline_size", 6)
 	vroot.add_child(_status_label)
-
-	## Notice overlay
-	_notice = Label.new()
-	_notice.modulate = Color(1, 0.8, 0.4, 0)
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_notice.position = Vector2(400, 100)
-	add_child(_notice)
 
 	## Start title
 	_on_state_changed(core.snapshot())
@@ -154,9 +178,10 @@ func _process(delta: float) -> void:
 		_pan.x = clampf(_pan.x, -7.0, 7.0)
 		_pan.z = clampf(_pan.z, -5.0, 5.0)
 		if direction != Vector3.ZERO:
-			_terrain.camera.position = Vector3(1.8, 18.2, 17.0) + _pan
+			_terrain.set_view(_pan)
 	if _terrain_kind == "camp" and _snap.get("phase") == "camp" and is_instance_valid(_convoys):
-		_convoys.sync(core.logistics.shipments, core.economy.facilities)
+		_convoys.sync(core.logistics.shipments, core.economy.facilities, delta)
+		_position_pins()
 	if _notice_timer > 0:
 		_notice_timer -= delta
 		if _notice_timer <= 0:
@@ -172,6 +197,12 @@ func _on_state_changed(snap: Dictionary) -> void:
 	if _snap.get("phase") != snap.phase:
 		_selected_unit = ""
 		_target_id = ""
+		if snap.phase == "camp":
+			_camp_tab = ""
+			_camp_plot = ""
+			if is_instance_valid(_terrain) and _terrain_kind == "camp":
+				_pan = Vector3.ZERO
+				_terrain.set_view(_pan)
 	_snap = snap
 	if is_instance_valid(_score):
 		var track := "frontline" if snap.phase == "battle" else ("command" if snap.phase == "result" else "court")
@@ -206,6 +237,7 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 	if is_instance_valid(_battle_view):
 		_battle_view.sync({"battle_id": core.battle.battle_id, "tick": core.battle.tick,
 			"attacker": attacker, "defender": defender, "escort": core.battle.escort})
+		_terrain.set_gate_open(core.battle.gate_hp <= 0)
 	if is_instance_valid(_objective_label):
 		if not core.battle.reinforcements.is_empty():
 			_objective_label.text = "待抵达增援 · %d支" % core.battle.reinforcements.size()
@@ -217,9 +249,9 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 			var escort := core.battle.escort
 			_objective_label.text = "补给车队 · %d/%d · %d%%" % [
 				int(escort.hp), int(escort.max_hp), int(escort.progress) / 4]
-	_battle_summary.text = "交战 %.1f 秒　军令 %d/%d" % [
-		core.battle.tick / 10.0, core.battle.cp, BattleSim.CP_MAX]
+	_battle_summary.text = "交战 %.1f 秒" % (core.battle.tick / 10.0)
 	if core.battle.orders_enabled:
+		_battle_summary.text += " · 军令 %d/%d" % [core.battle.cp, BattleSim.CP_MAX]
 		var battle := core.battle
 		_q_label.text = "集火 · %.1f 秒" % (float(battle.order_q.get("ticks_left", 0)) / 10.0)
 		_e_label.text = "坚守 · %.1f 秒" % (float(battle.order_e.get("ticks_left", 0)) / 10.0)
@@ -235,7 +267,7 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 				_defender_line(unit, core.battle.orders_enabled)
 			var label: Label = _battle_labels.get(unit.id)
 			if label != null:
-				label.text = "[%s] %s %d%% HP" % [unit.slot, _unit_name(unit.type),
+				label.text = "%s  %d%%" % [_unit_name(unit.type),
 					int(100.0 * unit.hp / maxi(1, unit.max_hp))]
 			var focus: Button = _battle_focus_buttons.get(unit.id)
 			if focus != null:
@@ -247,6 +279,7 @@ func _column(parent: Container, width: float) -> VBoxContainer:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size.x = width
 	scroll.follow_focus = true
+	scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -291,28 +324,47 @@ func _button_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.bg_color = background
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_top = 4
-	style.content_margin_bottom = 4
-	style.content_margin_left = 9
-	style.content_margin_right = 9
+	style.set_corner_radius_all(7)
+	style.content_margin_top = 5
+	style.content_margin_bottom = 5
+	style.content_margin_left = 12
+	style.content_margin_right = 12
 	return style
 
-func _show_field(kind: String, height: float) -> void:
+func _card(parent: Node) -> VBoxContainer:
+	var card := PanelContainer.new()
+	var surface := _button_style(Color("#193532f3"), Color("#719280"))
+	surface.content_margin_top = 13
+	surface.content_margin_bottom = 13
+	surface.content_margin_left = 14
+	surface.content_margin_right = 14
+	card.add_theme_stylebox_override("panel", surface)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(card)
+	var stack := VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_theme_constant_override("separation", 8)
+	card.add_child(stack)
+	return stack
+
+func _show_field(kind: String, height: float, immerse: bool = false) -> void:
+	var parent: Control = _stage if immerse else _center
 	if _terrain_kind != kind:
 		if is_instance_valid(_field):
+			if _field.get_parent() != null:
+				_field.get_parent().remove_child(_field)
 			_field.queue_free()
 		_terrain_kind = kind
+		_field_scenario = ""
 		_pan = Vector3.ZERO
-		_zoom = 23.9
+		_zoom = 17.8 if kind == "camp" else 15.9
 		_field = SubViewportContainer.new()
 		_field.stretch = true
-		if kind == "battle":
+		_field.mouse_filter = Control.MOUSE_FILTER_STOP
+		var renderer := RenderingServer.get_video_adapter_name().to_lower()
+		if kind == "battle" or OS.has_feature("web") or "llvmpipe" in renderer:
 			_field.stretch_shrink = 2
-		_field.gui_input.connect(func(event):
-			if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-				_zoom = clampf(_zoom + (-1.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.5), 15, 35)
-				_terrain.camera.size = _zoom)
+		_field.gui_input.connect(_on_stage_input)
 		var viewport := SubViewport.new()
 		viewport.own_world_3d = true
 		viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -320,7 +372,7 @@ func _show_field(kind: String, height: float) -> void:
 		_field.add_child(viewport)
 		_terrain = ConquestTerrainAdapter.new()
 		viewport.add_child(_terrain)
-		_center.add_child(_field)
+		parent.add_child(_field)
 		_terrain.build_conquest(kind == "camp")
 		if kind == "camp":
 			_convoys = ConquestLogisticsView.new()
@@ -330,14 +382,70 @@ func _show_field(kind: String, height: float) -> void:
 			_battle_view = ConquestBattleView.new()
 			_terrain.add_child(_battle_view)
 			_battle_view.setup(_terrain)
-	elif not _field.is_inside_tree():
-		_center.add_child(_field)
+	elif _field.get_parent() != parent:
+		if _field.get_parent() != null:
+			_field.get_parent().remove_child(_field)
+		parent.add_child(_field)
+	if immerse:
+		_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_stage.move_child(_pins, -1)
+		_stage.show()
 	_field.custom_minimum_size.y = height
 	if kind == "camp":
 		_sync_facilities()
 
 func _sync_facilities() -> void:
-	_terrain.sync_facilities(core.economy.facilities, _facility_names)
+	_terrain.sync_facilities(core.economy.facilities, core.economy.construction_job)
+
+func _on_stage_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or not event.pressed:
+		return
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom = clampf(_zoom + (-1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.2), 12.0, 26.0)
+		_terrain.camera.size = _zoom
+	elif event.button_index == MOUSE_BUTTON_LEFT and _snap.get("phase") == "camp":
+		var found := ""
+		var distance := 66.0
+		for id in _pin_locations:
+			var point: Vector3 = _pin_locations[id] - Vector3.UP * 0.85
+			var gap := _screen_at(point).distance_to(event.position)
+			if gap < distance:
+				found = id
+				distance = gap
+		if not found.is_empty():
+			_select_plot(found)
+
+func _screen_at(point: Vector3) -> Vector2:
+	var view := _field.get_child(0) as SubViewport
+	return _terrain.camera.unproject_position(point) * _field.size / Vector2(view.size)
+
+func _position_pins() -> void:
+	var view := _field.get_child(0) as SubViewport
+	if view.size.x < 2 or view.size.y < 2:
+		return
+	for id in _pin_buttons:
+		var pin: Button = _pin_buttons[id]
+		var position := _screen_at(_pin_locations[id])
+		pin.position = position - Vector2(pin.size.x / 2.0, pin.size.y)
+		pin.visible = Rect2(Vector2(18, 64), _stage.size - Vector2(36, 146)).has_point(position)
+
+func _camp_pin(id: String, name: String, point: Vector3, primary: bool) -> void:
+	var button := _add_button(_pins, name, func(): _select_plot(id), primary, 15)
+	button.size = button.get_combined_minimum_size()
+	_pin_buttons[id] = button
+	_pin_locations[id] = point
+
+func _select_plot(id: String) -> void:
+	_camp_tab = "plot"
+	_camp_plot = id
+	_refresh()
+
+func _configure_field_battle(node: Dictionary, gate_alive: bool) -> void:
+	var id := str(_snap.current_node)
+	if id == _field_scenario:
+		return
+	_field_scenario = id
+	_terrain.configure_battle(node, gate_alive)
 
 func _preview_battle(node: Dictionary, roster: Dictionary) -> void:
 	var attackers: Array = []
@@ -359,6 +467,12 @@ func _refresh() -> void:
 	var phase: String = _snap.get("phase", "title")
 	_update_top_bar()
 	_clear_panels()
+	_stage.hide()
+	var left := _left.get_parent() as ScrollContainer
+	var right := _right.get_parent() as ScrollContainer
+	left.custom_minimum_size.x = 322 if phase == "title" else 265
+	left.visible = true
+	right.visible = true
 	_battle_labels.clear()
 	_battle_focus_buttons.clear()
 	_phase_label.text = "[ %s ]" % _phase_chinese(phase)
@@ -371,6 +485,8 @@ func _refresh() -> void:
 		"prebattle":_show_prebattle()
 		"battle":   _show_battle()
 		"result":   _show_result()
+	left.visible = _left.get_child_count() > 0
+	right.visible = _right.get_child_count() > 0
 
 func _phase_chinese(p: String) -> String:
 	return {"title":"主菜单","camp":"营地","world":"天下","prebattle":"战前","battle":"交战","result":"结算"}.get(p, p)
@@ -378,7 +494,9 @@ func _phase_chinese(p: String) -> String:
 func _clear_panels() -> void:
 	_progress.clear()
 	_objective_label = null
-	for column in [_left, _center, _right]:
+	_pin_buttons.clear()
+	_pin_locations.clear()
+	for column in [_left, _center, _right, _footer, _pins]:
 		for child in column.get_children():
 			column.remove_child(child)
 			if child != _field:
@@ -389,18 +507,33 @@ func _update_top_bar() -> void:
 		_top_bar.remove_child(child)
 		child.queue_free()
 	_numbers.clear()
-	_add_label(_top_bar, "  QIN.EXE", Color("#e9c887"), 18)
-	for resource in CampEconomy.RESOURCES:
-		_numbers[resource] = _add_label(_top_bar, "", Color("#f0d6a1"), 17)
-	_clock_label = _add_label(_top_bar, "", Color("#aabbb0"))
-	_phase_label = _add_label(_top_bar, "", Color("#aabbb0"))
+	_chip("大秦 · 2076", Color("#fee2a8"), 19)
+	var title: bool = _snap.get("phase") == "title"
+	if not title:
+		for resource in CampEconomy.RESOURCES:
+			_numbers[resource] = _chip("", Color("#f2dfb9"), 16)
+	var gap := Control.new()
+	gap.size_flags_horizontal = SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(gap)
+	_clock_label = _chip("", Color("#c7dbcd"), 14)
+	_clock_label.get_parent().visible = not title
+	_phase_label = _chip("", Color("#c7dbcd"), 14)
+	_phase_label.get_parent().visible = not title
 	if _show_fps:
-		_fps_label = _add_label(_top_bar, "FPS %d" % Engine.get_frames_per_second(), Color("#bbdcb4"))
-	for label in _top_bar.get_children():
-		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_fps_label = _chip("FPS %d" % Engine.get_frames_per_second(), Color("#bbdcb4"), 14)
 	_add_button(_top_bar, "音乐", _music_settings)
 	_update_inventory()
 	_clock_text()
+
+func _chip(text: String, color: Color, points: int) -> Label:
+	var cell := PanelContainer.new()
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_theme_stylebox_override("panel", _button_style(Color("#18312ff3"), Color("#668a79")))
+	_top_bar.add_child(cell)
+	var label := _add_label(cell, text, color, points)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return label
 
 func _clock_text() -> void:
 	var clock_state: Dictionary = _snap.get("clock", {})
@@ -435,17 +568,22 @@ func _cost_text(cost: Dictionary) -> String:
 ## ── Title screen ────────────────────────────────────────────────────────────
 
 func _show_title() -> void:
-	if not _phase_label: return
-	_add_label(_center, "QIN.EXE · 征服世界", Color("#e8c860"), 28)
-	_add_label(_center, "公元前230年 · 秦王政东出", Color("#cbc09e"), 20)
-	_add_label(_center, "2076能推演新的办法。粮食、军队和道路仍由你组织。", Color("#bac6b7"), 16)
-	_add_spacer(_center, 20)
-	_add_button(_center, "新征程", _new_campaign, true)
-	_add_button(_center, "继续游戏", func(): _do("load"))
+	_show_field("camp", 0.0, true)
+	_pan = Vector3(-3.75, 0, 0.0)
+	_terrain.set_view(_pan)
+	_add_spacer(_left, 53)
+	var title := _card(_left)
+	_add_label(title, "公元前230年 · 秦王政东出", Color("#d8bd8e"), 15)
+	_add_label(title, "征讨世界", Color("#fae1a4"), 48)
+	_add_label(title, "从秦营出发。收粮练兵，打下城关，以新粮路支撑下一次远征。", Color("#d1e0d1"), 18)
+	_add_spacer(title, 8)
+	var entries := HBoxContainer.new()
+	title.add_child(entries)
+	_add_button(entries, "新征程", _new_campaign, true, 18)
+	if core.has_saved_progress():
+		_add_button(entries, "继续游戏", func(): _do("load"), false, 18)
 	if FileAccess.file_exists(ConquestCore.SAVE_PATH + ".bak"):
-		_add_button(_center, "恢复上一份备份", func(): _do("load", {"backup": true}))
-	_add_button(_center, "返回大秦：2076", func():
-		get_tree().change_scene_to_file("res://scenes/imperial_transformation.tscn"))
+		_add_button(title, "恢复上一份备份", func(): _do("load", {"backup": true}))
 
 func _music_settings() -> void:
 	_score.unlock()
@@ -530,163 +668,250 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _show_camp() -> void:
 	var eco: Dictionary = _snap.economy
-	var log_data: Dictionary = _snap.logistics
-	var arm: Dictionary = _snap.army
+	var army: Dictionary = _snap.army
+	var deliveries: Dictionary = _snap.logistics
 	var unlocks: Dictionary = eco.unlocks
-	_add_label(_left, "设施与工组", Color("#d8ba75"), 19)
+	_show_field("camp", 0.0, true)
+
+	var task := _card(_left)
+	_add_label(task, "东出前营", Color("#d8c18f"), 15)
+	_add_label(task, _camp_task_title(unlocks), Color("#fae1aa"), 25)
+	_add_label(task, _camp_instruction(eco, army, deliveries), Color("#e0e8d7"), 16)
+	if not deliveries.shipments.is_empty():
+		for shipment in deliveries.shipments:
+			_progress[shipment.id] = _add_label(task, "", Color("#9ce4bf"), 14)
+	if _snap.clock.paused:
+		_add_button(task, "继续模拟", func(): _do("resume"), true)
+
 	for facility in eco.facilities:
 		var id: String = facility.id
 		var type: String = facility.type
-		var definition: Dictionary = _get_data_dict("facility_defs")[type]
-		_progress[id] = _add_label(_left, "", Color("#d0d8d0"))
-		if int(facility.local_buffer) > 0:
-			_add_button(_left, "运回 · " + _facility_name(type),
-				func(): _do("manual_collect", {"facility_id": id}))
-		var limits: Array = definition.get("worker_slots", [])
-		if not limits.is_empty():
-			var row := HBoxContainer.new()
-			var count := int(facility.workers)
-			_add_button(row, "减少工组", func(): _do("assign_workers", {"facility_id": id, "count": count - 1})).disabled = count == 0
-			_add_button(row, "分配工组", func(): _do("assign_workers", {"facility_id": id, "count": count + 1})).disabled = count >= int(limits[int(facility.level) - 1])
-			_left.add_child(row)
-		if definition.has("recipe"):
-			_add_button(_left, "加工一批 · 3材 2钱", func(): _do("start_production", {"facility_id": id}))
-			if int(facility.ticks_until_output) > 0:
-				_add_button(_left, "取消加工", func(): _do("cancel_production", {"facility_id": id}))
-		if unlocks.has("E2") and int(facility.level) < int(definition.get("max_level", 1)):
-			_add_button(_left, "升级 · " + _facility_name(type), func(): _do("upgrade", {"facility_id": id}))
-	var construction: Dictionary = eco.construction
-	if not construction.is_empty():
-		_progress["construction"] = _add_label(_left, "", Color("#e9bc65"))
-		_add_button(_left, "撤销施工", func(): _do("cancel_construction"))
-	_add_label(_left, "建设", Color("#d8ba75"), 18)
+		var elevation := 0.88 if type == "farm" else 2.08
+		var point := _terrain.facility_point(id) + Vector3.UP * elevation
+		var priority: bool = id == _camp_plot or (id == "farm_0" and not unlocks.has("first_collect"))
+		_camp_pin(id, _facility_name(type), point, priority)
+	if unlocks.has("first_collect") and not unlocks.has("barracks_built"):
+		var building: bool = eco.construction.get("type", "") == "barracks"
+		_camp_pin("@barracks", "军营施工中" if building else "军营空地",
+			_terrain.plot_point("barracks") + Vector3.UP * 0.9, true)
+	_position_pins()
+
+	match _camp_tab:
+		"plot": _show_camp_plot(_card(_right), eco, army)
+		"build": _show_build_menu(_card(_right), eco)
+		"army": _show_camp_army(_card(_right), eco, army)
+		"supply":
+			_show_camp_supply(_card(_right), eco, deliveries)
+			_show_detachments()
+
+	_add_button(_footer, "天下", func(): _do("go_to_world"), army.units.size() >= 3)
+	_add_button(_footer, "建设", func(): _toggle_camp_tab("build"))
+	_add_button(_footer, "军备", func(): _toggle_camp_tab("army"))
+	_add_button(_footer, "补给", func(): _toggle_camp_tab("supply"))
+	_footer_gap()
+	var paused: bool = _snap.clock.paused
+	var speed := int(_snap.clock.speed)
+	_add_button(_footer, "继续" if paused else "暂停", func(): _do("resume" if paused else "pause"))
+	_add_button(_footer, "%d×" % speed, func(): _do("set_speed", {"speed": 2 if speed == 1 else 1}))
+	_add_button(_footer, "存档", func(): _do("save"))
+	_add_button(_footer, "主菜单", func(): _do("return_to_title"))
+
+func _camp_task_title(unlocks: Dictionary) -> String:
+	if unlocks.has("empire"):
+		return "远征世界"
+	if unlocks.has("first_win_Q02"):
+		return "向六国进军"
+	if unlocks.has("first_win_Q01"):
+		return "攻取新郑"
+	return "攻取东出前哨"
+
+func _camp_instruction(eco: Dictionary, army: Dictionary, deliveries: Dictionary) -> String:
+	var unlocks: Dictionary = eco.unlocks
+	if unlocks.has("empire"):
+		return "补充军粮和军资，在天下地图选择下一处据点。"
+	if unlocks.has("first_win_Q02"):
+		return "去天下地图接入已攻取的领地，沿粮路把当地物资运回营地。"
+	if unlocks.has("first_win_Q01"):
+		if not core.economy.has_facility("workshop"):
+			return "用前哨夺得的材料建设军需坊，为攻取新郑储备军资。"
+		if not unlocks.has("supplies_batch"):
+			return "点军需坊，分配工组并加工一批军资，再派车运回。"
+		return "在军营复整部队，带上新军资，去天下地图侦察新郑。"
+	if not unlocks.has("first_collect"):
+		if not deliveries.shipments.is_empty():
+			return "沿土路看粮车进仓；抵达后，才能用这批粮练兵。"
+		return "前哨需要三队兵。先点田里的「农庄」，派车把粮运进仓。"
+	if not unlocks.has("barracks_built"):
+		return "点场景里的军营空地。建好军营，就能训练第三支部队。"
+	if army.units.size() < 3:
+		return "点军营训练第三支步阵。两支步阵在前排护住弩队。"
+	return "点「天下」前往东出前哨。先布阵，再开战。"
+
+func _toggle_camp_tab(tab: String) -> void:
+	_camp_tab = "" if _camp_tab == tab else tab
+	_refresh()
+
+func _show_camp_plot(panel: VBoxContainer, eco: Dictionary, army: Dictionary) -> void:
+	if _camp_plot == "@barracks":
+		for facility in eco.facilities:
+			if facility.type == "barracks":
+				_camp_plot = facility.id
+				break
+	if _camp_plot == "@barracks":
+		_add_label(panel, "军营空地", Color("#fae1aa"), 22)
+		_add_label(panel, "建成后可训练步阵、弩队和后续兵种。", Color("#d1e0d1"), 15)
+		if not eco.construction.is_empty():
+			_show_construction(panel)
+		else:
+			_build_button(panel, "barracks")
+		return
+
+	var facility := core.economy.get_facility(_camp_plot)
+	if facility.is_empty():
+		return
+	var id: String = facility.id
+	var type: String = facility.type
+	var definition: Dictionary = _get_data_dict("facility_defs")[type]
+	_progress[id] = _add_label(panel, "", Color("#f4e5c3"), 16)
+	if int(facility.local_buffer) > 0:
+		var label := "运粮入仓" if type == "farm" else "派车运回"
+		_add_button(panel, label, func(): _do("manual_collect", {"facility_id": id}), true)
+	if type == "warehouse":
+		_add_label(panel, "粮车抵达后，货物才计入上方库存。", Color("#cbd9c9"), 15)
+	var limits: Array = definition.get("worker_slots", [])
+	if not limits.is_empty():
+		var row := HBoxContainer.new()
+		panel.add_child(row)
+		var count := int(facility.workers)
+		_add_button(row, "减少工组", func(): _do("assign_workers", {"facility_id": id, "count": count - 1})).disabled = count == 0
+		_add_button(row, "分配工组", func(): _do("assign_workers", {"facility_id": id, "count": count + 1})).disabled = count >= int(limits[int(facility.level) - 1])
+	if definition.has("recipe"):
+		_add_button(panel, "加工军资 · %s" % _cost_text(definition.recipe.input),
+			func(): _do("start_production", {"facility_id": id}), true)
+		if not facility.get("cycles", []).is_empty():
+			_add_button(panel, "取消加工", func(): _do("cancel_production", {"facility_id": id}))
+	if eco.unlocks.has("E2") and int(facility.level) < int(definition.get("max_level", 1)):
+		_add_button(panel, "升级设施", func(): _do("upgrade", {"facility_id": id}))
+	if type == "barracks":
+		_show_camp_army(panel, eco, army)
+	if type == "academy":
+		_show_research(panel)
+
+func _show_construction(panel: VBoxContainer) -> void:
+	_progress["construction"] = _add_label(panel, "", Color("#f4cf89"), 15)
+	_add_button(panel, "撤销施工", func(): _do("cancel_construction"))
+
+func _build_button(panel: VBoxContainer, type: String) -> void:
+	var definition: Dictionary = _get_data_dict("facility_defs")[type]
+	_add_button(panel, "建%s · %s" % [_facility_name(type), _cost_text(definition.build_cost[0])],
+		func(): _do("build", {"type": type}), true)
+
+func _show_build_menu(panel: VBoxContainer, eco: Dictionary) -> void:
+	_add_label(panel, "营地建设", Color("#fae1aa"), 22)
+	if not eco.construction.is_empty():
+		_show_construction(panel)
+		return
 	for type in _get_data_dict("facility_defs"):
 		var definition: Dictionary = _get_data_dict("facility_defs")[type]
 		var unlock: String = definition.get("unlock_after", "")
 		if type in ["basic_material", "office"] or definition.get("build_cost", []).is_empty():
 			continue
-		if not unlock.is_empty() and not unlocks.has(unlock):
+		if not unlock.is_empty() and not eco.unlocks.has(unlock):
 			continue
-		if type != "farm" and eco.facilities.any(func(f): return f.type == type):
+		if type != "farm" and core.economy.has_facility(type):
 			continue
-		var selected_type: String = type
-		_add_button(_left, "建%s · %s" % [_facility_name(type), _cost_text(definition.build_cost[0])],
-			func(): _do("build", {"type": selected_type}))
-	if unlocks.has("first_collect") and not unlocks.has("lumber_built"):
-		_add_button(_left, "基础采料 · 20秒", func(): _do("base_gather"))
+		_build_button(panel, type)
+	if eco.unlocks.has("first_collect") and not eco.unlocks.has("lumber_built"):
+		_add_button(panel, "基础采料 · 20秒", func(): _do("base_gather"))
+	for facility in eco.facilities:
+		var id: String = facility.id
+		_add_button(panel, "查看 " + _facility_name(facility.type), func(): _select_plot(id))
 
-	if eco.facilities.any(func(f): return f.type == "academy"):
-		_show_research()
-	_add_label(_right, "部队", Color("#d8ba75"), 19)
-	for unit in arm.units:
-		_add_label(_right, "%s　整备 %d%s" % [_unit_name(unit.type), int(unit.readiness),
-			" · 副军" if not core.army.is_free(unit.id) else ""])
-		var module: String = {"archer":"M5", "siege":"M6"}.get(unit.type, "")
-		if not module.is_empty() and unlocks.has(module) and core.army.is_free(unit.id):
-			var eligible_id: String = unit.id
-			var equipped: bool = unit.get("module", "") == module
-			var target_module := "" if equipped else module
-			_add_button(_right, "撤下试制模块" if equipped else ("装配连弩" if module == "M5" else "装配雷炮"),
-				func(): _do("equip_module", {"unit_id": eligible_id, "module": target_module}))
-		if int(unit.readiness) < 100:
-			var id: String = unit.id
-			_add_button(_right, "复整 " + _unit_name(unit.type), func(): _do("restore_readiness", {"unit_id": id}))
-		if arm.train_job.is_empty() and unlocks.has("M3") and unit.type != "siege":
-			var id: String = unit.id
-			_add_button(_right, "换装攻城队 · " + _unit_name(unit.type),
-				func(): _do("refit", {"unit_id": id, "type": "siege"}))
-	_add_label(_right, "军营作业", Color("#d8ba75"), 17)
+func _show_camp_army(panel: VBoxContainer, eco: Dictionary, arm: Dictionary) -> void:
+	_add_label(panel, "军营与部队", Color("#fae1aa"), 21)
+	var unlocks: Dictionary = eco.unlocks
 	if not arm.train_job.is_empty():
-		_progress["barracks_job"] = _add_label(_right, "", Color("#e9bc65"))
-		_add_button(_right, "取消军营作业", func(): _do("cancel_barracks"))
-	elif eco.facilities.any(func(f): return f.type == "barracks"):
+		_progress["barracks_job"] = _add_label(panel, "", Color("#f5d391"), 15)
+		_add_button(panel, "取消军营作业", func(): _do("cancel_barracks"))
+	elif core.economy.has_facility("barracks"):
 		for type in _get_data_dict("unit_defs"):
 			var definition: Dictionary = _get_data_dict("unit_defs")[type]
 			if definition.unlock != "start" and not unlocks.has(definition.unlock):
 				continue
-			var target: String = type
-			_add_button(_right, "训练 %s · %s" % [_unit_name(type), _cost_text(definition.train_cost)],
-				func(): _do("train", {"type": target}))
-		_add_button(_right, "应急征集 · 20粮 10钱", func(): _do("emergency"))
+			var chosen: String = type
+			_add_button(panel, "训练%s · %s" % [_unit_name(type), _cost_text(definition.train_cost)],
+				func(): _do("train", {"type": chosen}), chosen == "infantry" and arm.units.size() < 3)
+		_add_button(panel, "应急征集 · 20粮 10钱", func(): _do("emergency"))
 		if arm.units.filter(func(unit): return unit.readiness >= 60).size() < 3 and arm.units.size() >= 3:
-			_add_button(_right, "基础整训 · 20粮", func(): _do("basic_drill"))
-	_add_label(_right, "运输与订单", Color("#d8ba75"), 17)
-	for shipment in log_data.shipments:
-		_progress[shipment.id] = _add_label(_right, "", Color("#b4cdbc"))
+			_add_button(panel, "基础整训 · 20粮", func(): _do("basic_drill"))
+	for unit in arm.units:
+		var id: String = unit.id
+		_add_label(panel, "%s  整备%d%s" % [_unit_name(unit.type), int(unit.readiness),
+			" · 副军" if not core.army.is_free(id) else ""])
+		var module: String = {"archer":"M5", "siege":"M6"}.get(unit.type, "")
+		if not module.is_empty() and unlocks.has(module) and core.army.is_free(id):
+			var equipped: bool = unit.get("module", "") == module
+			var target_module := "" if equipped else module
+			_add_button(panel, "撤下试制模块" if equipped else ("装配连弩" if module == "M5" else "装配雷炮"),
+				func(): _do("equip_module", {"unit_id": id, "module": target_module}))
+		if int(unit.readiness) < 100:
+			_add_button(panel, "复整 " + _unit_name(unit.type), func(): _do("restore_readiness", {"unit_id": id}))
+		if arm.train_job.is_empty() and unlocks.has("M3") and unit.type != "siege":
+			_add_button(panel, "换装攻城队 · " + _unit_name(unit.type),
+				func(): _do("refit", {"unit_id": id, "type": "siege"}))
+	if core.economy.has_facility("academy") and _camp_tab == "army":
+		_show_research(panel)
+
+func _show_camp_supply(panel: VBoxContainer, eco: Dictionary, delivery: Dictionary) -> void:
+	_add_label(panel, "运输与订单", Color("#fae1aa"), 22)
+	var unlocks: Dictionary = eco.unlocks
 	if unlocks.has("L1"):
-		_add_button(_right, "停用自动收储" if log_data.auto_collect else "启用粮官自动收储",
+		_add_button(panel, "停用自动收储" if delivery.auto_collect else "启用粮官自动收储",
 			func(): _do("toggle_auto_collect"))
 	if unlocks.has("E2"):
-		_add_button(_right, "暂停军资续作" if eco.auto_produce else "配额生产 · %d军资" % core.economy.production_target,
+		_add_button(panel, "暂停军资续作" if eco.auto_produce else "配额生产 · %d军资" % core.economy.production_target,
 			func(): _do("toggle_auto_produce"))
 		var quota := HBoxContainer.new()
 		for amount in [40, 80, 120]:
 			var target: int = amount
-			_add_button(quota, "%d 军资" % target,
-				func(): _do("production_policy", {"target": target}))
-		_right.add_child(quota)
+			_add_button(quota, str(target), func(): _do("production_policy", {"target": target}))
+		panel.add_child(quota)
 	if unlocks.has("G6"):
 		for slot in [1, 2]:
 			var id: int = slot
-			_add_button(_right, "保存配额 %d" % id, func(): _do("production_preset", {"slot": id, "store": true}))
+			_add_button(panel, "保存配额 %d" % id, func(): _do("production_preset", {"slot": id, "store": true}))
 			if _snap.production_presets.has(id):
-				_add_button(_right, "套用配额 %d · %d军资" % [id, int(_snap.production_presets[id].target)],
+				_add_button(panel, "套用配额 %d · %d军资" % [id, int(_snap.production_presets[id].target)],
 					func(): _do("production_preset", {"slot": id}))
 	for order in _get_data("economy_orders"):
 		if not unlocks.has(order.get("unlock", "")):
 			continue
 		var id: String = order.id
-		_add_button(_right, "%s · %s → %s" % [order.name, _cost_text(order.input), _cost_text(order.output)],
+		_add_button(panel, "%s · %s → %s" % [order.name, _cost_text(order.input), _cost_text(order.output)],
 			func(): _do("fill_order", {"order_id": id}))
-	_show_detachments()
 
-	_add_label(_center, "东出前营", Color("#ebc580"), 25)
-	_add_label(_center, "当前目标", Color("#a5c2ad"), 16)
-	var goal := "把第一车粮运入仓。农庄有20粮待运。"
-	if unlocks.has("first_collect"):
-		goal = "建军营。施工完成后才能训练新部队。"
-		if unlocks.has("barracks_built"):
-			goal = "在军营训练第三支部队。" if arm.units.size() < 3 else "编成两支前排步阵与一支后排弩队，出征东出前哨。"
-	if unlocks.has("first_win_Q01"):
-		goal = "准备军资与阵型，出征新郑。"
-		if not eco.facilities.any(func(facility): return facility.type == "workshop"):
-			goal = "前哨首胜开放军需坊。用战利品建坊，分配一组工役。"
-		elif not unlocks.has("supplies_batch"):
-			goal = "手动加工第一批军资，待产地完工后运回。"
-		elif not unlocks.has("L1"):
-			goal = "完成两次手动入仓，并给材场分配工组，开放自动收储。"
-	if unlocks.has("first_win_Q02"):
-		goal = "在天下接入已攻取的地区，或整备部队继续出征。"
-	if unlocks.has("empire"):
-		goal = "六国已统一。整备远征军，向世界战区推进。"
-	_add_label(_center, goal, Color("#e2e5d9"), 19)
-	_show_field("camp", 330)
-	_add_spacer(_center, 3)
-	_add_button(_center, "进入天下（征战）", func(): _do("go_to_world"), true)
-	var paused: bool = _snap.clock.paused
-	var speed := int(_snap.clock.speed)
-	_add_button(_center, "继续" if paused else "暂停", func(): _do("resume" if paused else "pause"))
-	_add_button(_center, "1× 速度" if speed == 1 else "2× 速度",
-		func(): _do("set_speed", {"speed": 2 if speed == 1 else 1}))
-	_add_button(_center, "存档", func(): _do("save"))
-	_add_button(_center, "存档并回主菜单", func(): _do("return_to_title"))
+func _footer_gap() -> void:
+	var gap := Control.new()
+	gap.size_flags_horizontal = SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer.add_child(gap)
 
-func _show_research() -> void:
-	_add_label(_right, "工学馆", Color("#d8ba75"), 19)
+func _show_research(panel: VBoxContainer) -> void:
+	_add_label(panel, "工学馆", Color("#d8ba75"), 19)
 	if not _snap.research_queue.is_empty():
-		_progress["research"] = _add_label(_right, "", Color("#e9bc65"))
+		_progress["research"] = _add_label(panel, "", Color("#e9bc65"))
 		return
 	for id in core.tech_defs.keys() + ["MIII"]:
 		var check := core.research_status(id)
 		if not check.ok:
 			continue
 		var chosen: String = id
-		_add_button(_right, "%s · %s" % [check.tech.name, _cost_text(check.tech.cost)],
+		_add_button(panel, "%s · %s" % [check.tech.name, _cost_text(check.tech.cost)],
 			func(): _do("research", {"tech_id": chosen}))
-		_add_label(_right, check.tech.description, Color("#b5c9bc"), 13)
+		_add_label(panel, check.tech.description, Color("#b5c9bc"), 13)
 	for id in _snap.researched:
 		if not _snap.economy.unlocks.has(id) and core.tech_defs.has(id):
-			_add_label(_right, str(core.tech_defs[id].name) + " · 待试制", Color("#b5c9bc"), 13)
+			_add_label(panel, str(core.tech_defs[id].name) + " · 待试制", Color("#b5c9bc"), 13)
 
 func _update_camp_progress() -> void:
 	if _snap.get("phase") != "camp":
@@ -720,61 +945,100 @@ func _update_camp_progress() -> void:
 ## ── World map ───────────────────────────────────────────────────────────────
 
 func _show_world() -> void:
-	_add_label(_center, "天下 · 世界远征" if _snap.economy.unlocks.has("empire") else "天下 · 六国", Color("#ebc580"), 25)
-	if _snap.economy.unlocks.has("empire"):
-		_route_map(156)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 180
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_center.add_child(scroll)
-	var entries := VBoxContainer.new()
-	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(entries)
-	var map_state: Dictionary = _snap.map
+	var imperial: bool = _snap.economy.unlocks.has("empire")
+	var overseas := imperial and not _show_mainland
+	var entries := {}
 	for id in _get_data_dict("nodes"):
-		var definition: Dictionary = _get_data_dict("nodes")[id]
-		var owned: bool = map_state.owned.has(id)
-		var blocked := core.node_block_reason(id)
-		var reachable := blocked.is_empty()
-		var card := HBoxContainer.new()
-		var name := "%s · %s · %s" % [definition.chapter, definition.year, definition.name]
-		var info := _add_label(card, name, Color("#e2d2a6") if reachable else Color("#9a9d93"))
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var region: Dictionary = map_state.integrated.get(id, {})
-		if not region.is_empty():
-			_progress["region:" + id] = _add_label(card, "已安排接入", Color("#a3d4b2"))
-			if _snap.economy.unlocks.has("G3"):
-				var node_id: String = id
-				_add_button(card, "停运" if region.get("route_open", true) else "复运",
-					func(): _do("toggle_route", {"node_id": node_id}))
-			if definition.get("port", false) and _snap.economy.unlocks.has("hire_port"):
-				var node_id: String = id
-				_add_button(card, "港务官已就任" if _snap.port_office == id else "任命港务官",
-					func(): _do("appoint_port", {"node_id": node_id}))
-		elif owned and definition.has("region_income"):
-			var node_id: String = id
-			_add_button(card, "仓驿直辖 · 20材 20钱", func():
-				_do("integrate", {"node_id": node_id, "method": "direct"}))
-			_add_button(card, "地方协作 · 10钱", func():
-				_do("integrate", {"node_id": node_id, "method": "local"}))
-		elif owned:
-			_add_label(card, "已攻取", Color("#a3d4b2"))
-		elif reachable:
-			var node_id: String = id
-			_add_button(card, "出征 · " + str(definition.name), func():
-				_do("select_node", {"node_id": node_id}), true)
-		else:
-			_add_label(card, blocked, Color("#9a9d93"), 13)
-		entries.add_child(card)
-	_show_events()
-	_show_detachments()
+		if id.begins_with("W") == overseas:
+			entries[id] = _get_data_dict("nodes")[id]
+	if _world_plot.is_empty() or not entries.has(_world_plot):
+		for id in entries:
+			if not _snap.map.owned.has(id) and core.node_block_reason(id).is_empty():
+				_world_plot = id
+				break
+		if not entries.has(_world_plot):
+			_world_plot = entries.keys()[0]
+
+	_add_label(_center, "天下 · 远征路线" if overseas else "天下 · 秦与六国", Color("#f5ddad"), 26)
+	var atlas := ConquestAtlas.new()
+	atlas.sites = entries
+	atlas.won = _snap.map.first_wins
+	atlas.world = overseas
+	_center.add_child(atlas)
+	for id in entries:
+		var node_id: String = id
+		var selected := node_id == _world_plot
+		var owned: bool = _snap.map.owned.has(node_id)
+		var reachable := core.node_block_reason(node_id).is_empty()
+		var title: String = entries[id].name
+		var chip := title if selected or id == "Q02" else ("旗" if owned else ("＋" if reachable else "·"))
+		var button := _add_button(atlas, chip, func():
+			_world_plot = node_id
+			_refresh(), selected, 14)
+		button.tooltip_text = title
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.size = button.get_combined_minimum_size()
+		atlas.resized.connect(func():
+			button.position = atlas.site_point(node_id) * atlas.size - button.size / 2.0)
+		button.position = atlas.site_point(node_id) * atlas.size - button.size / 2.0
+
+	_show_world_site(_card(_right), _world_plot, entries[_world_plot])
+	if _world_panel == "events":
+		_show_events()
+	elif _world_panel == "detachments":
+		_show_detachments()
 	_update_regions()
-	_add_button(_center, "回营", func(): _do("go_to_camp"))
+	_add_button(_footer, "回营", func(): _do("go_to_camp"))
+	if imperial:
+		_add_button(_footer, "六国" if overseas else "海外", func():
+			_show_mainland = not _show_mainland
+			_refresh())
+	if not _snap.map.first_wins.is_empty():
+		_add_button(_footer, "短事件", func():
+			_world_panel = "" if _world_panel == "events" else "events"
+			_refresh())
+	if _snap.economy.unlocks.has("G5"):
+		_add_button(_footer, "副军", func():
+			_world_panel = "" if _world_panel == "detachments" else "detachments"
+			_refresh())
+	_footer_gap()
 	if _snap.clock.paused:
-		_add_button(_center, "继续模拟", func(): _do("resume"))
-	_add_button(_center, "存档", func(): _do("save"))
-	_add_button(_center, "存档并回主菜单", func(): _do("return_to_title"))
+		_add_button(_footer, "继续模拟", func(): _do("resume"))
+	_add_button(_footer, "存档", func(): _do("save"))
+	_add_button(_footer, "主菜单", func(): _do("return_to_title"))
+
+func _show_world_site(panel: VBoxContainer, id: String, node: Dictionary) -> void:
+	_add_label(panel, "%s · %s" % [node.chapter, node.year], Color("#dcc592"), 14)
+	_add_label(panel, node.name, Color("#f6dea4"), 27)
+	var region: Dictionary = _snap.map.integrated.get(id, {})
+	if not region.is_empty():
+		_progress["region:" + id] = _add_label(panel, "已安排接入", Color("#a3d4b2"))
+		if _snap.economy.unlocks.has("G3"):
+			_add_button(panel, "停运" if region.get("route_open", true) else "复运",
+				func(): _do("toggle_route", {"node_id": id}))
+		if node.get("port", false) and _snap.economy.unlocks.has("hire_port"):
+			_add_button(panel, "港务官已就任" if _snap.port_office == id else "任命港务官",
+				func(): _do("appoint_port", {"node_id": id}))
+		return
+	if _snap.map.owned.has(id):
+		_add_label(panel, "已攻取", Color("#a6ddae"))
+		if node.has("region_income"):
+			var goods: Dictionary = node.region_income
+			_add_label(panel, "接入后每分钟回流%d%s。" % [goods.amount, _resource_name(goods.resource)], Color("#cbdacb"))
+			_add_button(panel, "仓驿直辖 · 20材 20钱", func():
+				_do("integrate", {"node_id": id, "method": "direct"}))
+			_add_button(panel, "地方协作 · 10钱", func():
+				_do("integrate", {"node_id": id, "method": "local"}))
+		return
+	var blocked := core.node_block_reason(id)
+	if not blocked.is_empty():
+		_add_label(panel, blocked, Color("#dbc28d"))
+		return
+	_add_label(panel, "守军 %d 队" % node.enemy.size(), Color("#d5e1cd"))
+	_add_label(panel, "出征军需  " + _cost_text(node.expedition_cost), Color("#e7ce9a"))
+	if node.has("scenario"):
+		_add_label(panel, node.scenario, Color("#c4d7c7"), 15)
+	_add_button(panel, "出征 · " + str(node.name), func(): _do("select_node", {"node_id": id}), true)
 
 func _update_regions() -> void:
 	if _snap.get("phase") != "world":
@@ -859,13 +1123,22 @@ func _show_prebattle() -> void:
 	var node: Dictionary = _get_data_dict("nodes")[_snap.current_node]
 	var roster: Dictionary = _snap.army
 	var names := {"FL":"前左", "FC":"前中", "FR":"前右", "BL":"后左", "BC":"后中", "BR":"后右"}
-	_add_label(_center, "战前 · " + str(node.name), Color("#ebc580"), 24)
-	_add_label(_center, "先选部队，再选格位。弩队在前排遭近战时护甲降低10。", Color("#b5c9bc"), 16)
-	_show_field("battle", 267)
+	_show_field("battle", 0.0, true)
+	_configure_field_battle(node, node.get("has_gate", false))
+	var scouting := _card(_left)
+	_add_label(scouting, "布阵", Color("#d6be90"), 14)
+	_add_label(scouting, str(node.name), Color("#f6dca2"), 26)
+	_add_label(scouting, "点部队，再点编队格。前排步阵护住后排弩队。", Color("#dee6d6"), 15)
 	_preview_battle(node, roster)
+	var skyline := Control.new()
+	skyline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skyline.size_flags_vertical = SIZE_EXPAND_FILL
+	_center.add_child(skyline)
+	var formation := _card(_center)
+	formation.get_parent().size_flags_horizontal = SIZE_SHRINK_CENTER
 	var grid := GridContainer.new()
 	grid.columns = 3
-	_center.add_child(grid)
+	formation.add_child(grid)
 	for slot in ArmyRoster.SLOTS:
 		var id: String = roster.formation.get(slot, "")
 		var unit := core.army.get_unit(id)
@@ -873,26 +1146,29 @@ func _show_prebattle() -> void:
 		var label := "%s\n%s" % [names[slot], _unit_name(unit.type) if not unit.is_empty() else ("空位" if open else "未开放")]
 		var chosen: String = slot
 		var button := _formation_button(grid, label, id, chosen, func(): _choose_slot(chosen, id))
-		button.custom_minimum_size = Vector2(100, 62)
+		button.custom_minimum_size = Vector2(88, 48)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not open
 
 	if node.has("scenario"):
-		_add_label(_left, str(node.scenario), Color("#bebfaa"))
+		_add_label(scouting, str(node.scenario), Color("#bebfaa"), 15)
 	if _snap.current_node == "Q03" and _snap.completed_events.has("S02"):
-		_add_label(_left, "斥候已确认 · 林道抑制中列骑兵，右后排是弩队。", Color("#a3d4b2"), 13)
-	_add_label(_left, "敌方编队", Color("#e8a690"), 19)
+		_add_label(scouting, "斥候已确认 · 林道抑制中列骑兵，右后排是弩队。", Color("#a3d4b2"), 13)
+	_add_label(scouting, "敌方编队", Color("#e8a690"), 17)
 	for enemy in node.enemy:
-		_add_label(_left, "%s · %s　耐久%d" % [names[enemy.slot], _unit_name(enemy.type), int(enemy.hp)])
-	_add_label(_right, "可用部队", Color("#b5d6c0"), 19)
+		_add_label(scouting, "%s · %s　耐久%d" % [names[enemy.slot], _unit_name(enemy.type), int(enemy.hp)], Color("#e3d1bf"), 13)
+	var recruits := _card(_right)
+	_add_label(recruits, "可用部队", Color("#cfebd5"), 19)
 	for unit in roster.units:
 		var id: String = unit.id
 		var label := "%s · 整备%d%s" % [_unit_name(unit.type), int(unit.readiness), " · 已选" if id == _selected_unit else ""]
-		var button := _formation_button(_right, label, id, "", func():
+		var button := _formation_button(recruits, label, id, "", func():
 			_selected_unit = id
 			_refresh())
+		button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		button.disabled = int(unit.readiness) < 60 or not core.army.is_free(id)
-	_add_label(_right, "将领与谋士", Color("#d8ba75"), 16)
+	if _snap.economy.unlocks.has("first_win_Q01"):
+		_add_label(recruits, "将领与谋士", Color("#d8ba75"), 16)
 	for kind in ["hero", "advisor"]:
 		for id in _get_data_dict(kind + "_defs"):
 			var definition: Dictionary = _get_data_dict(kind + "_defs")[id]
@@ -900,11 +1176,11 @@ func _show_prebattle() -> void:
 				continue
 			var person: String = id
 			var role: String = kind
-			_add_button(_right, "%s · %s" % [definition.name, "已任命" if roster.get(kind + "_slot") == person else "任命"],
+			_add_button(recruits, "%s · %s" % [definition.name, "已任命" if roster.get(kind + "_slot") == person else "任命"],
 				func(): _do("assign_" + role, {role + "_id": person}))
 	for key in node.get("routes", {}):
 		var id: String = key
-		_add_button(_left, str(node.routes[id].name) + (" · 已选" if _snap.route_choice == id else ""),
+		_add_button(scouting, str(node.routes[id].name) + (" · 已选" if _snap.route_choice == id else ""),
 			func(): _do("choose_route", {"route_id": id}))
 	var adviser: Dictionary = _get_data_dict("advisor_defs").get(roster.advisor_slot, {})
 	for key in adviser.get("schemes", {}):
@@ -912,11 +1188,11 @@ func _show_prebattle() -> void:
 		var scheme: Dictionary = adviser.schemes[id]
 		var name: String = {"supply_coord": "军需协调", "intake_plan": "接收预案",
 			"scout": "先遣侦察", "break_formation": "破阵准备"}.get(id, scheme.get("name", id))
-		_add_button(_right, name + " · " + _cost_text(scheme.cost) + (" · 已选" if _snap.scheme_choice == id else ""),
+		_add_button(recruits, name + " · " + _cost_text(scheme.cost) + (" · 已选" if _snap.scheme_choice == id else ""),
 			func(): _do("choose_scheme", {"scheme_id": "" if _snap.scheme_choice == id else id}))
-	_add_label(_center, "出征 · " + _cost_text(core.expedition_plan().cost), Color("#e7ba74"))
-	_add_button(_center, "开战", func(): _do("start_battle"), true)
-	_add_button(_center, "回天下", func(): _do("go_to_world"))
+	_add_button(_footer, "回天下", func(): _do("go_to_world"))
+	_footer_gap()
+	_add_button(_footer, "开战 · " + _cost_text(core.expedition_plan().cost), func(): _do("start_battle"), true)
 
 func _formation_button(parent: Node, text_value: String, id: String, slot: String, clicked: Callable) -> ConquestFormationButton:
 	var button := ConquestFormationButton.new()
@@ -945,41 +1221,42 @@ func _choose_slot(slot: String, current: String) -> void:
 
 func _show_battle() -> void:
 	var btl: Dictionary = _snap.get("battle", {})
-	_show_field("battle", 310)
-	_battle_summary = _add_label(_center,
-		"交战 Tick%d CP%d/%d" % [btl.get("tick",0), btl.get("cp",0), btl.get("cp_max",3)],
-		Color("#e8c060"), 18)
-
-	## Attacker units
-	_add_label(_left, "── 我方 ──", Color("#80c0e0"))
+	var node: Dictionary = _get_data_dict("nodes")[_snap.current_node]
+	_show_field("battle", 0.0, true)
+	_configure_field_battle(node, int(btl.get("gate_hp", 0)) > 0)
+	_battle_view.paused = _snap.clock.paused
+	var command := _card(_left)
+	_add_label(command, str(node.name), Color("#ffdf9f"), 25)
+	_battle_summary = _add_label(command, "交战", Color("#e4d1ae"), 15)
+	_add_label(command, "秦军", Color("#9be4c8"), 16)
 	for u in btl.get("attacker", []):
 		var pct := int(float(u.hp) / float(maxi(1, u.max_hp)) * 100)
-		_battle_labels[u.id] = _add_label(_left,
-			"[%s] %s %d%% HP" % [u.slot, _unit_name(u.type), pct],
-			Color("#80c0e0") if u.hp > 0 else Color("#555"), 13)
+		_battle_labels[u.id] = _add_label(command, "%s %d%%" % [_unit_name(u.type), pct], Color("#d8e6d8"), 13)
 
-	_add_label(_right, "敌方", Color("#e08080"), 19)
+	_defender_panel = _card(_right)
+	_add_label(_defender_panel, str(node.chapter) + "军", Color("#ffba99"), 18)
 	for unit in btl.defender:
 		_defender_line(unit, btl.orders_enabled)
 
 	if btl.get("has_gate", false) or not btl.get("escort", {}).is_empty() or int(btl.get("reinforcements_left", 0)) > 0:
-		_objective_label = _add_label(_right, "", Color("#f0a060"))
+		_objective_label = _add_label(_defender_panel, "", Color("#f0a060"))
 
 	if btl.orders_enabled:
-		_q_label = _add_label(_center, "集火", Color("#e0d080"))
-		_e_label = _add_label(_center, "坚守", Color("#80d0a0"))
-		_add_button(_center, "E · 坚守", func(): _do("issue_order", {"order": "E"}))
+		_q_label = _add_label(command, "集火", Color("#e0d080"))
+		_e_label = _add_label(command, "坚守", Color("#80d0a0"))
+		_add_button(_footer, "坚守 · E", func(): _do("issue_order", {"order": "E"}))
 		if _snap.economy.unlocks.has("G2"):
-			_add_button(_left, "停用自动军令" if _snap.auto_orders_enabled else "启用自动军令",
+			_add_button(command, "停用自动军令" if _snap.auto_orders_enabled else "启用自动军令",
 				func(): _do("toggle_auto_orders"))
-	_add_button(_center, "撤退", func(): _confirm("撤退", "撤退保留已付军资并结算整备损耗。", func(): _do("retreat")))
+	_add_button(_footer, "撤退", func(): _confirm("撤退", "撤退保留已付军资并结算整备损耗。", func(): _do("retreat")))
+	_footer_gap()
 	var paused: bool = _snap.clock.paused
-	_add_button(_center, "继续交战" if paused else "暂停交战", func(): _do("resume" if paused else "pause"))
+	_add_button(_footer, "继续交战" if paused else "暂停交战", func(): _do("resume" if paused else "pause"))
 	if _snap.map.first_wins.has("Q01"):
 		var speed := int(_snap.clock.speed)
-		_add_button(_center, "%d× 速度" % speed, func(): _do("set_speed", {"speed": 2 if speed == 1 else 1}))
-	_add_button(_center, "存档", func(): _do("save"))
-	_add_button(_center, "存档并回主菜单", func(): _do("return_to_title"))
+		_add_button(_footer, "%d×" % speed, func(): _do("set_speed", {"speed": 2 if speed == 1 else 1}))
+	_add_button(_footer, "存档", func(): _do("save"))
+	_add_button(_footer, "主菜单", func(): _do("return_to_title"))
 	_on_battle_tick(btl.attacker, btl.defender)
 
 func _defender_line(unit: Dictionary, orders: bool) -> void:
@@ -993,7 +1270,7 @@ func _defender_line(unit: Dictionary, orders: bool) -> void:
 		_battle_focus_buttons[id] = _add_button(row, "集火", func():
 			_target_id = id
 			_do("issue_order", {"order": "Q", "target_id": id}))
-	_right.add_child(row)
+	_defender_panel.add_child(row)
 
 ## ── Result ───────────────────────────────────────────────────────────────────
 
@@ -1002,32 +1279,37 @@ func _show_result() -> void:
 	var status: String = res.get("status", "?")
 	if status == "won" and res.get("node_id") == "W603":
 		_show_world_end()
-	var color := Color("#80e060") if status == "won" else Color("#e06060")
-	_add_label(_center,
-		"── %s ──" % ("🏆 胜利" if status=="won" else "💀 失败"), color, 24)
 	var node: Dictionary = _get_data_dict("nodes").get(res.get("node_id", ""), {})
-	_add_label(_center, str(node.get("name", "")), Color("#e2d2a6"), 20)
+	_show_field("battle", 0.0, true)
+	_configure_field_battle(node, status != "won" and node.get("has_gate", false))
+	_battle_view.paused = true
+	var briefing := _card(_left)
+	_add_label(briefing, str(node.get("name", "")), Color("#e6d5b0"), 19)
+	var headline := {"won": "攻取成功", "lost": "交战失利", "retreated": "已撤军"}.get(status, "战果") as String
+	_add_label(briefing, headline, Color("#fbe1a4") if status == "won" else Color("#f7baa1"), 30)
 	var rewards: Dictionary = res.get("rewards", {})
 	if not rewards.is_empty():
-		_add_label(_center, "首胜奖励：", Color("#e8c060"))
-		for res_key in rewards:
-			_add_label(_center, "  %s +%d" % [_resource_name(res_key), int(rewards[res_key])], Color("#f0d090"))
+		_add_label(briefing, "战利品 · " + _cost_text(rewards), Color("#ffd388"), 17)
+	if status == "won" and res.get("node_id") == "Q01":
+		_add_label(briefing, "内史腾加入。回营建设军需坊，把战利品变成攻取新郑的补给。", Color("#d8edcd"), 15)
+	elif status == "won" and node.has("region_income"):
+		_add_label(briefing, "在天下地图接入该地后，可把这里的物资持续运回营地。", Color("#d8edcd"), 15)
 	if res.get("han_protected", false):
-		_add_label(_center, "韩章保护已返还出征费和全部参战整备", Color("#80c0ff"))
+		_add_label(briefing, "韩章保护已返还出征费和全部参战整备", Color("#aed8eb"))
 	if res.get("protection_exhausted", false):
-		_add_label(_center, "韩章保护已用尽。回营后可整训或征集军资。", Color("#edb591"))
+		_add_label(briefing, "韩章保护已用尽。回营后可整训或征集军资。", Color("#edb591"))
 	if status != "won":
-		_add_label(_center, str(res.get("reason", "撤回营地")) + "。检查损耗最大的一列和前排配置。", Color("#edb591"))
+		_add_label(briefing, str(res.get("reason", "撤回营地")) + "。检查损耗最大的一列和前排配置。", Color("#edb591"))
 	if res.get("node_id") == "Q05" and status == "won":
-		_add_label(_center, "李信加入 · 骑兵机动与集火增益", Color("#bce1bf"))
-	_add_label(_right, "本场损耗", Color("#d8ba75"), 17)
+		_add_label(briefing, "李信加入 · 骑兵机动与集火增益", Color("#bce1bf"))
+	var ledger := _card(_right)
+	_add_label(ledger, "本场损耗", Color("#dfc58f"), 17)
 	for loss in res.get("losses", []):
 		var unit := core.army.get_unit(loss.unit_id)
 		if not unit.is_empty():
-			_add_label(_right, "%s · 耐久损失%d%% · 剩余整备%d" % [
+			_add_label(ledger, "%s · 耐久损失%d%% · 整备%d" % [
 				_unit_name(unit.type), roundi(float(loss.loss_ratio) * 100), int(unit.readiness)])
-	_add_spacer(_center, 10)
-	_add_button(_center, "回营", func(): _do("acknowledge_result"), true)
+	_add_button(briefing, "回营", func(): _do("acknowledge_result"), true)
 	if status == "won" and res.get("node_id") == "Q12" and not _snap.unification_seen:
 		call_deferred("_show_unification")
 
@@ -1094,8 +1376,7 @@ func _add_label(parent: Node, text: String,
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", color)
-	if size != 14:
-		l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", size)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	parent.add_child(l)
 	return l
@@ -1111,10 +1392,15 @@ func _add_button(parent: Node, text: String, action: Callable,
 	if OS.has_feature("web"):
 		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	b.text = text
+	if parent is VBoxContainer:
+		b.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	if size != 14:
 		b.add_theme_font_size_override("font_size", size)
 	if primary:
-		b.add_theme_color_override("font_color", Color("#ffe060"))
+		b.add_theme_stylebox_override("normal", _button_style(Color("#e7c787"), Color("#f9dda6")))
+		b.add_theme_stylebox_override("hover", _button_style(Color("#f3d8a1"), Color("#fff0c6")))
+		b.add_theme_color_override("font_color", Color("#342b20"))
+		b.add_theme_color_override("font_hover_color", Color("#342b20"))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
