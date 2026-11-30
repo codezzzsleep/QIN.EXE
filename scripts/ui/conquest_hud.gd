@@ -17,6 +17,12 @@ var _target_id := ""
 var _q_label: Label
 var _e_label: Label
 var _seen_order_hints: Dictionary = {}
+var _field: SubViewportContainer
+var _terrain: ConquestTerrainAdapter
+var _convoys: ConquestLogisticsView
+var _battle_view: ConquestBattleView
+var _terrain_kind := ""
+var _facility_names: Dictionary = {}
 var _snap: Dictionary = {}  ## latest snapshot
 
 ## Persistent panel references
@@ -38,6 +44,12 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font = CJK_FONT
 	theme.default_font_size = 16
+	theme.set_stylebox("normal", "Button", _button_style(Color("#28332d"), Color("#56685a")))
+	theme.set_stylebox("hover", "Button", _button_style(Color("#384b3e"), Color("#bfac7e")))
+	theme.set_stylebox("pressed", "Button", _button_style(Color("#464333"), Color("#d4ba82")))
+	theme.set_stylebox("disabled", "Button", _button_style(Color("#202722"), Color("#37423a")))
+	for type in _get_data_dict("facility_defs"):
+		_facility_names[type] = _get_data_dict("facility_defs")[type].name
 
 	## Create core as a child Node (needs _process)
 	core = ConquestCore.new()
@@ -101,6 +113,8 @@ func _ready() -> void:
 	_on_state_changed(core.snapshot())
 
 func _process(delta: float) -> void:
+	if _terrain_kind == "camp" and _snap.get("phase") == "camp" and is_instance_valid(_convoys):
+		_convoys.sync(core.logistics.shipments, core.economy.facilities)
 	if _notice_timer > 0:
 		_notice_timer -= delta
 		if _notice_timer <= 0:
@@ -120,6 +134,8 @@ func _on_state_changed(snap: Dictionary) -> void:
 	_refresh()
 
 func _on_battle_event(events: Array) -> void:
+	if is_instance_valid(_battle_view) and _terrain_kind == "battle":
+		_battle_view.hit(events)
 	for e in events:
 		if e.get("type") == "result":
 			var status: String = e.get("status", "")
@@ -130,6 +146,9 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 		return
 	_snap["clock"]["tick"] = core.clock.tick
 	_clock_text()
+	if is_instance_valid(_battle_view):
+		_battle_view.sync({"battle_id": core.battle.battle_id, "tick": core.battle.tick,
+			"attacker": attacker, "defender": defender})
 	_battle_summary.text = "交战 %.1f 秒　军令 %d/%d" % [
 		core.battle.tick / 10.0, core.battle.cp, BattleSim.CP_MAX]
 	if core.battle.orders_enabled:
@@ -146,7 +165,7 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 		for unit in units:
 			var label: Label = _battle_labels.get(unit.id)
 			if label != null:
-				label.text = "[%s] %s %d%% HP" % [unit.slot, unit.type,
+				label.text = "[%s] %s %d%% HP" % [unit.slot, _unit_name(unit.type),
 					int(100.0 * unit.hp / maxi(1, unit.max_hp))]
 			var focus: Button = _battle_focus_buttons.get(unit.id)
 			if focus != null:
@@ -182,6 +201,67 @@ func _on_camp_tick() -> void:
 		_update_inventory()
 		_update_camp_progress()
 		_update_regions()
+	if _terrain_kind == "camp" and _snap.get("phase") == "camp":
+		_sync_facilities()
+
+func _button_style(background: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	return style
+
+func _show_field(kind: String, height: float) -> void:
+	if _terrain_kind != kind:
+		if is_instance_valid(_field):
+			_field.queue_free()
+		_terrain_kind = kind
+		_field = SubViewportContainer.new()
+		_field.stretch = true
+		var viewport := SubViewport.new()
+		viewport.own_world_3d = true
+		viewport.msaa_3d = Viewport.MSAA_DISABLED
+		viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		_field.add_child(viewport)
+		_terrain = ConquestTerrainAdapter.new()
+		viewport.add_child(_terrain)
+		_center.add_child(_field)
+		_terrain.build_conquest(kind == "camp")
+		if kind == "camp":
+			_convoys = ConquestLogisticsView.new()
+			_terrain.add_child(_convoys)
+			_convoys.setup(_terrain)
+		else:
+			_battle_view = ConquestBattleView.new()
+			_terrain.add_child(_battle_view)
+			_battle_view.setup(_terrain)
+	elif not _field.is_inside_tree():
+		_center.add_child(_field)
+	_field.custom_minimum_size.y = height
+	if kind == "camp":
+		_sync_facilities()
+
+func _sync_facilities() -> void:
+	_terrain.sync_facilities(core.economy.facilities, _facility_names)
+
+func _preview_battle(node: Dictionary, roster: Dictionary) -> void:
+	var attackers: Array = []
+	var defenders: Array = []
+	for slot in roster.formation:
+		var unit := core.army.get_unit(roster.formation[slot])
+		if not unit.is_empty():
+			attackers.append({"id": unit.id, "type": unit.type, "slot": slot, "side": "attacker",
+				"hp": 1, "max_hp": 1})
+	for enemy in node.enemy:
+		defenders.append({"id": "e_" + str(enemy.slot), "type": enemy.type, "slot": enemy.slot,
+			"side": "defender", "hp": 1, "max_hp": 1})
+	_battle_view.sync({"battle_id": "preview:" + str(_snap.current_node), "tick": 0,
+		"attacker": attackers, "defender": defenders})
 
 ## ── Phase routing ───────────────────────────────────────────────────────────
 
@@ -210,7 +290,8 @@ func _clear_panels() -> void:
 	for column in [_left, _center, _right]:
 		for child in column.get_children():
 			column.remove_child(child)
-			child.queue_free()
+			if child != _field:
+				child.queue_free()
 
 func _update_top_bar() -> void:
 	for child in _top_bar.get_children():
@@ -415,7 +496,8 @@ func _show_camp() -> void:
 	if unlocks.has("first_win_Q02"):
 		goal = "在天下接入韩地，让战果回到营地。"
 	_add_label(_center, goal, Color("#e2e5d9"), 19)
-	_add_spacer(_center, 20)
+	_show_field("camp", 330)
+	_add_spacer(_center, 3)
 	_add_button(_center, "进入天下（征战）", func(): _do("go_to_world"), true)
 	var paused: bool = _snap.clock.paused
 	var speed := int(_snap.clock.speed)
@@ -503,6 +585,8 @@ func _show_prebattle() -> void:
 	var names := {"FL":"前左", "FC":"前中", "FR":"前右", "BL":"后左", "BC":"后中", "BR":"后右"}
 	_add_label(_center, "战前 · " + str(node.name), Color("#ebc580"), 24)
 	_add_label(_center, "先选部队，再选格位。弩队在前排遭近战时护甲降低10。", Color("#b5c9bc"), 16)
+	_show_field("battle", 267)
+	_preview_battle(node, roster)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	_center.add_child(grid)
@@ -555,6 +639,7 @@ func _choose_slot(slot: String, current: String) -> void:
 
 func _show_battle() -> void:
 	var btl: Dictionary = _snap.get("battle", {})
+	_show_field("battle", 310)
 	_battle_summary = _add_label(_center,
 		"交战 Tick%d CP%d/%d" % [btl.get("tick",0), btl.get("cp",0), btl.get("cp_max",3)],
 		Color("#e8c060"), 18)
@@ -564,7 +649,7 @@ func _show_battle() -> void:
 	for u in btl.get("attacker", []):
 		var pct := int(float(u.hp) / float(maxi(1, u.max_hp)) * 100)
 		_battle_labels[u.id] = _add_label(_left,
-			"[%s] %s %d%% HP" % [u.slot, u.type, pct],
+			"[%s] %s %d%% HP" % [u.slot, _unit_name(u.type), pct],
 			Color("#80c0e0") if u.hp > 0 else Color("#555"), 13)
 
 	## Defender units
@@ -573,7 +658,7 @@ func _show_battle() -> void:
 		var pct := int(float(u.hp) / float(maxi(1, u.max_hp)) * 100)
 		var row := HBoxContainer.new()
 		_add_label_to(row,
-			"[%s] %s %d%%" % [u.slot, u.type, pct],
+			"[%s] %s %d%%" % [u.slot, _unit_name(u.type), pct],
 			Color("#e08080") if u.hp > 0 else Color("#555"), 13)
 		if u.hp > 0 and btl.orders_enabled:
 			var tid: String = u.id
