@@ -42,12 +42,13 @@ def set_conquest_web_entry(path: Path) -> None:
     path.write_text(html, encoding='utf-8')
 
 
-def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> dict:
+def build(output: Path, label: str, godot: str, web_conquest: bool = False,
+          windows_conquest: bool = False) -> dict:
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
     if dirty:
         raise SystemExit('Commit the reviewable source before making a release.')
-    if web_conquest and not (ROOT / CONQUEST_SCENE).is_file():
+    if (web_conquest or windows_conquest) and not (ROOT / CONQUEST_SCENE).is_file():
         raise SystemExit('The Conquest entry scene is missing.')
     (ROOT / 'export').mkdir(exist_ok=True)
     (ROOT / 'export/.gdignore').touch()
@@ -79,6 +80,9 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> d
     if exported_head != head or exported_dirty:
         raise SystemExit('Source changed during export; retain these candidates and rebuild from a clean commit.')
     # This launcher opens the standalone game; the user does not need Godot/Python.
+    if windows_conquest:
+        (windows / 'override.cfg').write_text(
+            f'[application]\nrun/main_scene="res://{CONQUEST_SCENE}"\n', encoding='utf-8')
     (windows / 'Start-Game.cmd').write_bytes(
         b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0QIN2076.exe" --rendering-method gl_compatibility\r\n')
     conquest_data = ROOT / 'data/conquest/conquest_data.json'
@@ -86,15 +90,23 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> d
         '在标题页选“征服世界”启动前230年的离线战役。先运粮入仓，建军营训练，再进入天下布阵。\n'
         '点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续。征服存档独立。\n'
     ) if conquest_data.exists() else ''
-    (windows / 'Read-Me.txt').write_text(
-        f'大秦 · 2076 / {label}\n\n'
-        '解压整个目录后，双击 QIN2076.exe 或 Start-Game.cmd。无需安装 Godot 或 Python。\n'
-        f'{conquest_notice}'
+    story_notice = (
         'F11 切换全屏，Esc 关闭当前面板或暂停。固定剧情、已生成配音与音乐随包提供；少量无配音台词仍有完整字幕。\n'
         '“游玩设置”可开启 AI 人物问答；默认离线，不需要填写任何密钥。联机时问题、当前台词与已查明凭据发到游戏服务，网络不可用仍可按原选项继续。\n'
         '在人物说话时按 / 可以亲自问话；检视诏令后持续按住御玺才正式下令。\n'
         '颁诏后点现场查明条件，把工匠、护卫或使者拖到地点，开始行动后推进时间看结果。\n'
         '巡防、治疫、航海和权限运行中可保留进度调整部署；执行失利后可用60石征发补救。\n'
+    )
+    if windows_conquest:
+        conquest_notice = (
+            '本包直接进入秦王政东出的征程。六国诸战逐步带你熟悉粮道、编队、军令和攻城，统一后自行选择远征路线。\n'
+            '点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续，F11 切换全屏。\n'
+        )
+        story_notice = ''
+    (windows / 'Read-Me.txt').write_text(
+        f'大秦 · 2076 / {label}\n\n'
+        '解压整个目录后，双击 QIN2076.exe 或 Start-Game.cmd。无需安装 Godot 或 Python。\n'
+        f'{conquest_notice}{story_notice}'
         '存档、音量与演出偏好保存在本机 Godot 用户目录，删除此免安装目录不会删除进度。\n'
         '探索版与版本一使用不同的存档键；浏览器与 Windows 各保存各的进度。\n\n'
         f'源码提交：{head}\n构建引擎：Godot {version}\n'
@@ -120,9 +132,10 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> d
                     conquest_sources=['data/conquest/conquest_data.json', 'data/conquest/tech_data.json',
                                       'data/conquest/events_data.json', 'scripts/conquest/conquest_core.gd'])
     web_info = {**info, 'entry_scene': CONQUEST_SCENE} if web_conquest else info
+    windows_info = {**info, 'entry_scene': CONQUEST_SCENE} if windows_conquest else info
     (web / 'build.json').write_text(json.dumps(web_info, ensure_ascii=False, indent=2) + '\n')
     windows_metadata = 'BUILD.json' if conquest_data.exists() else 'build.json'
-    (windows / windows_metadata).write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    (windows / windows_metadata).write_text(json.dumps(windows_info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
                      for p in sorted(windows.rglob('*')) if p.is_file()}
     (windows / 'SHA256SUMS.txt').write_text(''.join(f"{v['sha256']}  {name}\n" for name, v in windows_files.items()))
@@ -134,7 +147,7 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> d
         broken = bundle.testzip()
         if broken:
             raise SystemExit('Portable archive CRC check failed: ' + broken)
-    manifest = {**info, 'web_entry_scene': web_info['entry_scene'], 'windows_files': windows_files,
+    manifest = {**windows_info, 'web_entry_scene': web_info['entry_scene'], 'windows_files': windows_files,
                 'web_files': {str(p.relative_to(web)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
                               for p in sorted(web.rglob('*')) if p.is_file()},
                 'portable_zip': {'name': archive.name, 'bytes': archive.stat().st_size, 'sha256': sha256(archive)},
@@ -151,7 +164,9 @@ if __name__ == '__main__':
     parser.add_argument('--label', required=True)
     parser.add_argument('--godot', default=os.environ.get('GODOT_EXE', 'godot'))
     parser.add_argument('--web-conquest', action='store_true', help='Start the Web export at the Conquest menu.')
+    parser.add_argument('--conquest', action='store_true', help='Start both platforms at the Conquest menu.')
     options = parser.parse_args()
     if any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-' for ch in options.label):
         parser.error('Use an ASCII version label, for example presence-preview-1.')
-    build(options.output.resolve(), options.label, options.godot, web_conquest=options.web_conquest)
+    build(options.output.resolve(), options.label, options.godot,
+          web_conquest=options.web_conquest or options.conquest, windows_conquest=options.conquest)

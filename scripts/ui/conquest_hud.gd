@@ -1187,7 +1187,8 @@ func _show_world() -> void:
 		var owned: bool = _snap.map.owned.has(node_id)
 		var reachable := core.node_block_reason(node_id).is_empty()
 		var title: String = entries[id].name
-		var chip := title if selected or id == "Q02" else ("▣" if owned else ("◇" if reachable else "·"))
+		var show_name := selected or node_id == "Q02" or (overseas and reachable and not owned)
+		var chip := title if show_name else ("▣" if owned else ("◇" if reachable else "·"))
 		var button := _add_button(atlas, chip, _select_site.bind(node_id), selected, 14)
 		button.tooltip_text = "%s · %s" % [title, "已攻取" if owned else ("可出征" if reachable else "尚未解锁")]
 		if not selected:
@@ -1318,7 +1319,7 @@ func _update_regions() -> void:
 		var region: Dictionary = _snap.map.integrated[id]
 		var ticks := int(region.get("setup_ticks", 0))
 		_progress["region:" + id].text = "回流已暂停" if not region.get("route_open", true) else (
-			"接入 %.1f秒" % (ticks / 10.0) if ticks > 0 else (
+			"补给线 %.1f秒后开通" % (ticks / 10.0) if ticks > 0 else (
 				"每分钟%d%s" % [int(region.amount) + int(region.get("port_bonus", 0)), _resource_name(region.resource)]))
 	for id in _snap.event_jobs:
 		if _progress.has("event:" + id):
@@ -1549,6 +1550,8 @@ func _show_battle() -> void:
 		command.add_child(orders)
 		_q_label = _add_label(orders, "集火", GOLD)
 		_e_label = _add_label(orders, "坚守", Color("#80d0a0"))
+		_q_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_e_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_defender_panel = VBoxContainer.new()
 	command.add_child(_defender_panel)
 	_add_label(_defender_panel, str(node.chapter) + "军", Color("#ffba99"), 18)
