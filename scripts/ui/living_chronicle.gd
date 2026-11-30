@@ -222,7 +222,7 @@ func position_audience_interactions() -> void:
  for i in range(points.size()):
   var p: Dictionary=points[i]
   var at:=Vector2(586+i*203,556)
-  if core.chapter()["id"]=="west":at={"talk":Vector2(1200,417),"scan":Vector2(1133,218),"board":Vector2(785,557),"grain":Vector2(1200,417),"receipt":Vector2(785,557),"sacks":Vector2(1100,570)}.get(p["id"],at)
+  if core.chapter()["id"]=="west":at={"talk":Vector2(1340,547),"scan":Vector2(1133,218),"board":Vector2(785,557),"grain":Vector2(1340,547),"receipt":Vector2(785,557),"sacks":Vector2(1100,570)}.get(p["id"],at)
   for b in controls:
    if is_instance_valid(b) and play_layer.is_ancestor_of(b) and b.get_meta("action_id","")=="hotspot:"+p["id"]:b.position=at-Vector2(25,25)
   var label:=text_at(play_layer,p.get("short",p["label"].split(" · ")[0]),at+Vector2(-90,28),Vector2(180,28),17,GOLD)

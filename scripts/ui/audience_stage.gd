@@ -16,6 +16,7 @@ var exposed:=false
 var camera_offset:=Vector2.ZERO
 var advance:=0.0
 var actor_names: Dictionary={}
+var timber: ImageTexture
 
 func _ready() -> void:
 	name="LayeredImperialAudience";size=Vector2(1440,810);mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -86,8 +87,14 @@ func draw_foreground(node: Control) -> void:
 	# rectangular photograph over another photograph of the same character.
 	node.draw_colored_polygon(PackedVector2Array([Vector2(425,516),Vector2(1126,516),Vector2(1239,626),Vector2(351,626)]),Color("#4d3828"))
 	node.draw_colored_polygon(PackedVector2Array([Vector2(351,626),Vector2(1239,626),Vector2(1239,642),Vector2(351,642)]),Color("#211d18"))
-	var desk_edge: Texture2D=load("res://assets/audience/desk-edge.jpg")
-	node.draw_texture_rect(desk_edge,Rect2(351,593,888,49),false,Color(.8,.76,.66))
+	if timber==null:
+		var wood:=Image.create(256,64,false,Image.FORMAT_RGB8)
+		for y in range(64):
+			for x in range(256):
+				var grain: float=sin(y*.68+sin(x*.035)*.9)*.07+sin(y*2.3+x*.008)*.025
+				wood.set_pixel(x,y,Color(.19+grain,.125+grain*.6,.07+grain*.35))
+		timber=ImageTexture.create_from_image(wood)
+	node.draw_texture_rect(timber,Rect2(351,593,888,49),false)
 	for i in range(9):node.draw_line(Vector2(435+i*77,522),Vector2(370+i*104,621),Color(.65,.47,.27,.2),1,true)
 	node.draw_line(Vector2(425,516),Vector2(1126,516),Color("#b29154"),2,true)
 	for x in [525,728,931]:
