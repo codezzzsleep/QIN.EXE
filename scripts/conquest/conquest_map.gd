@@ -11,6 +11,10 @@ const INCOME_PERIOD_TICKS := 600  ## every 60 sim-seconds
 
 func setup(node_defs: Dictionary) -> void:
 	nodes = node_defs.duplicate(true)
+	owned.clear()
+	first_wins.clear()
+	integrated.clear()
+	income_tick = 0
 
 func is_reachable(node_id: String) -> bool:
 	var def: Dictionary = nodes.get(node_id, {})
@@ -34,6 +38,8 @@ func record_win(node_id: String, economy: CampEconomy,
 	if first_wins.has(node_id):
 		return rewards   ## already won, no duplicate reward
 	first_wins[node_id] = true
+	economy.add_unlock("first_win_" + node_id)
+	economy.add_unlock("node_" + node_id)
 	var reward: Dictionary = def.get("first_win_reward", {})
 	var delivery_id: String = "firstwin_" + node_id
 	economy.add(reward, delivery_id)

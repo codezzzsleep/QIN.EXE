@@ -9,6 +9,9 @@ var _data_cache: Dictionary = {}
 var _battle_labels: Dictionary = {}
 var _battle_focus_buttons: Dictionary = {}
 var _battle_summary: Label
+var _numbers: Dictionary = {}
+var _progress: Dictionary = {}
+var _clock_label: Label
 var _snap: Dictionary = {}  ## latest snapshot
 
 ## Persistent panel references
@@ -37,12 +40,13 @@ func _ready() -> void:
 	core.state_changed.connect(_on_state_changed)
 	core.battle_event.connect(_on_battle_event)
 	core.battle_tick_signal.connect(_on_battle_tick)
+	core.camp_tick_signal.connect(_on_camp_tick)
 	add_child(core)
 
 	## Build top-level layout
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color("#1a1a1a")
+	bg.color = Color("#151b19")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -64,10 +68,7 @@ func _ready() -> void:
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vroot.add_child(cols)
 
-	_left = VBoxContainer.new()
-	_left.custom_minimum_size = Vector2(240, 0)
-	_left.add_theme_constant_override("separation", 6)
-	cols.add_child(_left)
+	_left = _column(cols, 285)
 
 	_center = VBoxContainer.new()
 	_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,14 +97,14 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _notice_timer > 0:
 		_notice_timer -= delta
-		_notice.modulate.a = clampf(_notice_timer * 2.0, 0.0, 1.0)
+		if _notice_timer <= 0:
+			_status_label.text = ""
 
 ## ── Notifications ───────────────────────────────────────────────────────────
 
 func _notify(text: String, duration: float = 3.0) -> void:
-	_notice.text = text
+	_status_label.text = "  " + text
 	_notice_timer = duration
-	_notice.modulate.a = 1.0
 
 func _on_state_changed(snap: Dictionary) -> void:
 	_snap = snap
@@ -118,6 +119,8 @@ func _on_battle_event(events: Array) -> void:
 func _on_battle_tick(attacker: Array, defender: Array) -> void:
 	if _snap.get("phase") != "battle" or not is_instance_valid(_battle_summary):
 		return
+	_snap["clock"]["tick"] = core.clock.tick
+	_clock_text()
 	_battle_summary.text = "交战 %.1f 秒　军令 %d/%d" % [
 		core.battle.tick / 10.0, core.battle.cp, BattleSim.CP_MAX]
 	for units in [attacker, defender]:
@@ -130,6 +133,35 @@ func _on_battle_tick(attacker: Array, defender: Array) -> void:
 			if focus != null:
 				focus.disabled = unit.hp <= 0
 
+func _column(parent: Container, width: float) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.x = width
+	scroll.follow_focus = true
+	parent.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 5)
+	scroll.add_child(rows)
+	return rows
+
+func _camp_shape(snap: Dictionary) -> Array:
+	var eco: Dictionary = snap.economy
+	return [eco.facilities.map(func(f): return [f.id, f.level, f.workers, int(f.local_buffer) > 0]),
+		eco.unlocks, eco.construction.is_empty(), snap.army.train_job.is_empty(),
+		snap.army.units.size(), snap.logistics.shipments.map(func(shipment): return shipment.id)]
+
+func _on_camp_tick() -> void:
+	var next := core.snapshot()
+	var changed: bool = _snap.get("phase") == "camp" and _camp_shape(_snap) != _camp_shape(next)
+	_snap = next
+	if changed:
+		_refresh()
+	else:
+		_clock_text()
+		_update_inventory()
+		_update_camp_progress()
+
 ## ── Phase routing ───────────────────────────────────────────────────────────
 
 func _refresh() -> void:
@@ -141,7 +173,9 @@ func _refresh() -> void:
 	_phase_label.text = "[ %s ]" % _phase_chinese(phase)
 	match phase:
 		"title":    _show_title()
-		"camp":     _show_camp()
+		"camp":
+			_show_camp()
+			_update_camp_progress()
 		"world":    _show_world()
 		"prebattle":_show_prebattle()
 		"battle":   _show_battle()
@@ -151,37 +185,56 @@ func _phase_chinese(p: String) -> String:
 	return {"title":"主菜单","camp":"营地","world":"天下","prebattle":"战前","battle":"交战","result":"结算"}.get(p, p)
 
 func _clear_panels() -> void:
-	for c in [_left, _center, _right]:
-		for child in c.get_children():
+	_progress.clear()
+	for column in [_left, _center, _right]:
+		for child in column.get_children():
+			column.remove_child(child)
 			child.queue_free()
 
 func _update_top_bar() -> void:
-	for c in _top_bar.get_children():
-		c.queue_free()
-	if _snap.is_empty():
-		return
-	var eco: Dictionary = _snap.get("economy", {})
-	var avail: Dictionary = eco.get("available", {})
-	var cap: Dictionary = eco.get("warehouse_cap", {})
-	for res_pair in [["food","粮"],["material","材"],["money","钱"],["supplies","军资"]]:
-		var res: String = res_pair[0]; var label: String = res_pair[1]
-		var l := Label.new()
-		var a: int = int(avail.get(res, 0))
-		var c_val: int = int(cap.get(res, 999))
-		l.text = "%s %d/%d" % [label, a, c_val]
-		l.add_theme_color_override("font_color", Color("#e8d090"))
-		_top_bar.add_child(l)
-	## Clock info
-	var clk: Dictionary = _snap.get("clock", {})
-	var clk_lbl := Label.new()
-	clk_lbl.text = "Tick%d %dx%s" % [clk.get("tick",0), clk.get("speed",1),
-	                                   " ⏸" if clk.get("paused",true) else ""]
-	clk_lbl.add_theme_color_override("font_color", Color("#888"))
-	_top_bar.add_child(clk_lbl)
-	## Phase label
-	_phase_label = Label.new()
-	_phase_label.add_theme_color_override("font_color", Color("#aaa"))
-	_top_bar.add_child(_phase_label)
+	for child in _top_bar.get_children():
+		_top_bar.remove_child(child)
+		child.queue_free()
+	_numbers.clear()
+	_add_label(_top_bar, "  QIN.EXE", Color("#e9c887"), 18)
+	for resource in CampEconomy.RESOURCES:
+		_numbers[resource] = _add_label(_top_bar, "", Color("#f0d6a1"), 17)
+	_clock_label = _add_label(_top_bar, "", Color("#aabbb0"))
+	_phase_label = _add_label(_top_bar, "", Color("#aabbb0"))
+	for label in _top_bar.get_children():
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_update_inventory()
+	_clock_text()
+
+func _clock_text() -> void:
+	var clock_state: Dictionary = _snap.get("clock", {})
+	_clock_label.text = "%d 秒 · %d×%s" % [
+		int(float(clock_state.get("tick", 0)) / 10.0), int(clock_state.get("speed", 1)),
+		" · 暂停" if clock_state.get("paused", true) else ""]
+
+func _update_inventory() -> void:
+	var economy_state: Dictionary = _snap.get("economy", {})
+	var available: Dictionary = economy_state.get("available", {})
+	var capacity: Dictionary = economy_state.get("warehouse_cap", {})
+	for resource in _numbers:
+		var suffix := "/%d" % int(capacity[resource]) if capacity.has(resource) else ""
+		_numbers[resource].text = "%s %d%s" % [_resource_name(resource), int(available.get(resource, 0)), suffix]
+
+func _resource_name(resource: String) -> String:
+	return {"food": "粮", "material": "材", "money": "钱", "supplies": "军资"}.get(resource, resource)
+
+func _facility_name(type: String) -> String:
+	return _get_data_dict("facility_defs").get(type, {}).get("name", type)
+
+func _unit_name(type: String) -> String:
+	return _get_data_dict("unit_defs").get(type, {}).get("name", type)
+
+func _cost_text(cost: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for resource in cost:
+		if int(cost[resource]) > 0:
+			parts.append("%d%s" % [int(cost[resource]), _resource_name(resource)])
+	return " · ".join(parts) if not parts.is_empty() else "免费"
 
 ## ── Title screen ────────────────────────────────────────────────────────────
 
@@ -196,106 +249,129 @@ func _show_title() -> void:
 ## ── Camp screen ─────────────────────────────────────────────────────────────
 
 func _show_camp() -> void:
-	var eco: Dictionary = _snap.get("economy", {})
-	var log_data: Dictionary = _snap.get("logistics", {})
-	var arm: Dictionary = _snap.get("army", {})
-
-	## Left: facilities
-	_add_label(_left, "── 建筑 ──", Color("#c8b060"))
-	for f in eco.get("facilities", []):
-		var buf: int = int(f.get("local_buffer", 0))
-		var txt := "[%s Lv%d] %d工组 本地:%d" % [f.type, f.level, f.workers, buf]
-		_add_label(_left, txt, Color("#ccc"), 13)
-		if buf > 0:
-			var fid: String = f.id
-			_add_button(_left, "▶ 运回", func():
-				_do("collect_from", {"facility_id": fid,
-				    "shipment_id": "manual_%s_%d" % [fid, Time.get_unix_time_from_system()]}), false, 13)
-		## Worker controls
-		var w: int = int(f.get("workers", 0))
-		if eco.get("workers_free", 0) > 0 or w > 0:
+	var eco: Dictionary = _snap.economy
+	var log_data: Dictionary = _snap.logistics
+	var arm: Dictionary = _snap.army
+	var unlocks: Dictionary = eco.unlocks
+	_add_label(_left, "设施与工组", Color("#d8ba75"), 19)
+	for facility in eco.facilities:
+		var id: String = facility.id
+		var type: String = facility.type
+		var definition: Dictionary = _get_data_dict("facility_defs")[type]
+		_progress[id] = _add_label(_left, "", Color("#d0d8d0"))
+		if int(facility.local_buffer) > 0:
+			_add_button(_left, "运回 · " + _facility_name(type),
+				func(): _do("manual_collect", {"facility_id": id}))
+		var limits: Array = definition.get("worker_slots", [])
+		if not limits.is_empty():
 			var row := HBoxContainer.new()
-			var fid2: String = f.id
-			var wi: int = w
-			_add_button_to(row, "-", func():
-				_do("assign_workers", {"facility_id": fid2, "count": maxi(0, wi-1)}), false, 12)
-			var wl := Label.new(); wl.text = str(w)
-			row.add_child(wl)
-			_add_button_to(row, "+", func():
-				_do("assign_workers", {"facility_id": fid2, "count": wi+1}), false, 12)
+			var count := int(facility.workers)
+			_add_button(row, "减少工组", func(): _do("assign_workers", {"facility_id": id, "count": count - 1})).disabled = count == 0
+			_add_button(row, "分配工组", func(): _do("assign_workers", {"facility_id": id, "count": count + 1})).disabled = count >= int(limits[int(facility.level) - 1])
 			_left.add_child(row)
-
-	## Construction
-	var constr: Dictionary = eco.get("construction", {})
-	if not constr.is_empty():
-		_add_label(_left,
-			"施工中：%s (%d tick剩)" % [constr.get("type","?"), constr.get("ticks_left",0)],
-			Color("#f0c060"), 13)
-
-	## Build buttons
-	_add_label(_left, "── 建造 ──", Color("#c8b060"))
-	for ftype in ["farm","lumber","barracks","workshop","waystation","academy"]:
-		var btn_txt := "建 " + str(ftype)
-		var ft: String = ftype
-		_add_button(_left, btn_txt,
-			func(): _do("build", {"type": ft}), false, 13)
-
-	## Right: units + shipments
-	_add_label(_right, "── 部队 ──", Color("#c0a060"))
-	for u in arm.get("units", []):
-		_add_label(_right,
-			"%s [%s] 整备:%d" % [u.id, u.type, u.readiness],
-			Color("#bbb"), 12)
-		if int(u.get("readiness", 100)) < 100:
-			var uid: String = u.id
-			_add_button(_right, "复整", func():
-				_do("restore_readiness", {"unit_id": uid}), false, 12)
-
-	_add_label(_right, "── 训练 ──", Color("#c0a060"))
-	var train_job: Dictionary = arm.get("train_job", {})
-	if not train_job.is_empty():
-		_add_label(_right,
-			"训练中：%s (%d)" % [train_job.get("type","?"), train_job.get("ticks_left",0)],
-			Color("#f0c060"), 13)
-	else:
-		for utype in ["infantry","archer","cavalry","siege"]:
-			var ut: String = utype
-			_add_button(_right, "训 " + utype,
-				func(): _do("train", {"type": ut}), false, 12)
-
-	_add_label(_right, "── 物流 ──", Color("#c0a060"))
-	for s in log_data.get("shipments", []):
-		_add_label(_right,
-			"%s→仓 %d(%s) %dtk" % [s.facility_id, s.amount, s.resource, s.ticks_left],
-			Color("#999"), 12)
-	var ac: bool = log_data.get("auto_collect", false)
-	_add_button(_right, ("☑" if ac else "☐") + " 自动收储",
-		func(): _do("toggle_auto_collect"))
-
-	## Economy orders
-	_add_label(_right, "── 订单 ──", Color("#c0a060"))
-	for order in _get_data("economy_orders"):
-		if not eco.get("unlocks",{}).has(order.get("unlock","")):
+		if definition.has("recipe"):
+			_add_button(_left, "加工一批 · 3材 2钱", func(): _do("start_production", {"facility_id": id}))
+			if int(facility.ticks_until_output) > 0:
+				_add_button(_left, "取消加工", func(): _do("cancel_production", {"facility_id": id}))
+		if unlocks.has("E2") and int(facility.level) < int(definition.get("max_level", 1)):
+			_add_button(_left, "升级 · " + _facility_name(type), func(): _do("upgrade", {"facility_id": id}))
+	var construction: Dictionary = eco.construction
+	if not construction.is_empty():
+		_progress["construction"] = _add_label(_left, "", Color("#e9bc65"))
+		_add_button(_left, "撤销施工", func(): _do("cancel_construction"))
+	_add_label(_left, "建设", Color("#d8ba75"), 18)
+	for type in _get_data_dict("facility_defs"):
+		var definition: Dictionary = _get_data_dict("facility_defs")[type]
+		var unlock: String = definition.get("unlock_after", "")
+		if type in ["basic_material", "office"] or definition.get("build_cost", []).is_empty():
 			continue
-		var oid: String = order.id
-		_add_button(_right, order.name,
-			func(): _do("fill_order", {"order_id": oid}), false, 12)
+		if not unlock.is_empty() and not unlocks.has(unlock):
+			continue
+		if type != "farm" and eco.facilities.any(func(f): return f.type == type):
+			continue
+		var selected_type: String = type
+		_add_button(_left, "建%s · %s" % [_facility_name(type), _cost_text(definition.build_cost[0])],
+			func(): _do("build", {"type": selected_type}))
+	if unlocks.has("first_collect") and not unlocks.has("lumber_built"):
+		_add_button(_left, "基础采料 · 20秒", func(): _do("base_gather"))
 
-	## Center: navigation
-	_add_label(_center, "营地管理", Color("#e8c860"), 20)
-	_add_spacer(_center, 10)
-	_add_button(_center, "⚔ 进入天下（征战）",
-		func(): _do("go_to_world"), true)
-	_add_spacer(_center, 6)
-	var clk: Dictionary = _snap.get("clock", {})
-	var spd: int = int(clk.get("speed", 1))
-	var paused: bool = bool(clk.get("paused", true))
-	_add_button(_center, "⏸ 暂停" if not paused else "▶ 继续",
-		func(): _do("resume" if paused else "pause"))
-	_add_button(_center, "1× 速度" if spd == 1 else "2× 速度",
-		func(): _do("set_speed", {"speed": 2 if spd==1 else 1}))
-	_add_spacer(_center, 10)
-	_add_button(_center, "💾 存档", func(): _do("save"))
+	_add_label(_right, "部队", Color("#d8ba75"), 19)
+	for unit in arm.units:
+		_add_label(_right, "%s　整备 %d" % [_unit_name(unit.type), int(unit.readiness)])
+		if int(unit.readiness) < 100:
+			var id: String = unit.id
+			_add_button(_right, "复整 " + _unit_name(unit.type), func(): _do("restore_readiness", {"unit_id": id}))
+	_add_label(_right, "军营作业", Color("#d8ba75"), 17)
+	if not arm.train_job.is_empty():
+		_progress["barracks_job"] = _add_label(_right, "", Color("#e9bc65"))
+	elif eco.facilities.any(func(f): return f.type == "barracks"):
+		for type in _get_data_dict("unit_defs"):
+			var definition: Dictionary = _get_data_dict("unit_defs")[type]
+			if definition.unlock != "start" and not unlocks.has(definition.unlock):
+				continue
+			var target: String = type
+			_add_button(_right, "训练 %s · %s" % [_unit_name(type), _cost_text(definition.train_cost)],
+				func(): _do("train", {"type": target}))
+		_add_button(_right, "应急征集 · 20粮 10钱", func(): _do("emergency"))
+	_add_label(_right, "运输与订单", Color("#d8ba75"), 17)
+	for shipment in log_data.shipments:
+		_progress[shipment.id] = _add_label(_right, "", Color("#b4cdbc"))
+	if unlocks.has("L1"):
+		_add_button(_right, "停用自动收储" if log_data.auto_collect else "启用粮官自动收储",
+			func(): _do("toggle_auto_collect"))
+	if unlocks.has("E2"):
+		_add_button(_right, "暂停军资续作" if eco.auto_produce else "配额生产 · 40军资",
+			func(): _do("toggle_auto_produce"))
+	for order in _get_data("economy_orders"):
+		if not unlocks.has(order.get("unlock", "")):
+			continue
+		var id: String = order.id
+		_add_button(_right, "%s · %s → %s" % [order.name, _cost_text(order.input), _cost_text(order.output)],
+			func(): _do("fill_order", {"order_id": id}))
+
+	_add_label(_center, "东出前营", Color("#ebc580"), 25)
+	_add_label(_center, "当前目标", Color("#a5c2ad"), 16)
+	var goal := "把第一车粮运入仓。农庄有20粮待运。"
+	if unlocks.has("first_collect"):
+		goal = "建军营，训练第三支部队，备战东出前哨。"
+	if unlocks.has("first_win_Q01"):
+		goal = "准备军资与阵型，出征新郑。"
+	if unlocks.has("first_win_Q02"):
+		goal = "在天下接入韩地，让战果回到营地。"
+	_add_label(_center, goal, Color("#e2e5d9"), 19)
+	_add_spacer(_center, 20)
+	_add_button(_center, "进入天下（征战）", func(): _do("go_to_world"), true)
+	var paused: bool = _snap.clock.paused
+	var speed := int(_snap.clock.speed)
+	_add_button(_center, "继续" if paused else "暂停", func(): _do("resume" if paused else "pause"))
+	_add_button(_center, "1× 速度" if speed == 1 else "2× 速度",
+		func(): _do("set_speed", {"speed": 2 if speed == 1 else 1}))
+	_add_button(_center, "存档", func(): _do("save"))
+
+func _update_camp_progress() -> void:
+	if _snap.get("phase") != "camp":
+		return
+	for facility in _snap.economy.facilities:
+		var label: Label = _progress.get(facility.id)
+		if label == null:
+			continue
+		var detail: String = facility.get("blocked_reason", "")
+		if int(facility.ticks_until_output) > 0:
+			detail = "%.1f秒后产出" % (float(facility.ticks_until_output) / 10.0)
+		label.text = "%s Lv%d　%d工组　现场库存%d" % [
+			_facility_name(facility.type), int(facility.level), int(facility.workers), int(facility.local_buffer)]
+		if not detail.is_empty():
+			label.text += "\n" + detail
+	if _progress.has("construction"):
+		var job: Dictionary = _snap.economy.construction
+		_progress.construction.text = "在建 %s · %.1f秒" % [_facility_name(job.type), float(job.ticks_left) / 10.0]
+	if _progress.has("barracks_job"):
+		var job: Dictionary = _snap.army.train_job
+		_progress.barracks_job.text = "作业中 · %.1f秒" % (float(job.ticks_left) / 10.0)
+	for shipment in _snap.logistics.shipments:
+		if _progress.has(shipment.id):
+			_progress[shipment.id].text = "在途 %d%s · %.1f秒入仓" % [
+				int(shipment.amount), _resource_name(shipment.resource), float(shipment.ticks_left) / 10.0]
 
 ## ── World map ───────────────────────────────────────────────────────────────
 

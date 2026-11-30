@@ -20,7 +20,7 @@ func advance(delta: float) -> int:
 		return 0
 	_accumulator += delta * TICKS_PER_SECOND * speed
 	var fired := 0
-	while _accumulator >= 1.0 and fired < MAX_CATCHUP_TICKS:
+	while not paused and _accumulator >= 1.0 and fired < MAX_CATCHUP_TICKS:
 		_accumulator -= 1.0
 		tick += 1
 		tick_fired.emit(tick)
@@ -32,7 +32,6 @@ func set_speed(s: int) -> void:
 
 func pause() -> void:
 	paused = true
-	_accumulator = 0.0
 
 func resume() -> void:
 	paused = false

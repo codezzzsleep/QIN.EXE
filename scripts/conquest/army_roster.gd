@@ -20,6 +20,7 @@ func setup(initial: Dictionary, unit_defs: Dictionary,
 	_unit_defs = unit_defs
 	_hero_defs = hero_defs
 	_advisor_defs = advisor_defs
+	barracks_busy = false
 	units = initial.get("units", []).duplicate(true)
 	formation = initial.get("formation", {}).duplicate()
 	for s in SLOTS:

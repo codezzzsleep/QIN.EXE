@@ -37,9 +37,14 @@
     "warehouse": {
       "name": "仓库", "max_level": 3, "indestructible": true,
       "build_cost": [], "build_ticks": [0],
+      "upgrade_base": {"material": 30, "money": 20},
       "storage": [{"food": 300, "material": 200, "supplies": 200},
                   {"food": 600, "material": 400, "supplies": 400},
                   {"food": 1200, "material": 800, "supplies": 800}]
+    },
+    "basic_material": {
+      "name": "基础采料点", "output": {"resource": "material", "amounts": [6]},
+      "output_ticks": 200, "local_cap": 60
     },
     "lumber": {
       "name": "材场", "max_level": 3,
@@ -56,13 +61,14 @@
       "build_cost": [{"material": 25, "money": 10}],
       "build_ticks": [50],
       "unlock_after": "first_collect",
-      "action_slot": 1
+      "action_slot": 1,
+      "output": {"resource": "supplies", "amounts": [8, 8, 8]}
     },
     "workshop": {
       "name": "军需坊", "max_level": 3,
       "build_cost": [{"material": 30, "money": 15}],
       "build_ticks": [80],
-      "unlock_after": "first_win_Q01",
+      "unlock_after": "workshop_unlock",
       "worker_slots": [1, 2, 3],
       "recipe": {"input": {"material": 3, "money": 2},
                  "output": {"resource": "supplies", "amounts": [4, 6, 8]}},
@@ -155,6 +161,7 @@
       "prereqs": [],
       "expedition_cost": {"food": 20, "supplies": 8},
       "min_units": 3, "open_slots": ["FL", "FC", "BC"],
+      "enable_orders": false,
       "enemy": [
         {"slot": "FL", "type": "infantry", "hp": 360, "attack": 24,
          "attack_ticks": 20, "armor": 15},

@@ -1,96 +1,99 @@
 class_name Logistics
 extends RefCounted
-## Transport queue. Each shipment has a unique ID; same ID → idempotent.
-## Physical animation is decoupled from ledger: ledger moves on dispatch/arrival.
+## A stable shipment id identifies one transfer from local stock to reserved warehouse space.
 
-var shipments: Array = []     ## [{id, facility_id, resource, amount, ticks_left}]
-var auto_collect: bool = false
-var _round_trip_ticks: int = 40
-var _capacity: int = 20
-var _issued_ids: Dictionary = {}   ## id → true (dedup)
+var shipments: Array = []
+var auto_collect := false
+var manual_arrivals := 0
+var auto_arrivals := 0
+var last_arrivals: Array = []
+var _round_trip_ticks := 40
+var _capacity := 20
+var _issued: Dictionary = {}
+var _last_source := ""
 
-func setup(transport_def: Dictionary) -> void:
-	_round_trip_ticks = int(transport_def.get("base_round_trip_ticks", 40))
-	_capacity = int(transport_def.get("base_capacity", 20))
+func setup(definition: Dictionary) -> void:
+	_round_trip_ticks = int(definition.get("base_round_trip_ticks", 40))
+	_capacity = int(definition.get("base_capacity", 20))
+	shipments.clear()
+	_issued.clear()
+	last_arrivals.clear()
+	_last_source = ""
+	auto_collect = false
+	manual_arrivals = 0
+	auto_arrivals = 0
 
-## Dispatch a manual or auto shipment from facility fid.
-## economy must have available warehouse space; amount is clamped to capacity.
-func dispatch(fid: String, resource: String, amount: int,
-              economy: CampEconomy, shipment_id: String) -> Dictionary:
-	if _issued_ids.has(shipment_id):
-		## Idempotent: return existing receipt
-		for s in shipments:
-			if s.id == shipment_id:
-				return {"ok": true, "duplicate": true, "shipment": s.duplicate()}
-		return {"ok": true, "duplicate": true}
-
-	## Capacity check
-	var send := mini(amount, _capacity)
-	if send <= 0:
-		return {"ok": false, "reason": "无可运货物"}
-
-	## Warehouse space check
-	var cap := economy.warehouse_cap()
-	var used := int(economy.onhand.get(resource, 0))
-	var space := int(cap.get(resource, 0)) - used
-	## Also subtract already in-flight for this resource
-	for s in shipments:
-		if s.resource == resource:
-			space -= s.amount
-	send = mini(send, maxi(0, space))
+func dispatch(id: String, resource: String, amount: int, economy: CampEconomy,
+		shipment_id: String, automatic: bool = false) -> Dictionary:
+	if _issued.has(shipment_id):
+		return {"ok": true, "duplicate": true, "shipment": _issued[shipment_id].duplicate()}
+	var source := economy.get_facility(id)
+	if shipment_id.is_empty() or source.is_empty() or resource != economy.resource_at(source):
+		return {"ok": false, "reason": "货单或产地无效"}
+	var planned := mini(_capacity, mini(amount, int(source.local_buffer)))
+	if planned <= 0:
+		return {"ok": false, "reason": "本地没有待运物资"}
+	var send := mini(planned, economy.dispatch_space(resource))
 	if send <= 0:
 		return {"ok": false, "reason": "仓库已满，无法入仓"}
-
-	var shipment := {
-		"id": shipment_id, "facility_id": fid,
-		"resource": resource, "amount": send,
-		"ticks_left": _round_trip_ticks, "total_ticks": _round_trip_ticks
-	}
+	if not shipments.is_empty():
+		return {"ok": false, "reason": "运输队将在卸货后空闲"}
+	var shipment := {"id": shipment_id, "facility_id": id, "resource": resource,
+		"amount": send, "ticks_left": _round_trip_ticks, "total_ticks": _round_trip_ticks,
+		"automatic": automatic}
+	source.local_buffer -= send
+	economy.incoming[resource] += send
 	shipments.append(shipment)
-	_issued_ids[shipment_id] = true
+	_issued[shipment_id] = shipment.duplicate()
+	_last_source = id
 	return {"ok": true, "shipment": shipment.duplicate()}
 
-## Called every sim tick. Returns list of arrived shipments.
 func tick(economy: CampEconomy) -> Array:
-	var arrived: Array = []
-	var i := 0
-	while i < shipments.size():
-		shipments[i].ticks_left -= 1
-		if shipments[i].ticks_left <= 0:
-			var s: Dictionary = shipments[i]
-			economy.add({s.resource: s.amount}, s.id)
-			arrived.append(s.duplicate())
-			shipments.remove_at(i)
-		else:
-			i += 1
-	return arrived
-
-## Auto-collect: scan all facilities with local_buffer > 0 and dispatch.
-func auto_tick(economy: CampEconomy, tick_num: int) -> void:
-	if not auto_collect:
-		return
-	for f in economy.facilities:
-		var buf: int = int(f.get("local_buffer", 0))
-		if buf <= 0:
+	last_arrivals = []
+	var underway: Array = []
+	for shipment in shipments:
+		shipment.ticks_left -= 1
+		if int(shipment.ticks_left) > 0:
+			underway.append(shipment)
 			continue
-		var def: Dictionary = economy._defs.get(f.type, {})
-		var out_def: Dictionary = def.get("output", def.get("recipe", {}).get("output", {}))
-		var res: String = out_def.get("resource", "food")
-		var sid: String = "auto_%s_%d" % [f.id, tick_num]
-		dispatch(f.id, res, buf, economy, sid)
-		f.local_buffer = 0  ## optimistic: mark sent
+		economy.incoming[shipment.resource] -= int(shipment.amount)
+		economy.add({shipment.resource: shipment.amount}, shipment.id)
+		if shipment.automatic:
+			auto_arrivals += 1
+		else:
+			manual_arrivals += 1
+		last_arrivals.append(shipment.duplicate())
+	shipments = underway
+	return last_arrivals
+
+func auto_tick(economy: CampEconomy, tick_num: int) -> void:
+	if not auto_collect or not shipments.is_empty():
+		return
+	var sites := economy.facilities
+	var last_index := sites.find_custom(func(facility): return facility.id == _last_source)
+	for offset in range(1, sites.size() + 1):
+		var facility: Dictionary = sites[(last_index + offset) % sites.size()]
+		var resource := economy.resource_at(facility)
+		if not resource.is_empty() and int(facility.local_buffer) > 0:
+			var receipt := dispatch(facility.id, resource, int(facility.local_buffer), economy,
+				"auto_%d_%s" % [tick_num, facility.id], true)
+			if receipt.ok:
+				return
 
 func apply_waystation(level: int) -> void:
-	_capacity = 20 + (20 if level >= 1 else 0) + (20 if level >= 3 else 0)
+	_capacity = 20 + clampi(level, 0, 3) * 20
 
 func export_save() -> Dictionary:
-	return {
-		"shipments": shipments.duplicate(true),
-		"auto_collect": auto_collect,
-		"issued_ids": _issued_ids.duplicate()
-	}
+	return {"shipments": shipments.duplicate(true), "auto_collect": auto_collect,
+		"issued": _issued.duplicate(true), "last_source": _last_source, "capacity": _capacity,
+		"manual_arrivals": manual_arrivals, "auto_arrivals": auto_arrivals}
 
-func restore(d: Dictionary) -> void:
-	shipments = d.get("shipments", []).duplicate(true)
-	auto_collect = bool(d.get("auto_collect", false))
-	_issued_ids = d.get("issued_ids", {}).duplicate()
+func restore(data: Dictionary) -> void:
+	shipments = data.get("shipments", []).duplicate(true)
+	auto_collect = bool(data.get("auto_collect", false))
+	_issued = data.get("issued", {}).duplicate(true)
+	_last_source = data.get("last_source", "")
+	_capacity = int(data.get("capacity", 20))
+	manual_arrivals = int(data.get("manual_arrivals", 0))
+	auto_arrivals = int(data.get("auto_arrivals", 0))
+	last_arrivals = []

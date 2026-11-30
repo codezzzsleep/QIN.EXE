@@ -6,6 +6,7 @@ extends Node
 signal state_changed(snapshot: Dictionary)
 signal battle_event(events: Array)
 signal battle_tick_signal(attacker: Array, defender: Array)
+signal camp_tick_signal()
 
 const SCHEMA_VERSION := 1
 const RULES_VERSION := "v1.0"
@@ -32,7 +33,13 @@ const HAN_PROTECTION_NODES := ["Q01", "Q02"]
 const HAN_MAX_PROTECTION := 2
 
 ## Training job
-var train_job: Dictionary = {}  ## {unit_id, type, ticks_left}
+var train_job: Dictionary = {}  ## The shared barracks action.
+var _shipment_seq := 0
+var _prebattle_was_paused := false
+
+const CAMP_COMMANDS := ["manual_collect", "collect_from", "build", "upgrade", "cancel_construction",
+	"assign_workers", "start_production", "cancel_production", "base_gather", "emergency",
+	"train", "restore_readiness", "fill_order", "toggle_auto_collect", "toggle_auto_produce"]
 
 ## Open slots (expand as campaign progresses)
 var _open_slots: Array = ["FL", "FC", "BC"]
@@ -52,7 +59,7 @@ func _init() -> void:
 	clock.tick_fired.connect(_on_tick)
 
 func _process(delta: float) -> void:
-	if phase == "battle":
+	if phase in ["camp", "world", "battle"]:
 		clock.advance(delta)
 
 func load_data(data: Dictionary) -> void:
@@ -77,8 +84,10 @@ func start_new_game() -> Dictionary:
 	han_failures = {}
 	train_job = {}
 	_open_slots = ["FL", "FC", "BC"]
-	clock.pause()
-	_emit()
+	_shipment_seq = 0
+	_prebattle_was_paused = false
+	clock.restore({})
+	clock.resume()
 	return {"ok": true}
 
 ## ── Main command dispatcher ─────────────────────────────────────────────────
@@ -90,6 +99,8 @@ func command(cmd: String, payload: Dictionary = {}) -> Dictionary:
 	return result
 
 func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
+	if cmd in CAMP_COMMANDS and phase != "camp":
+		return {"ok": false, "reason": "请回营处理这项事务"}
 	match cmd:
 		"start_new_game":
 			return start_new_game()
@@ -100,18 +111,36 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 			clock.pause()
 			return {"ok": true}
 		"resume":
-			if phase not in ["battle", "camp"]:
+			if phase not in ["battle", "camp", "world"]:
 				return {"ok": false, "reason": "当前阶段不能运行"}
 			clock.resume()
 			return {"ok": true}
-		"collect_from":
+		"manual_collect", "collect_from":
 			return _cmd_collect(payload.get("facility_id", ""),
 			                    payload.get("shipment_id", ""))
 		"build":
 			return _cmd_build(payload.get("type", ""), payload.get("id", ""))
 		"assign_workers":
 			return economy.set_workers(
-				payload.get("facility_id", ""), int(payload.get("count", 0)))
+				payload.get("facility_id", ""), int(payload.get("count", 0)),
+				bool(payload.get("immediate", false)))
+		"start_production":
+			return economy.start_production(payload.get("facility_id", ""))
+		"cancel_production":
+			return economy.cancel_production(payload.get("facility_id", ""))
+		"upgrade":
+			return economy.start_upgrade(payload.get("facility_id", ""))
+		"cancel_construction":
+			return economy.cancel_construction()
+		"base_gather":
+			return economy.gather_material()
+		"emergency":
+			return _cmd_emergency()
+		"toggle_auto_produce":
+			if not economy.has_unlock("E2"):
+				return {"ok": false, "reason": "先统一韩国并完成一批军资"}
+			economy.auto_produce = not economy.auto_produce
+			return {"ok": true}
 		"train":
 			return _cmd_train(payload.get("type", ""), payload.get("unit_id", ""))
 		"place_unit":
@@ -146,13 +175,21 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"fill_order":
 			return _cmd_fill_order(payload.get("order_id", ""))
 		"toggle_auto_collect":
+			if not logistics.auto_collect and not economy.has_unlock("L1"):
+				return {"ok": false, "reason": "首胜前哨、两次手动入仓并给材场分配工组后开放"}
 			logistics.auto_collect = not logistics.auto_collect
 			return {"ok": true, "auto_collect": logistics.auto_collect}
 		"go_to_world":
 			if phase == "camp":
 				phase = "world"
 				return {"ok": true}
-			return {"ok": false, "reason": "只能从营地进入天下"}
+			if phase == "prebattle":
+				phase = "world"
+				current_node = ""
+				if not _prebattle_was_paused:
+					clock.resume()
+				return {"ok": true}
+			return {"ok": false, "reason": "当前不能进入天下"}
 		"go_to_camp":
 			if phase in ["world", "result"]:
 				phase = "camp"
@@ -168,21 +205,15 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 ## ── Camp economy commands ──────────────────────────────────────────────────
 
 func _cmd_collect(fid: String, sid: String) -> Dictionary:
-	if fid.is_empty() or sid.is_empty():
-		return {"ok": false, "reason": "参数不完整"}
-	var f := economy.get_facility(fid)
-	if f.is_empty():
-		return {"ok": false, "reason": "建筑不存在"}
-	if int(f.get("local_buffer", 0)) == 0:
-		return {"ok": false, "reason": "本地没有待运物资"}
-	var r := logistics.dispatch(fid,
-		_facility_resource(fid),
-		int(f.local_buffer), economy, sid)
-	if r.get("ok", false):
-		f.local_buffer = 0
-	if not economy.has_unlock("first_collect"):
-		economy.add_unlock("first_collect")
-	return r
+	var facility := economy.get_facility(fid)
+	var generated := sid.is_empty()
+	if generated:
+		sid = "manual_%d" % (_shipment_seq + 1)
+	var result := logistics.dispatch(fid, economy.resource_at(facility),
+		int(facility.get("local_buffer", 0)), economy, sid)
+	if result.ok and generated:
+		_shipment_seq += 1
+	return result
 
 func _cmd_build(ftype: String, fid: String) -> Dictionary:
 	if fid.is_empty():
@@ -192,8 +223,12 @@ func _cmd_build(ftype: String, fid: String) -> Dictionary:
 func _cmd_train(utype: String, uid: String) -> Dictionary:
 	if uid.is_empty():
 		uid = "u_" + utype + "_" + str(army.units.size())
+	if not economy.has_facility("barracks"):
+		return {"ok": false, "reason": "先建军营"}
 	if not train_job.is_empty():
-		return {"ok": false, "reason": "军营正在训练"}
+		return {"ok": false, "reason": "军营正在作业"}
+	if not army.get_unit(uid).is_empty():
+		return {"ok": false, "reason": "部队 ID 已使用"}
 	var r := army.start_train(utype, economy, uid)
 	if r.get("ok", false):
 		train_job = {
@@ -201,6 +236,18 @@ func _cmd_train(utype: String, uid: String) -> Dictionary:
 			"ticks_left": int(r.get("train_ticks", 50))
 		}
 	return r
+
+func _cmd_emergency() -> Dictionary:
+	if not train_job.is_empty() or not economy.has_facility("barracks"):
+		return {"ok": false, "reason": "需要空闲的军营"}
+	var barracks: Dictionary = economy.facilities.filter(func(item): return item.type == "barracks")[0]
+	if int(barracks.local_buffer) + 8 > int(barracks.local_cap):
+		return {"ok": false, "reason": "军营本地仓满"}
+	if not economy.pay({"food": 20, "money": 10}):
+		return {"ok": false, "reason": "应急征集需要 20 粮和 10 钱"}
+	barracks.output_reserved = 8
+	train_job = {"action": "emergency", "facility_id": barracks.id, "ticks_left": 200}
+	return {"ok": true}
 
 ## ── World/battle commands ──────────────────────────────────────────────────
 
@@ -219,6 +266,7 @@ func _cmd_select_node(nid: String) -> Dictionary:
 			return {"ok": false, "reason": "军需不足：" + res}
 	current_node = nid
 	phase = "prebattle"
+	_prebattle_was_paused = clock.paused
 	clock.pause()
 	_open_slots = map.open_formation_slots()
 	return {"ok": true, "node": node_def.get("name", nid)}
@@ -301,39 +349,28 @@ func _cmd_fill_order(order_id: String) -> Dictionary:
 
 func _on_tick(tick_num: int) -> void:
 	var previous_phase := phase
-	## Production
-	for f in economy.facilities:
-		var result := economy.tick_production(f.id)
-		if not result.is_empty() and not result.get("blocked", "").is_empty():
-			pass  ## HUD can read facility status directly
-
-	## Construction
-	var c := economy.tick_construction()
-	if c.get("finished", false):
-		_on_facility_built(c.get("facility", {}))
-
-	## Training
+	for facility in economy.facilities:
+		economy.tick_production(facility)
+	var construction := economy.tick_construction()
+	if construction.get("finished", false):
+		_on_facility_built(construction.facility)
 	if not train_job.is_empty():
 		train_job.ticks_left -= 1
-		if train_job.ticks_left <= 0:
-			army.finish_train(train_job.unit_id, train_job.type)
+		if int(train_job.ticks_left) <= 0:
+			if train_job.get("action") == "emergency":
+				var barracks := economy.get_facility(train_job.facility_id)
+				barracks.local_buffer += 8
+				barracks.output_reserved = 0
+			else:
+				army.finish_train(train_job.unit_id, train_job.type)
 			train_job = {}
-
-	## Logistics
 	var arrived := logistics.tick(economy)
-	if not arrived.is_empty() and not economy.has_unlock("first_collect"):
+	if arrived.any(func(shipment): return not shipment.automatic and shipment.resource == "food"):
 		economy.add_unlock("first_collect")
-
-	## Auto-collect
-	logistics.auto_tick(economy, tick_num)
-
-	## Flush pending delivery
 	economy.flush_pending()
-
-	## Region income
+	_refresh_camp_unlocks()
+	logistics.auto_tick(economy, tick_num)
 	map.tick_income(economy)
-
-	## Battle advance
 	if phase == "battle":
 		var events := battle.advance_tick()
 		if not events.is_empty():
@@ -344,15 +381,25 @@ func _on_tick(tick_num: int) -> void:
 		else:
 			var frame := battle.snapshot()
 			battle_tick_signal.emit(frame.attacker, frame.defender)
+	else:
+		camp_tick_signal.emit()
 	if phase != previous_phase:
 		_emit()
 
+func _refresh_camp_unlocks() -> void:
+	if logistics.manual_arrivals >= 2 and economy.has_unlock("first_win_Q01"):
+		if economy.facilities.any(func(facility): return facility.type == "lumber" and int(facility.workers) > 0):
+			economy.add_unlock("L1")
+	if economy.has_unlock("first_win_Q02") and economy.has_unlock("supplies_batch"):
+		economy.add_unlock("E2")
+
 func _on_facility_built(info: Dictionary) -> void:
-	var ftype: String = info.get("type", "")
-	if ftype == "lumber":
-		economy.add_unlock("lumber_built")
-	elif ftype == "workshop":
-		economy.add_unlock("workshop_unlock")
+	match info.get("type", ""):
+		"lumber":
+			economy.add_unlock("lumber_built")
+		"waystation":
+			logistics.apply_waystation(int(info.level))
+			economy.add_unlock("L2")
 
 ## ── Battle settlement ──────────────────────────────────────────────────────
 
@@ -416,7 +463,9 @@ func snapshot() -> Dictionary:
 			"reserved": economy.reserved.duplicate(),
 			"available": economy.available_all(),
 			"warehouse_cap": economy.warehouse_cap(),
-			"facilities": economy.facilities.duplicate(true),
+			"incoming": economy.incoming.duplicate(),
+			"auto_produce": economy.auto_produce,
+			"facilities": economy.facility_snapshot(),
 			"worker_total": economy.worker_total,
 			"workers_free": economy.workers_free(),
 			"construction": economy.construction_job.duplicate(true),
@@ -425,7 +474,10 @@ func snapshot() -> Dictionary:
 		},
 		"logistics": {
 			"shipments": logistics.shipments.duplicate(true),
-			"auto_collect": logistics.auto_collect
+			"auto_collect": logistics.auto_collect,
+			"manual_arrivals": logistics.manual_arrivals,
+			"auto_arrivals": logistics.auto_arrivals,
+			"last_arrivals": logistics.last_arrivals.duplicate(true)
 		},
 		"army": {
 			"units": army.units.duplicate(true),
@@ -469,6 +521,7 @@ func _save() -> Dictionary:
 		"battle_result": battle_result.duplicate(true),
 		"han_failures": han_failures.duplicate(),
 		"train_job": train_job.duplicate(true),
+		"shipment_seq": _shipment_seq,
 		"open_slots": _open_slots.duplicate(),
 		"economy": economy.export_save(),
 		"logistics": logistics.export_save(),
@@ -509,6 +562,7 @@ func _load() -> Dictionary:
 	battle_result = parsed.get("battle_result", {}).duplicate(true)
 	han_failures = parsed.get("han_failures", {}).duplicate()
 	train_job = parsed.get("train_job", {}).duplicate(true)
+	_shipment_seq = int(parsed.get("shipment_seq", 0))
 	_open_slots = parsed.get("open_slots", ["FL", "FC", "BC"]).duplicate()
 	economy.restore(parsed.get("economy", {}))
 	logistics.restore(parsed.get("logistics", {}))

@@ -1,258 +1,369 @@
 class_name CampEconomy
 extends RefCounted
-## Single ledger for all resources. All transactions go through reserve/commit.
-## available = onhand - reserved. Only available can be spent.
+## Central availability, local goods and warehouse reservations have separate balances.
 
 const RESOURCES := ["food", "material", "money", "supplies"]
-const SLOT_NAMES := ["FL", "FC", "FR", "BL", "BC", "BR"]
 
 var onhand: Dictionary = {}
 var reserved: Dictionary = {}
-var pending_delivery: Array = []   ## [{id, resource, amount}] - no expiry
-
-var facilities: Array = []         ## see _facility_template()
+var incoming: Dictionary = {}
+var pending_delivery: Array = []
+var facilities: Array = []
 var worker_total: int = 6
-var construction_job: Dictionary = {}  ## {facility_id, ticks_left, total_ticks}
-
+var construction_job: Dictionary = {}
+var auto_produce := false
+var production_target := 40
+var production_floor := {"food": 100, "material": 30, "money": 20}
 var _defs: Dictionary = {}
-var _unlocks: Dictionary = {}      ## set of unlock keys
+var _unlocks: Dictionary = {}
 
-## Called once after data load.
 func setup(initial: Dictionary, defs: Dictionary) -> void:
 	_defs = defs
-	for r in RESOURCES:
-		onhand[r] = int(initial.get(r, 0))
-		reserved[r] = 0
-	worker_total = int(initial.get("worker_total", 6))
-	facilities = []
-	for f in initial.get("facilities", []):
-		facilities.append(f.duplicate(true))
-	pending_delivery = []
+	var state := initial.duplicate(true)
+	for resource in RESOURCES:
+		onhand[resource] = int(initial.get(resource, 0))
+		reserved[resource] = 0
+		incoming[resource] = 0
+	facilities = state.get("facilities", [])
+	for facility in facilities:
+		facility.cycles = []
+	worker_total = int(state.get("worker_total", 6))
+	construction_job.clear()
+	pending_delivery.clear()
+	_unlocks.clear()
+	auto_produce = false
+	production_target = 40
+	production_floor = {"food": 100, "material": 30, "money": 20}
 
-## ── Ledger helpers ─────────────────────────────────────────────────────────
-
-func available(res: String) -> int:
-	return onhand.get(res, 0) - reserved.get(res, 0)
+func available(resource: String) -> int:
+	return int(onhand.get(resource, 0)) - int(reserved.get(resource, 0))
 
 func available_all() -> Dictionary:
-	var r: Dictionary = {}
-	for res in RESOURCES:
-		r[res] = available(res)
-	return r
+	var result := {}
+	for resource in RESOURCES:
+		result[resource] = available(resource)
+	return result
 
 func warehouse_cap() -> Dictionary:
-	for f in facilities:
-		if f.type == "warehouse":
-			var lvl := int(f.level) - 1
-			var storage: Array = _defs.get("warehouse", {}).get("storage", [{}])
-			return storage[clampi(lvl, 0, storage.size() - 1)].duplicate(true)
-	return {"food": 300, "material": 200, "supplies": 200}
+	var warehouse := get_facility("warehouse_0")
+	var levels: Array = _defs.get("warehouse", {}).get("storage", [])
+	if levels.is_empty():
+		return {"food": 300, "material": 200, "supplies": 200}
+	return levels[clampi(int(warehouse.get("level", 1)) - 1, 0, levels.size() - 1)].duplicate()
 
-func warehouse_used() -> Dictionary:
-	var r: Dictionary = {}
-	for res in RESOURCES:
-		r[res] = onhand.get(res, 0)
-	return r
+func warehouse_space(resource: String) -> int:
+	return maxi(0, int(warehouse_cap().get(resource, 0)) - int(onhand.get(resource, 0))
+		- int(incoming.get(resource, 0)))
 
-## Reserve amounts atomically. Returns false (and changes nothing) if insufficient.
-func reserve(amounts: Dictionary) -> bool:
-	for res in amounts:
-		if available(res) < int(amounts[res]):
+func dispatch_space(resource: String) -> int:
+	var room := warehouse_space(resource)
+	for item in pending_delivery:
+		if item.resource == resource:
+			room -= int(item.amount)
+	return maxi(0, room)
+
+func can_spend(amounts: Dictionary) -> bool:
+	for resource in amounts:
+		if resource not in RESOURCES or int(amounts[resource]) < 0 or available(resource) < int(amounts[resource]):
 			return false
-	for res in amounts:
-		reserved[res] = reserved.get(res, 0) + int(amounts[res])
 	return true
 
-## Commit a reservation: deduct onhand and release reservation.
+func reserve(amounts: Dictionary) -> bool:
+	if not can_spend(amounts):
+		return false
+	for resource in amounts:
+		reserved[resource] += int(amounts[resource])
+	return true
+
 func commit(amounts: Dictionary) -> void:
-	for res in amounts:
-		onhand[res] = onhand.get(res, 0) - int(amounts[res])
-		reserved[res] = max(0, reserved.get(res, 0) - int(amounts[res]))
+	for resource in amounts:
+		onhand[resource] -= int(amounts[resource])
+		reserved[resource] = maxi(0, int(reserved[resource]) - int(amounts[resource]))
 
-## Add to onhand (capped by warehouse; overflow goes to pending_delivery).
+func pay(amounts: Dictionary) -> bool:
+	if not reserve(amounts):
+		return false
+	commit(amounts)
+	return true
+
 func add(amounts: Dictionary, delivery_id: String = "") -> void:
-	var cap := warehouse_cap()
-	for res in amounts:
-		if res == "money":          ## money has no cap
-			onhand[res] = onhand.get(res, 0) + int(amounts[res])
+	for resource in amounts:
+		var amount := int(amounts[resource])
+		if amount <= 0 or resource not in RESOURCES:
 			continue
-		var space: int = int(cap.get(res, 999999)) - int(onhand.get(res, 0))
-		var fits := mini(int(amounts[res]), maxi(0, space))
-		var overflow := int(amounts[res]) - fits
-		onhand[res] = onhand.get(res, 0) + fits
-		if overflow > 0 and not delivery_id.is_empty():
-			pending_delivery.append({
-				"id": delivery_id + "_" + res,
-				"resource": res, "amount": overflow
-			})
+		if resource == "money":
+			onhand[resource] += amount
+			continue
+		var fits := mini(amount, warehouse_space(resource))
+		onhand[resource] += fits
+		if amount > fits:
+			pending_delivery.append({"id": delivery_id, "resource": resource, "amount": amount - fits})
 
-## Drain pending_delivery into warehouse as space appears.
 func flush_pending() -> void:
-	var i := 0
-	while i < pending_delivery.size():
-		var item: Dictionary = pending_delivery[i]
-		var cap := warehouse_cap()
-		var space: int = int(cap.get(item.resource, 0)) - int(onhand.get(item.resource, 0))
-		if space > 0:
-			var take := mini(item.amount, space)
-			onhand[item.resource] = onhand.get(item.resource, 0) + take
-			item.amount -= take
-			if item.amount <= 0:
-				pending_delivery.remove_at(i)
-				continue
-		i += 1
-
-## ── Workers ────────────────────────────────────────────────────────────────
-
-func workers_assigned() -> int:
-	var n := 0
-	for f in facilities:
-		n += int(f.get("workers", 0))
-	if not construction_job.is_empty():
-		n += 1
-	return n
+	var kept: Array = []
+	for item in pending_delivery:
+		var amount := mini(int(item.amount), warehouse_space(item.resource))
+		onhand[item.resource] += amount
+		item.amount -= amount
+		if int(item.amount) > 0:
+			kept.append(item)
+	pending_delivery = kept
 
 func workers_free() -> int:
-	return worker_total - workers_assigned()
+	var assigned := 0 if construction_job.is_empty() else 1
+	for facility in facilities:
+		assigned += int(facility.workers)
+	return worker_total - assigned
 
-## ── Facilities ─────────────────────────────────────────────────────────────
-
-func get_facility(fid: String) -> Dictionary:
-	for f in facilities:
-		if f.id == fid:
-			return f
+func get_facility(id: String) -> Dictionary:
+	for facility in facilities:
+		if facility.id == id:
+			return facility
 	return {}
 
-func can_build(ftype: String) -> Dictionary:
-	var def: Dictionary = _defs.get(ftype, {})
-	if def.is_empty():
-		return {"ok": false, "reason": "未知建筑类型"}
+func has_facility(type: String) -> bool:
+	return facilities.any(func(facility): return facility.type == type)
+
+func grant_facility(type: String, id: String) -> void:
+	facilities.append({"id": id, "type": type, "level": 1, "workers": 0,
+		"local_buffer": 0, "local_cap": int(_defs.get(type, {}).get("local_cap", 60)),
+		"output_reserved": 0, "cycles": []})
+
+func resource_at(facility: Dictionary) -> String:
+	var def: Dictionary = _defs.get(facility.get("type", ""), {})
+	return def.get("output", def.get("recipe", {}).get("output", {})).get("resource", "")
+
+func can_build(type: String) -> Dictionary:
+	var def: Dictionary = _defs.get(type, {})
+	if def.is_empty() or type == "basic_material" or type == "office":
+		return {"ok": false, "reason": "该设施不能施工"}
 	var unlock: String = def.get("unlock_after", "")
-	if not unlock.is_empty() and not _unlocks.has(unlock):
-		return {"ok": false, "reason": "尚未解锁"}
+	if not unlock.is_empty() and not has_unlock(unlock):
+		return {"ok": false, "reason": "建筑尚未解锁"}
 	if not construction_job.is_empty():
 		return {"ok": false, "reason": "施工队正在施工"}
 	if workers_free() < 1:
 		return {"ok": false, "reason": "无空闲工组"}
+	if facilities.size() >= 12 or (bool(def.get("unique", type != "farm")) and has_facility(type)):
+		return {"ok": false, "reason": "没有对应的空闲设施槽"}
 	var costs: Array = def.get("build_cost", [])
-	if costs.size() > 0:
-		var cost: Dictionary = costs[0]
-		for res in cost:
-			if available(res) < int(cost[res]):
-				return {"ok": false, "reason": "资源不足：" + res}
+	if costs.is_empty() or not can_spend(costs[0]):
+		return {"ok": false, "reason": "施工物资不足"}
 	return {"ok": true}
 
-func start_build(ftype: String, fid: String) -> Dictionary:
-	var check := can_build(ftype)
+func start_build(type: String, id: String) -> Dictionary:
+	var check := can_build(type)
 	if not check.ok:
 		return check
-	var def: Dictionary = _defs[ftype]
-	var costs: Array = def.get("build_cost", [])
-	if costs.size() > 0:
-		commit(costs[0])
-	var ticks: int = int(def.get("build_ticks", [100])[0])
-	construction_job = {
-		"facility_id": fid, "type": ftype, "level": 1,
-		"ticks_left": ticks, "total_ticks": ticks
-	}
+	if not get_facility(id).is_empty():
+		return {"ok": false, "reason": "建筑 ID 已使用"}
+	var def: Dictionary = _defs[type]
+	var cost: Dictionary = def.build_cost[0]
+	pay(cost)
+	_queue_construction(id, type, 1, int(def.build_ticks[0]), cost)
 	return {"ok": true}
 
-## Called each tick when construction_job is active.
+func start_upgrade(id: String) -> Dictionary:
+	var facility := get_facility(id)
+	if facility.is_empty():
+		return {"ok": false, "reason": "建筑不存在"}
+	var def: Dictionary = _defs.get(facility.type, {})
+	var level := int(facility.level) + 1
+	if level > int(def.get("max_level", 1)):
+		return {"ok": false, "reason": "已达最高等级"}
+	if not has_unlock("E2") or (level == 3 and not has_unlock("E3")):
+		return {"ok": false, "reason": "先取得相应营造科技"}
+	if not construction_job.is_empty() or workers_free() < 1:
+		return {"ok": false, "reason": "缺少空闲施工位或工组"}
+	var base: Dictionary = def.get("upgrade_base", {})
+	if base.is_empty():
+		base = def.get("build_cost", [{}])[0]
+	var cost := {}
+	for resource in base:
+		cost[resource] = int(base[resource]) * (2 if level == 2 else 4)
+	if not pay(cost):
+		return {"ok": false, "reason": "升级物资不足"}
+	var ticks := maxi(60, int(def.get("build_ticks", [60])[0])) * level
+	_queue_construction(id, facility.type, level, ticks, cost)
+	return {"ok": true}
+
+func _queue_construction(id: String, type: String, level: int, ticks: int, cost: Dictionary) -> void:
+	construction_job = {"facility_id": id, "type": type, "level": level,
+		"ticks_left": ticks, "total_ticks": ticks, "cost": cost.duplicate()}
+
+func cancel_construction() -> Dictionary:
+	if construction_job.is_empty():
+		return {"ok": false, "reason": "没有施工"}
+	var refund := {}
+	for resource in construction_job.cost:
+		refund[resource] = int(int(construction_job.cost[resource]) *
+			float(construction_job.ticks_left) / int(construction_job.total_ticks))
+	add(refund, "construction_refund")
+	construction_job.clear()
+	return {"ok": true}
+
 func tick_construction() -> Dictionary:
 	if construction_job.is_empty():
 		return {}
+	var facility := get_facility(construction_job.facility_id)
+	if not facility.is_empty() and not facility.get("cycles", []).is_empty():
+		return {}
 	construction_job.ticks_left -= 1
-	if construction_job.ticks_left <= 0:
-		var finished := construction_job.duplicate(true)
-		facilities.append({
-			"id": finished.facility_id, "type": finished.type,
-			"level": 1, "workers": 0,
-			"local_buffer": 0, "local_cap": 60, "job_ticks": 0,
-			"output_reserved": 0
-		})
-		construction_job = {}
-		return {"finished": true, "facility": finished}
-	return {"finished": false}
+	if int(construction_job.ticks_left) > 0:
+		return {}
+	var finished := construction_job
+	construction_job = {}
+	if facility.is_empty():
+		grant_facility(finished.type, finished.facility_id)
+	else:
+		facility.level = finished.level
+	return {"finished": true, "facility": finished}
 
-## Assign/remove a worker from a facility.
-func set_workers(fid: String, count: int) -> Dictionary:
-	var f := get_facility(fid)
-	if f.is_empty():
+func set_workers(id: String, count: int, immediate: bool = false) -> Dictionary:
+	var facility := get_facility(id)
+	if facility.is_empty():
 		return {"ok": false, "reason": "建筑不存在"}
-	var def: Dictionary = _defs.get(f.type, {})
-	var slots: Array = def.get("worker_slots", [])
-	if slots.is_empty():
-		return {"ok": false, "reason": "该建筑无生产岗位"}
-	var lvl := int(f.level) - 1
-	var max_workers: int = slots[clampi(lvl, 0, slots.size() - 1)]
-	var clamped := clampi(count, 0, max_workers)
-	var delta := clamped - int(f.get("workers", 0))
-	if delta > 0 and workers_free() < delta:
-		return {"ok": false, "reason": "工组不足"}
-	f.workers = clamped
-	if clamped == 0:
-		f.job_ticks = 0
+	var limits: Array = _defs.get(facility.type, {}).get("worker_slots", [])
+	if limits.is_empty() or count < 0 or count > int(limits[int(facility.level) - 1]):
+		return {"ok": false, "reason": "超过该设施的工组岗位"}
+	if count - int(facility.workers) > workers_free():
+		return {"ok": false, "reason": "空闲工组不足"}
+	if count < int(facility.workers):
+		if immediate:
+			_cancel_cycles(facility, count)
+		elif facility.cycles.any(func(cycle): return int(cycle.worker) >= count):
+			facility.release_to = count
+			return {"ok": true}
+	facility.erase("release_to")
+	facility.workers = count
 	return {"ok": true}
 
-## ── Production tick ────────────────────────────────────────────────────────
-## Called each sim tick for every producing facility.
+func start_production(id: String) -> Dictionary:
+	var facility := get_facility(id)
+	if facility.is_empty() or not _defs.get(facility.type, {}).has("recipe"):
+		return {"ok": false, "reason": "请选择有生产配方的设施"}
+	if construction_job.get("facility_id") == id:
+		return {"ok": false, "reason": "设施正在升级"}
+	var worker := _free_worker(facility)
+	if worker == -1:
+		return {"ok": false, "reason": "没有空闲生产工组"}
+	var reason := _begin_cycle(facility, worker, false, 0)
+	return {"ok": true} if reason.is_empty() else {"ok": false, "reason": reason}
 
-func tick_production(fid: String) -> Dictionary:
-	var f := get_facility(fid)
-	if f.is_empty() or int(f.get("workers", 0)) == 0:
-		return {}
-	var def: Dictionary = _defs.get(f.type, {})
-	var out_ticks: int = int(def.get("output_ticks", 200))
-	f.job_ticks = int(f.get("job_ticks", 0)) + 1
+func cancel_production(id: String) -> Dictionary:
+	var facility := get_facility(id)
+	if facility.is_empty() or facility.cycles.is_empty():
+		return {"ok": false, "reason": "没有正在生产的批次"}
+	_cancel_cycles(facility, 0)
+	return {"ok": true}
 
-	## Check if output period complete
-	if f.job_ticks < out_ticks:
-		return {}
+func _cancel_cycles(facility: Dictionary, from_worker: int) -> void:
+	var remaining: Array = []
+	for cycle in facility.cycles:
+		if int(cycle.worker) >= from_worker:
+			add(cycle.input, "production_refund")
+			facility.output_reserved -= int(cycle.amount)
+		else:
+			remaining.append(cycle)
+	facility.cycles = remaining
 
-	f.job_ticks = 0
+func _free_worker(facility: Dictionary) -> int:
+	for worker in range(int(facility.get("release_to", facility.workers))):
+		if not facility.cycles.any(func(cycle): return int(cycle.worker) == worker):
+			return worker
+	return -1
 
-	## Deduct recipe input (workshop)
+func _begin_cycle(facility: Dictionary, worker: int, automatic: bool, arriving: int) -> String:
+	var def: Dictionary = _defs[facility.type]
 	var recipe: Dictionary = def.get("recipe", {})
-	if not recipe.is_empty():
-		var inp: Dictionary = recipe.input
-		if not reserve(inp):
-			return {"blocked": "input_shortage"}
-		commit(inp)
+	var output: Dictionary = def.get("output", recipe.get("output", {}))
+	var input: Dictionary = recipe.get("input", {})
+	var amount := int(output.amounts[int(facility.level) - 1])
+	if facility.type == "farm" and has_unlock("E4"):
+		amount = floori(amount * 1.1)
+	if facility.type == "workshop" and has_unlock("E5"):
+		input = {"material": 4, "money": 2}
+		amount = [6, 9, 12][int(facility.level) - 1]
+	if int(facility.local_buffer) + int(facility.get("output_reserved", 0)) + amount > int(facility.local_cap):
+		return "本地仓满"
+	if automatic and not recipe.is_empty():
+		if total_output(output.resource) + arriving >= production_target:
+			return "已达生产配额"
+		for resource in input:
+			if available(resource) - int(input[resource]) < int(production_floor.get(resource, 0)):
+				return "缺料或低于底线"
+	if not pay(input):
+		return "原料不足"
+	facility.output_reserved = int(facility.get("output_reserved", 0)) + amount
+	facility.cycles.append({"worker": worker, "ticks_left": int(def.output_ticks),
+		"input": input.duplicate(), "amount": amount, "resource": output.resource})
+	return ""
 
-	## Compute output
-	var out_def: Dictionary = def.get("output", recipe.get("output", {}))
-	if out_def.is_empty():
-		return {}
-	var lvl := int(f.level) - 1
-	var amounts_arr: Array = out_def.get("amounts", [0])
-	var amount: int = amounts_arr[clampi(lvl, 0, amounts_arr.size() - 1)]
-	amount *= int(f.get("workers", 1))
-	var res: String = out_def.get("resource", "food")
+func total_output(resource: String) -> int:
+	var count := int(onhand.get(resource, 0))
+	for facility in facilities:
+		if resource_at(facility) == resource:
+			count += int(facility.local_buffer) + int(facility.get("output_reserved", 0))
+	for item in pending_delivery:
+		if item.resource == resource:
+			count += int(item.amount)
+	return count
 
-	## Add to local buffer
-	var local_cap: int = int(def.get("local_cap", f.get("local_cap", 60)))
-	var space := local_cap - int(f.get("local_buffer", 0))
-	var store := mini(amount, space)
-	f.local_buffer = int(f.get("local_buffer", 0)) + store
-	return {"produced": store, "resource": res, "facility": fid,
-	        "blocked": "local_full" if store < amount else ""}
+func tick_production(facility: Dictionary) -> void:
+	var ongoing: Array = []
+	for cycle in facility.cycles:
+		cycle.ticks_left -= 1
+		if int(cycle.ticks_left) > 0:
+			ongoing.append(cycle)
+			continue
+		facility.local_buffer += int(cycle.amount)
+		facility.output_reserved -= int(cycle.amount)
+		if facility.type == "workshop":
+			add_unlock("supplies_batch")
+		elif facility.type == "basic_material":
+			facility.workers = 0
+	facility.cycles = ongoing
+	if facility.has("release_to"):
+		var target := int(facility.release_to)
+		if not ongoing.any(func(cycle): return int(cycle.worker) >= target):
+			facility.workers = target
+			facility.erase("release_to")
+	var def: Dictionary = _defs.get(facility.type, {})
+	facility.blocked_reason = ""
+	if facility.type == "basic_material" or not (def.has("output_ticks") and
+		(def.has("output") or def.has("recipe"))):
+		return
+	if int(facility.workers) == 0:
+		facility.blocked_reason = "无工组"
+		return
+	if construction_job.get("facility_id") == facility.id:
+		facility.blocked_reason = "等待升级"
+		return
+	if def.has("recipe") and not auto_produce:
+		facility.blocked_reason = "待手动开工" if ongoing.is_empty() else ""
+		return
+	var worker := _free_worker(facility)
+	while worker >= 0:
+		var reason := _begin_cycle(facility, worker, true, int(incoming.get(resource_at(facility), 0)))
+		if not reason.is_empty():
+			facility.blocked_reason = reason
+			break
+		worker = _free_worker(facility)
 
-## Transport: move local_buffer to warehouse.
-## Returns amount transported.
-func collect_from(fid: String) -> int:
-	var f := get_facility(fid)
-	if f.is_empty():
-		return 0
-	var amount: int = int(f.get("local_buffer", 0))
-	if amount == 0:
-		return 0
-	var def: Dictionary = _defs.get(f.type, {})
-	var res: String = def.get("output", def.get("recipe", {}).get("output", {})).get("resource", "food")
-	add({"food": 0, "material": 0, "money": 0, "supplies": 0}.merged({res: amount}))
-	f.local_buffer = 0
-	return amount
-
-## ── Unlocks ────────────────────────────────────────────────────────────────
+func gather_material() -> Dictionary:
+	if has_facility("lumber") or not has_unlock("first_collect") or workers_free() < 1:
+		return {"ok": false, "reason": "仅无材场、首车入仓后有空闲工组时可采料"}
+	var facility := get_facility("material_forage")
+	if facility.is_empty():
+		grant_facility("basic_material", "material_forage")
+		facility = get_facility("material_forage")
+	if not facility.cycles.is_empty():
+		return {"ok": false, "reason": "正在采料"}
+	var reason := _begin_cycle(facility, 0, false, 0)
+	if not reason.is_empty():
+		return {"ok": false, "reason": reason}
+	facility.workers = 1
+	return {"ok": true}
 
 func add_unlock(key: String) -> void:
 	_unlocks[key] = true
@@ -260,25 +371,37 @@ func add_unlock(key: String) -> void:
 func has_unlock(key: String) -> bool:
 	return _unlocks.has(key)
 
-## ── Persistence ────────────────────────────────────────────────────────────
+func facility_snapshot() -> Array:
+	var result := facilities.duplicate(true)
+	for facility in result:
+		var first := 0
+		for cycle in facility.cycles:
+			var remaining := int(cycle.ticks_left)
+			first = remaining if first == 0 else mini(first, remaining)
+		facility.ticks_until_output = first
+	return result
 
 func export_save() -> Dictionary:
-	return {
-		"onhand": onhand.duplicate(),
-		"reserved": reserved.duplicate(),
-		"facilities": facilities.duplicate(true),
-		"worker_total": worker_total,
-		"construction_job": construction_job.duplicate(true),
-		"pending_delivery": pending_delivery.duplicate(true),
-		"unlocks": _unlocks.duplicate()
-	}
+	return {"onhand": onhand.duplicate(), "reserved": reserved.duplicate(),
+		"incoming": incoming.duplicate(), "facilities": facilities.duplicate(true),
+		"worker_total": worker_total, "construction_job": construction_job.duplicate(true),
+		"pending_delivery": pending_delivery.duplicate(true), "unlocks": _unlocks.duplicate(),
+		"auto_produce": auto_produce, "production_target": production_target,
+		"production_floor": production_floor.duplicate()}
 
-func restore(d: Dictionary) -> void:
-	for r in RESOURCES:
-		onhand[r] = int(d.get("onhand", {}).get(r, 0))
-		reserved[r] = int(d.get("reserved", {}).get(r, 0))
-	facilities = d.get("facilities", []).duplicate(true)
-	worker_total = int(d.get("worker_total", 6))
-	construction_job = d.get("construction_job", {}).duplicate(true)
-	pending_delivery = d.get("pending_delivery", []).duplicate(true)
-	_unlocks = d.get("unlocks", {}).duplicate()
+func restore(data: Dictionary) -> void:
+	for resource in RESOURCES:
+		onhand[resource] = int(data.get("onhand", {}).get(resource, 0))
+		reserved[resource] = int(data.get("reserved", {}).get(resource, 0))
+		incoming[resource] = int(data.get("incoming", {}).get(resource, 0))
+	facilities = data.get("facilities", []).duplicate(true)
+	for facility in facilities:
+		if not facility.has("cycles"):
+			facility.cycles = []
+	worker_total = int(data.get("worker_total", 6))
+	construction_job = data.get("construction_job", {}).duplicate(true)
+	pending_delivery = data.get("pending_delivery", []).duplicate(true)
+	_unlocks = data.get("unlocks", {}).duplicate()
+	auto_produce = bool(data.get("auto_produce", false))
+	production_target = int(data.get("production_target", 40))
+	production_floor = data.get("production_floor", production_floor).duplicate()
