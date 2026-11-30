@@ -89,5 +89,7 @@ func run():
  check(g.mission.state["status"]=="won" and g.result_shown,"actual arrival produces a field report")
  g.accept_plan()
  check(g.view["phase"]=="result" and g.directing and g.view["history"].size()==1,"live arrival flows into original consequence dialogue without another settlement")
+ while g.directing:g.next_beat()
+ check(g.report_card.visible and g.stage_art.visible and g.stage_art.texture!=null,"frontline summary keeps the actual outcome background after the audience is hidden")
  g.show_title();g.queue_free();await create_timer(1).timeout
  print("Living campaign acceptance: %d passed, %d failed" % [passed,failed]);quit(0 if failed==0 else 1)

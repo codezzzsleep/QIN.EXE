@@ -46,6 +46,7 @@ func present_beat() -> void:
  super.present_beat()
  if not court_beat():
   if is_instance_valid(audience):audience.hide()
+  stage_art.show()
   return
  ensure_audience()
  audience.address(sequence[sequence_index]["actor"])
@@ -177,6 +178,7 @@ func render_map() -> void:
 
 func show_report() -> void:
  if is_instance_valid(audience):audience.hide()
+ stage_art.show()
  super.show_report()
  if view.get("history",[]).is_empty():return
  var operation: String=view["history"][-1]["operation"]
