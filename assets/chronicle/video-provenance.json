@@ -1,6 +1,6 @@
 {
   "authorization": "2026-11-30 maximum 8 videos, each at most15 seconds",
-  "submitted_jobs": 4,
+  "submitted_jobs": 5,
   "clips": [
     {
       "id": "unified",
@@ -13,7 +13,8 @@
       "source_sha256": "ba983839b7a6967302415f6f64ac7694694cc8d9a2ca2cce77b733b4d33418ba",
       "native_sha256": "8027fb684dfd11c078b83aaa1c2b4c20064522552b03f1ec5a2717d38592b640",
       "web_sha256": "5d20140c85e16ddbaa330e67b8e7ed65424f798ea9c9fce3bbdeec0f7e45a2df",
-      "audio": false
+      "audio": false,
+      "active": true
     },
     {
       "id": "awakening",
@@ -26,7 +27,9 @@
       "source_sha256": "ec508223ed3913a8324171b27cc27403e49984a2713caef9bc05cd7e1690f3f3",
       "native_sha256": "0c6e111de1a59fc8673242f6b324fbe9552c828bee0e0d542dcf492c5e126d4a",
       "web_sha256": "ebb93839d3dcf8b75de3637e128f649852a4ee43086a9639cada115f23d76c47",
-      "audio": false
+      "audio": false,
+      "active": false,
+      "review": "Rejected from active flow for inconsistent illustrative character style; retained source and derived files. Replaced with engine light on existing photographic Qin art."
     },
     {
       "id": "broken_road",
@@ -39,7 +42,8 @@
       "source_sha256": "208a37920750326f517cb35824f6a11dfc17d334c751e47412df03f2175f2e12",
       "native_sha256": "f640e70dbb98ffef106861c9c39f8a61580ab1c506540d10aff0518f4db0c3a4",
       "web_sha256": "c1544f1ed85f0be5e6671f169eae6f1a387fea909f2957968d4e44483dff8d66",
-      "audio": false
+      "audio": false,
+      "active": true
     },
     {
       "id": "dispatch",
@@ -52,7 +56,16 @@
       "source_sha256": "398110957409ee45d2858ec9316ec99d0cf5262e499f772f8969be606a03a096",
       "native_sha256": "b57e287c41d899aed0655fda7fa99b17f696d5324ae9281c55ad50e83168c729",
       "web_sha256": "bde36dea31944de226476084a7abf97ddc756f4014b2ca32caf140c31d5b6ff8",
-      "audio": false
+      "audio": false,
+      "active": true
+    }
+  ],
+  "unused_or_uncertain": [
+    {
+      "job_name": "awakening_v2",
+      "status": "submission_uncertain_without_task_id",
+      "slot_consumed": true,
+      "not_retried": true
     }
   ]
 }

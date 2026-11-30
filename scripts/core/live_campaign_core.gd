@@ -4,11 +4,15 @@ extends SevenCampaignCore
 var field_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/expedition_play.json"))["chapters"]
 var next_crew: Array=["builders","guard"]
 
+func propose(id: String,revision: int=-1) -> Dictionary:
+ state["march_crew"]=next_crew.duplicate()
+ return super.propose(id,revision)
+
 func _settle(kind: String,scene_id: String,decree: Dictionary,id: String) -> Dictionary:
  var event:=super._settle(kind,scene_id,decree,id)
  if kind=="main":
   var stage:=ExpeditionMission.new()
-  var crew: Array=["guard","builders"] if scene_id=="paradox" else next_crew
+  var crew: Array=["guard","builders"] if scene_id=="paradox" else state.get("march_crew",next_crew)
   stage.start(field_data[scene_id],decree["id"],crew)
   state.get_or_add("field_orders",{})[id]={"replay":stage.export_save(),"failures":[],"expense":0}
  return event
@@ -51,6 +55,11 @@ func return_to_map() -> Dictionary:
 
 func restore(definition: Dictionary,saved_record: Dictionary) -> bool:
  if not saved_record.get("field_orders",{}) is Dictionary:return false
+ if saved_record.has("march_crew"):
+  var selection= saved_record["march_crew"]
+  if not selection is Array or selection.size()!=2 or selection[0]==selection[1]:return false
+  for id in selection:
+   if id not in ExpeditionMission.KIT:return false
  var canonical:=saved_record.duplicate(true)
  var orders: Dictionary=saved_record.get("field_orders",{})
  var main_orders:=0
@@ -82,5 +91,6 @@ func restore(definition: Dictionary,saved_record: Dictionary) -> bool:
  if not validator.restore(definition,canonical):return false
  if int(saved_record.get("grain",-1))<0:return false
  data=definition.duplicate(true);state=saved_record.duplicate(true)
+ next_crew=state.get("march_crew",["builders","guard"]).duplicate()
  campaign_changed.emit(snapshot())
  return true

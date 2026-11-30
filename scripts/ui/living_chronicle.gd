@@ -16,6 +16,7 @@ var live_visual:=false
 var live_dispatch_key:=""
 var reconnect_result:=false
 var cinema_age:=0.0
+var future_sight: FutureSightOverlay
 
 func _ready() -> void:
  core=LiveCampaignCore.new()
@@ -82,6 +83,8 @@ func show_cinema(kind: String,page: int=0) -> void:
  image_at(cinema,image,Vector2.ZERO,BASE).modulate=Color(.27,.32,.32)
  if kind!="demo":
   movie=ChronicleMovie.new();movie.position=Vector2(52,89);movie.size=Vector2(1336,440);cinema.add_child(movie);movie.open(clip,image)
+  if kind=="opening" and page==1:
+   future_sight=FutureSightOverlay.new();future_sight.position=Vector2(52,89);future_sight.size=Vector2(1336,440);cinema.add_child(future_sight)
  else:
   demo=ChronicleDemo.new();demo.position=Vector2(190,129);demo.size=Vector2(980,380);cinema.add_child(demo);demo.active=true
  panel_at(cinema,Vector2(0,553),Vector2(1440,257),Color(.02,.035,.04,.98))
@@ -166,11 +169,17 @@ func guide_task() -> Dictionary:
    if id not in view["known"]:all_known=false
   if all_known:return {"kind":"case","text":"两份材料与奏报对不上。把直接相关的原件摆在一起。","button":"把凭据摆到他面前 →"}
   for q in c["questions"]:
-   if q["id"] not in view["asked"] and not q.get("after_reversal",false):return {"kind":"question","id":q["id"],"text":"先问清楚，再读原件。"+story["journey"][int(view["chapter"])]["goal"],"button":"问蒙毅 · 核对实收粮数 →" if c["id"]=="west" and q["id"]=="grain" else "向当事人追问 →"}
+   if q["id"] not in view["asked"] and guide_question_ready(q):return {"kind":"question","id":q["id"],"text":"先问清楚，再读原件。"+story["journey"][int(view["chapter"])]["goal"],"button":"问蒙毅 · 核对实收粮数 →" if c["id"]=="west" and q["id"]=="grain" else "向当事人追问 →"}
   if not view["scans"].has(c["id"]):return {"kind":"scan","text":"证词仍有缺口。用一次2076视界寻找可核对的线索。","button":"开启2076视界 →"}
  for q in c["questions"]:
-  if q["id"] not in view["asked"]:return {"kind":"question","id":q["id"],"text":"事实已经反转。再追问，争取另一条可行的路。","button":"继续追问，找另一条路 →"}
+  if q["id"] not in view["asked"] and guide_question_ready(q):return {"kind":"question","id":q["id"],"text":"事实已经反转。再追问，争取另一条可行的路。","button":"继续追问，找另一条路 →"}
  return {"kind":"decree","text":"凭据已经在案。决定怎样做，再亲自把军令带到前线。","button":"展诏 · 比较代价与人手 →"}
+
+func guide_question_ready(question: Dictionary) -> bool:
+ if question.get("after_reversal",false) and not view["reversal"]:return false
+ for requirement in question.get("requires",[]):
+  if requirement not in view["known"]:return false
+ return true
 
 func guide_action() -> void:
  var task:=guide_task()
@@ -319,6 +328,7 @@ func _process(delta: float) -> void:
   cinema.show();play_layer.hide();conversation.hide()
   film_voice.player.stream_paused=cinema_paused or muted
   if is_instance_valid(movie):movie.is_paused=cinema_paused
+  if is_instance_valid(future_sight):future_sight.paused=cinema_paused
   if not cinema_paused:cinema_age+=delta
   if cinema_kind=="opening" and cinema_age>17 and not film_voice.player.playing:advance_cinema()
  if view.get("phase","")=="result" and (core as LiveCampaignCore).field_pending() and cinema_kind.is_empty() and mode!="mission" and is_instance_valid(cinema):show_dispatch_once()
