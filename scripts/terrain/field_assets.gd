@@ -121,7 +121,7 @@ static func mesh(id: String) -> ArrayMesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for item in list:
-			if item[0] == "raw":
+			if typeof(item[0]) == TYPE_STRING and item[0] == "raw":
 				var verts: Array = item[1]
 				var norms: Array = item[2]
 				var cols: Array = item[3]

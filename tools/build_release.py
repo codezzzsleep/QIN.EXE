@@ -44,6 +44,11 @@ def build(output: Path, label: str, godot: str) -> dict:
                                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             raise SystemExit(f'{preset} export failed; preserve the log in {output}')
+    # Browser video is a same-origin file; the native client uses packed Theora.
+    cinema = web / 'cinema'
+    for source in (ROOT / 'assets/chronicle/web').glob('*.mp4'):
+        cinema.mkdir(exist_ok=True)
+        shutil.copy2(source, cinema / source.name)
     exported_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     exported_dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
     if exported_head != head or exported_dirty:
@@ -70,7 +75,9 @@ def build(output: Path, label: str, godot: str) -> dict:
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
             'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
             'entry_scene': re.search(r'^run/main_scene="res://([^"]+)"', (ROOT / 'project.godot').read_text(), re.M)[1],
-            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json', 'video_generation': False}
+            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json',
+            'runtime_video_generation': False,
+            'prerecorded_video_source': 'assets/chronicle/video-provenance.json'}
     for folder in (web, windows):
         (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
@@ -85,8 +92,8 @@ def build(output: Path, label: str, godot: str) -> dict:
         if broken:
             raise SystemExit('Portable archive CRC check failed: ' + broken)
     manifest = {**info, 'windows_files': windows_files,
-                'web_files': {p.name: {'bytes': p.stat().st_size, 'sha256': sha256(p)}
-                              for p in sorted(web.iterdir()) if p.is_file()},
+                'web_files': {str(p.relative_to(web)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
+                              for p in sorted(web.rglob('*')) if p.is_file()},
                 'portable_zip': {'name': archive.name, 'bytes': archive.stat().st_size, 'sha256': sha256(archive)},
                 'windows_hardware_acceptance': 'requires separate actual target evidence'}
     (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')

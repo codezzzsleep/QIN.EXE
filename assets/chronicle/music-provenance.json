@@ -1,0 +1,17 @@
+{
+  "model": "suno-v6",
+  "provider": "OpenAI Next",
+  "task_id": "task_rXtKmRaLLmdYjYn8tFGWSe5gA1GdEteH",
+  "clips": [
+    {
+      "path": "res://assets/audio/score/chronicle_overture.ogg",
+      "sha256": "b3825a8058eb4dd3e727263f5c0def8bbc208f2cd657b5734f0ecd25ba5da370",
+      "source_sha256": "430f6c9f46d7590496e9ecd12cb2deccdafa880229a12e226a1a83a97f75f9c2"
+    },
+    {
+      "path": "res://assets/audio/score/chronicle_tension.ogg",
+      "sha256": "20433d1576b2afbf5a94fa304c8ff154c4e2b874ee3b1264c68a3a4541c2c753",
+      "source_sha256": "d6687ad1d5c0c776b84f4751bacc4ef6767880dbe776ffd3dfbae00c96ac23e9"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ var now_playing: Label
 var tracks: Array[Button] = []
 var update_age := 0.0
 var volume_dragging := false
+var track_keys: Array[String]=["court","command"]
 const GOLD:=Color("#dec28d")
 const TEXT:=Color("#eee5d3")
 
@@ -26,7 +27,7 @@ func _ready() -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:close_requested.emit())
 	var panel:=Panel.new()
 	panel.position=Vector2(360,134)
-	panel.size=Vector2(720,540)
+	panel.size=Vector2(720,610)
 	var background:=StyleBoxFlat.new()
 	background.bg_color=Color("#102025")
 	background.border_color=Color("#867152")
@@ -59,7 +60,7 @@ func _ready() -> void:
 		var id: String=key
 		var index:=tracks.size()
 		tracks.append(make_button(panel,"",Vector2(34+index*334,386),Vector2(316,58),func():preview_requested.emit(id);refresh()))
-	text_at(panel,"试听时故事暂停；关闭后回到原来的场景。",Vector2(34,467),Vector2(650,32),17,Color("#b7b7aa"))
+	text_at(panel,"试听时故事暂停；关闭后回到原来的场景。",Vector2(34,549),Vector2(650,32),17,Color("#b7b7aa"))
 	hide()
 
 func text_at(parent: Node,value: String,pos: Vector2,dimensions: Vector2,font_size: int,color: Color) -> Label:
@@ -97,6 +98,11 @@ func make_button(parent: Node,value: String,pos: Vector2,dimensions: Vector2,cal
 
 func open(value: ImperialSoundtrack) -> void:
 	music=value
+	for key in music.manifest["tracks"]:
+		if key in track_keys:continue
+		var id: String=key
+		var i:=tracks.size();track_keys.append(id)
+		tracks.append(make_button(get_child(1),"",Vector2(34+(i%2)*334,386+int(i/2)*77),Vector2(316,58),func():preview_requested.emit(id);refresh()))
 	volume.set_value_no_signal(music.volume_percent)
 	refresh()
 	show()
@@ -113,9 +119,10 @@ func refresh() -> void:
 	now_playing.text=note
 	enabled_button.text="音乐 开  ·  点击关闭" if music.music_enabled else "音乐 关  ·  点击开启"
 	sound_button.text="全部声音已静音 · 点击恢复" if music.muted else "全部声音 开  ·  点击静音"
-	for i in range(2):
-		var key: String="court" if i==0 else "command"
-		tracks[i].text=("● " if music.current==key else "试听 · ")+("朝堂" if i==0 else "御案发令")
+	for i in range(tracks.size()):
+		var key: String=track_keys[i]
+		var label: String={"court":"朝堂","command":"御案发令","chronicle":"天下未安 · 新序曲","frontline":"军令在途 · 前线"}.get(key,key)
+		tracks[i].text=("● " if music.current==key else "试听 · ")+label
 	if not volume_dragging and not is_equal_approx(volume.value,music.volume_percent):volume.set_value_no_signal(music.volume_percent)
 
 func _process(delta: float) -> void:
