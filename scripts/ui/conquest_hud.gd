@@ -580,7 +580,7 @@ func _show_title() -> void:
 	var title := _card(_left)
 	_add_label(title, "公元前230年 · 秦王政东出", Color("#d8bd8e"), 15)
 	_add_label(title, "征讨世界", Color("#fae1a4"), 48)
-	_add_label(title, "从秦营出发。收粮练兵，打下城关，以新粮路支撑下一次远征。", Color("#d1e0d1"), 18)
+	_add_label(title, "收粮练兵，打下城关。\n接通粮路，向海外远征。", Color("#d1e0d1"), 18)
 	_add_spacer(title, 8)
 	var entries := HBoxContainer.new()
 	title.add_child(entries)
@@ -744,10 +744,10 @@ func _camp_instruction(eco: Dictionary, army: Dictionary, deliveries: Dictionary
 		return "在军营复整部队，带上新军资，去天下地图侦察新郑。"
 	if not unlocks.has("first_collect"):
 		if not deliveries.shipments.is_empty():
-			return "沿土路看粮车进仓；抵达后，才能用这批粮练兵。"
-		return "前哨需要三队兵。先点田里的「农庄」，派车把粮运进仓。"
+			return "粮车正在路上。\n抵达后，粮食才计入库存。"
+		return "前哨需要三队兵。\n先点「农庄」，派车运粮入仓。"
 	if not unlocks.has("barracks_built"):
-		return "点场景里的军营空地。建好军营，就能训练第三支部队。"
+		return "点场景里的军营空地。\n军营建成后可训练第三队。"
 	if army.units.size() < 3:
 		return "点军营训练第三支步阵。两支步阵在前排护住弩队。"
 	return "点「天下」前往东出前哨。先布阵，再开战。"
@@ -1384,7 +1384,7 @@ func _add_label(parent: Node, text: String,
 	l.text = text
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_size_override("font_size", size)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(l)
 	return l
 
