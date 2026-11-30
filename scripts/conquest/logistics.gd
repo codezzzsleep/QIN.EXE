@@ -31,8 +31,8 @@ func dispatch(fid: String, resource: String, amount: int,
 
 	## Warehouse space check
 	var cap := economy.warehouse_cap()
-	var used := economy.onhand.get(resource, 0)
-	var space := cap.get(resource, 0) - used
+	var used := int(economy.onhand.get(resource, 0))
+	var space := int(cap.get(resource, 0)) - used
 	## Also subtract already in-flight for this resource
 	for s in shipments:
 		if s.resource == resource:
@@ -57,7 +57,7 @@ func tick(economy: CampEconomy) -> Array:
 	while i < shipments.size():
 		shipments[i].ticks_left -= 1
 		if shipments[i].ticks_left <= 0:
-			var s := shipments[i]
+			var s: Dictionary = shipments[i]
 			economy.add({s.resource: s.amount}, s.id)
 			arrived.append(s.duplicate())
 			shipments.remove_at(i)

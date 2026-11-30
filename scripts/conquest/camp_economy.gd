@@ -76,7 +76,7 @@ func add(amounts: Dictionary, delivery_id: String = "") -> void:
 		if res == "money":          ## money has no cap
 			onhand[res] = onhand.get(res, 0) + int(amounts[res])
 			continue
-		var space := cap.get(res, 999999) - onhand.get(res, 0)
+		var space: int = int(cap.get(res, 999999)) - int(onhand.get(res, 0))
 		var fits := mini(int(amounts[res]), maxi(0, space))
 		var overflow := int(amounts[res]) - fits
 		onhand[res] = onhand.get(res, 0) + fits
@@ -90,9 +90,9 @@ func add(amounts: Dictionary, delivery_id: String = "") -> void:
 func flush_pending() -> void:
 	var i := 0
 	while i < pending_delivery.size():
-		var item := pending_delivery[i]
+		var item: Dictionary = pending_delivery[i]
 		var cap := warehouse_cap()
-		var space := cap.get(item.resource, 0) - onhand.get(item.resource, 0)
+		var space: int = int(cap.get(item.resource, 0)) - int(onhand.get(item.resource, 0))
 		if space > 0:
 			var take := mini(item.amount, space)
 			onhand[item.resource] = onhand.get(item.resource, 0) + take

@@ -4,6 +4,11 @@ extends Control
 ## Layout: top-bar resources | left-panel | center | right-panel
 
 var core: ConquestCore
+const CJK_FONT = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+var _data_cache: Dictionary = {}
+var _battle_labels: Dictionary = {}
+var _battle_focus_buttons: Dictionary = {}
+var _battle_summary: Label
 var _snap: Dictionary = {}  ## latest snapshot
 
 ## Persistent panel references
@@ -19,13 +24,19 @@ var _notice_timer: float = 0.0
 func _ready() -> void:
 	## Load data
 	var data_text := FileAccess.get_file_as_string("res://data/conquest/conquest_data.json")
-	var data: Dictionary = JSON.parse_string(data_text) if not data_text.is_empty() else {}
+	var parsed: Variant = JSON.parse_string(data_text)
+	if parsed is Dictionary:
+		_data_cache = parsed
+	theme = Theme.new()
+	theme.default_font = CJK_FONT
+	theme.default_font_size = 16
 
 	## Create core as a child Node (needs _process)
 	core = ConquestCore.new()
-	core.load_data(data)
+	core.load_data(_data_cache)
 	core.state_changed.connect(_on_state_changed)
 	core.battle_event.connect(_on_battle_event)
+	core.battle_tick_signal.connect(_on_battle_tick)
 	add_child(core)
 
 	## Build top-level layout
@@ -80,7 +91,7 @@ func _ready() -> void:
 	add_child(_notice)
 
 	## Start title
-	_show_title()
+	_on_state_changed(core.snapshot())
 
 func _process(delta: float) -> void:
 	if _notice_timer > 0:
@@ -104,12 +115,29 @@ func _on_battle_event(events: Array) -> void:
 			var status: String = e.get("status", "")
 			_notify("⚔ " + ("胜利" if status == "won" else "失败"))
 
+func _on_battle_tick(attacker: Array, defender: Array) -> void:
+	if _snap.get("phase") != "battle" or not is_instance_valid(_battle_summary):
+		return
+	_battle_summary.text = "交战 %.1f 秒　军令 %d/%d" % [
+		core.battle.tick / 10.0, core.battle.cp, BattleSim.CP_MAX]
+	for units in [attacker, defender]:
+		for unit in units:
+			var label: Label = _battle_labels.get(unit.id)
+			if label != null:
+				label.text = "[%s] %s %d%% HP" % [unit.slot, unit.type,
+					int(100.0 * unit.hp / maxi(1, unit.max_hp))]
+			var focus: Button = _battle_focus_buttons.get(unit.id)
+			if focus != null:
+				focus.disabled = unit.hp <= 0
+
 ## ── Phase routing ───────────────────────────────────────────────────────────
 
 func _refresh() -> void:
 	var phase: String = _snap.get("phase", "title")
 	_update_top_bar()
 	_clear_panels()
+	_battle_labels.clear()
+	_battle_focus_buttons.clear()
 	_phase_label.text = "[ %s ]" % _phase_chinese(phase)
 	match phase:
 		"title":    _show_title()
@@ -207,7 +235,7 @@ func _show_camp() -> void:
 	## Build buttons
 	_add_label(_left, "── 建造 ──", Color("#c8b060"))
 	for ftype in ["farm","lumber","barracks","workshop","waystation","academy"]:
-		var btn_txt := "建 " + ftype
+		var btn_txt := "建 " + str(ftype)
 		var ft: String = ftype
 		_add_button(_left, btn_txt,
 			func(): _do("build", {"type": ft}), false, 13)
@@ -363,15 +391,15 @@ func _show_prebattle() -> void:
 
 func _show_battle() -> void:
 	var btl: Dictionary = _snap.get("battle", {})
-	_add_label(_center,
-		"⚔ 交战 Tick%d CP%d/%d" % [btl.get("tick",0), btl.get("cp",0), btl.get("cp_max",3)],
+	_battle_summary = _add_label(_center,
+		"交战 Tick%d CP%d/%d" % [btl.get("tick",0), btl.get("cp",0), btl.get("cp_max",3)],
 		Color("#e8c060"), 18)
 
 	## Attacker units
 	_add_label(_left, "── 我方 ──", Color("#80c0e0"))
 	for u in btl.get("attacker", []):
 		var pct := int(float(u.hp) / float(maxi(1, u.max_hp)) * 100)
-		_add_label(_left,
+		_battle_labels[u.id] = _add_label(_left,
 			"[%s] %s %d%% HP" % [u.slot, u.type, pct],
 			Color("#80c0e0") if u.hp > 0 else Color("#555"), 13)
 
@@ -385,7 +413,7 @@ func _show_battle() -> void:
 			Color("#e08080") if u.hp > 0 else Color("#555"), 13)
 		if u.hp > 0:
 			var tid: String = u.id
-			_add_button_to(row, "集火",
+			_battle_focus_buttons[u.id] = _add_button_to(row, "集火",
 				func(): _do("issue_order", {"order": "Q", "target_id": tid}))
 		row.add_child(Label.new())
 		_right.add_child(row)
@@ -473,14 +501,8 @@ func _add_button(parent: Node, text: String, action: Callable,
 	return b
 
 func _add_button_to(parent: Node, text: String, action: Callable,
-                    primary: bool = false) -> Button:
-	var b := Button.new()
-	b.text = text
-	if primary:
-		b.add_theme_color_override("font_color", Color("#ffe060"))
-	b.pressed.connect(action)
-	parent.add_child(b)
-	return b
+                    primary: bool = false, size: int = 14) -> Button:
+	return _add_button(parent, text, action, primary, size)
 
 func _add_spacer(parent: Node, h: int) -> void:
 	var s := Control.new()
@@ -488,11 +510,7 @@ func _add_spacer(parent: Node, h: int) -> void:
 	parent.add_child(s)
 
 func _get_data(key: String) -> Array:
-	var text := FileAccess.get_file_as_string("res://data/conquest/conquest_data.json")
-	var d: Dictionary = JSON.parse_string(text) if not text.is_empty() else {}
-	return d.get(key, [])
+	return _data_cache.get(key, [])
 
 func _get_data_dict(key: String) -> Dictionary:
-	var text := FileAccess.get_file_as_string("res://data/conquest/conquest_data.json")
-	var d: Dictionary = JSON.parse_string(text) if not text.is_empty() else {}
-	return d.get(key, {})
+	return _data_cache.get(key, {})

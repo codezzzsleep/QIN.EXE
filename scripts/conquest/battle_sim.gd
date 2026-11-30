@@ -248,16 +248,12 @@ func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionar
 			func(u): return u.slot == front_slot and u.hp > 0
 		) if unit.side == "attacker" else \
 		    defender.any(func(u): return u.slot == front_slot and u.hp > 0)
-		if not front_ally_alive:
-			## Check terrain – forest disables flank
-			for t in terrain:
-				if t.get("effect") == "forest" and t.get("slot", "") == unit.slot:
-					break  ## flank disabled
-			else:
-				var back_slot: String = "B" + col
-				for e in alive:
-					if e.slot == back_slot:
-						return e
+		var forest := terrain.any(func(t): return t.get("effect") == "forest" and t.get("slot") == unit.slot)
+		if not front_ally_alive and not forest:
+			var back_slot := "B" + col
+			for e in alive:
+				if e.slot == back_slot:
+					return e
 
 	## Normal priority: same column front → nearest front → nearest back
 	var priority := _sort_targets(alive, col, is_front)
@@ -307,8 +303,6 @@ func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
 			terrain_mult *= 0.8
 		elif e == "high_ground" and attacker_u.type == "archer":
 			terrain_mult *= 1.1
-		elif e == "ford" and attacker_u.slot in FRONT and tick < 100:
-			## Applied to defender front rank attack instead – handled below
 
 	## Order E: hold reduces damage received by 0.75
 	var defend_mult: float = 1.0

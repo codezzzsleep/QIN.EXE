@@ -23,10 +23,10 @@ func setup(initial: Dictionary, unit_defs: Dictionary,
 	units = initial.get("units", []).duplicate(true)
 	formation = initial.get("formation", {}).duplicate()
 	for s in SLOTS:
-		if not formation.has(s):
+		if not formation.get(s) is String:
 			formation[s] = ""
-	hero_slot = initial.get("hero_slot", "")
-	advisor_slot = initial.get("advisor_slot", "")
+	hero_slot = initial["hero_slot"] if initial.get("hero_slot") is String else ""
+	advisor_slot = initial["advisor_slot"] if initial.get("advisor_slot") is String else ""
 
 func get_unit(uid: String) -> Dictionary:
 	for u in units:
@@ -185,7 +185,7 @@ func restore(d: Dictionary) -> void:
 	units = d.get("units", []).duplicate(true)
 	formation = d.get("formation", {}).duplicate()
 	for s in SLOTS:
-		if not formation.has(s):
+		if not formation.get(s) is String:
 			formation[s] = ""
 	hero_slot = d.get("hero_slot", "")
 	advisor_slot = d.get("advisor_slot", "")

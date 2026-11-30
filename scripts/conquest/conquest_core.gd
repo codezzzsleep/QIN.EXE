@@ -5,6 +5,7 @@ extends Node
 
 signal state_changed(snapshot: Dictionary)
 signal battle_event(events: Array)
+signal battle_tick_signal(attacker: Array, defender: Array)
 
 const SCHEMA_VERSION := 1
 const RULES_VERSION := "v1.0"
@@ -90,6 +91,8 @@ func command(cmd: String, payload: Dictionary = {}) -> Dictionary:
 
 func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 	match cmd:
+		"start_new_game":
+			return start_new_game()
 		"set_speed":
 			clock.set_speed(int(payload.get("speed", 1)))
 			return {"ok": true}
@@ -244,7 +247,7 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 		hero_def = _data.get("hero_defs", {}).get(army.hero_slot, {})
 	var advisor_scheme: Dictionary = {}
 	if not army.advisor_slot.is_empty():
-		var adv := _data.get("advisor_defs", {}).get(army.advisor_slot, {})
+		var adv: Dictionary = _data.get("advisor_defs", {}).get(army.advisor_slot, {})
 		## For now pick first scheme as default
 		var schemes: Dictionary = adv.get("schemes", {})
 		if not schemes.is_empty():
@@ -297,6 +300,7 @@ func _cmd_fill_order(order_id: String) -> Dictionary:
 ## ── Tick handler ───────────────────────────────────────────────────────────
 
 func _on_tick(tick_num: int) -> void:
+	var previous_phase := phase
 	## Production
 	for f in economy.facilities:
 		var result := economy.tick_production(f.id)
@@ -337,8 +341,11 @@ func _on_tick(tick_num: int) -> void:
 		if battle.status in ["won", "lost", "retreated"]:
 			clock.pause()
 			_finish_battle()
-
-	_emit()
+		else:
+			var frame := battle.snapshot()
+			battle_tick_signal.emit(frame.attacker, frame.defender)
+	if phase != previous_phase:
+		_emit()
 
 func _on_facility_built(info: Dictionary) -> void:
 	var ftype: String = info.get("type", "")
@@ -365,7 +372,7 @@ func _finish_battle() -> void:
 		## Update open slots
 		_open_slots = map.open_formation_slots()
 		## Update unlocks from map
-		var node_def := _data.get("nodes", {}).get(node_id, {})
+		var node_def: Dictionary = _data.get("nodes", {}).get(node_id, {})
 		for u in node_def.get("unlock_on_win", []):
 			economy.add_unlock(u)
 
@@ -448,7 +455,7 @@ func _facility_resource(fid: String) -> String:
 	var f := economy.get_facility(fid)
 	if f.is_empty(): return "food"
 	var def: Dictionary = economy._defs.get(f.type, {})
-	var out_def := def.get("output", def.get("recipe", {}).get("output", {}))
+	var out_def: Dictionary = def.get("output", def.get("recipe", {}).get("output", {}))
 	return out_def.get("resource", "food")
 
 ## ── Save / Load ────────────────────────────────────────────────────────────
