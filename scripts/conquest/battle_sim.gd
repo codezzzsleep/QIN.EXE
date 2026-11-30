@@ -255,19 +255,11 @@ func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionar
 			if e.id == focus_id and _in_reach(unit, e, alive):
 				return e
 
-	## Cavalry flank: if own front col is empty and enemy back exists
-	if unit.type == "cavalry" and unit.special == "flank":
-		var front_slot: String = "F" + col
-		var front_ally_alive := attacker.any(
-			func(u): return u.slot == front_slot and u.hp > 0
-		) if unit.side == "attacker" else \
-		    defender.any(func(u): return u.slot == front_slot and u.hp > 0)
-		var forest := terrain.any(func(t): return t.get("effect") == "forest" and t.get("slot") == unit.slot)
-		if not front_ally_alive and not forest:
-			var back_slot := "B" + col
-			for e in alive:
-				if e.slot == back_slot:
-					return e
+	var enemy_front := alive.any(func(enemy): return enemy.slot == "F" + col)
+	if unit.type == "cavalry" and not enemy_front and not _terrain_at(unit.slot, "forest"):
+		for enemy in alive:
+			if enemy.slot == "B" + col:
+				return enemy
 
 	## Normal priority: same column front → nearest front → nearest back
 	var priority := _sort_targets(alive, col, is_front)
@@ -310,13 +302,11 @@ func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
 		type_b *= attacker_u.get("vs_normal", 0.5)
 
 	## Terrain modifiers
-	var terrain_mult: float = 1.0
-	for t in terrain:
-		var e: String = t.get("effect", "")
-		if e == "forest" and attacker_u.type == "cavalry":
-			terrain_mult *= 0.8
-		elif e == "high_ground" and attacker_u.type == "archer":
-			terrain_mult *= 1.1
+	var terrain_mult := 1.0
+	if attacker_u.type == "cavalry" and _terrain_at(attacker_u.slot, "forest"):
+		terrain_mult = 0.8
+	elif attacker_u.type == "archer" and _terrain_at(attacker_u.slot, "high_ground"):
+		terrain_mult = 1.1
 
 	## Order E: hold reduces damage received by 0.75
 	var defend_mult: float = 1.0
@@ -324,6 +314,8 @@ func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
 		defend_mult = 0.75
 
 	var armor: int = int(target.get("armor", 0))
+	if tick < 100 and target.type == "infantry" and _terrain_at(target.slot, "ford"):
+		armor = maxi(0, armor - 10)
 	# A bow company in the front rank loses its light protection under close attack.
 	if target.type == "archer" and target.slot in FRONT and attacker_u.type in ["infantry", "cavalry"]:
 		armor = maxi(0, armor - 10)
@@ -341,10 +333,13 @@ func _unit_alive(uid: String, side: String) -> bool:
 			return true
 	return false
 
+func _terrain_at(slot: String, effect: String) -> bool:
+	return terrain.any(func(item): return item.slot == slot and item.effect == effect)
+
 func _in_reach(unit: Dictionary, target: Dictionary, opponents: Array) -> bool:
 	if target.slot in FRONT or not opponents.any(func(enemy): return enemy.hp > 0 and enemy.slot in FRONT):
 		return true
-	return unit.type == "cavalry" and unit.slot.right(1) == target.slot.right(1) and not opponents.any(
+	return unit.type == "cavalry" and not _terrain_at(unit.slot, "forest") and unit.slot.right(1) == target.slot.right(1) and not opponents.any(
 		func(enemy): return enemy.hp > 0 and enemy.slot == "F" + target.slot.right(1))
 
 func can_focus(target_id: String) -> bool:

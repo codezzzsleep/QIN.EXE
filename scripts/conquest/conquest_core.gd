@@ -41,6 +41,8 @@ var _settled: Dictionary = {}
 var _receipts: Dictionary = {}
 var _revision := 0
 var _order_attempt: Dictionary = {}
+var auto_orders_enabled := false
+var _manual_order_tick := -1
 var _auto_save_count := 0
 var _prebattle_was_paused := false
 
@@ -99,6 +101,8 @@ func start_new_game() -> Dictionary:
 	_revision = 0
 	_order_attempt.clear()
 	_auto_save_count = 0
+	auto_orders_enabled = false
+	_manual_order_tick = -1
 	_prebattle_was_paused = false
 	clock.restore({})
 	clock.resume()
@@ -202,6 +206,11 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 			return _cmd_select_node(payload.get("node_id", ""))
 		"start_battle":
 			return _cmd_start_battle(payload.get("battle_id", ""))
+		"toggle_auto_orders":
+			if not economy.has_unlock("G2"):
+				return {"ok": false, "reason": "邯郸阵线首胜后开放自动军令"}
+			auto_orders_enabled = not auto_orders_enabled
+			return {"ok": true, "enabled": auto_orders_enabled}
 		"issue_order":
 			return _cmd_issue_order(
 				payload.get("order", ""), payload.get("target_id", ""))
@@ -406,6 +415,7 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 func _cmd_issue_order(order: String, target_id: String) -> Dictionary:
 	if phase != "battle":
 		return {"ok": false, "reason": "战斗未进行"}
+	_manual_order_tick = clock.tick + 1
 	if not battle.orders_enabled:
 		return {"ok": false, "reason": "前哨战后开放军令"}
 	if clock.paused:
@@ -482,6 +492,8 @@ func _on_tick(tick_num: int) -> void:
 			if not order.ok:
 				save_problem.emit(order.reason)
 			_order_attempt.clear()
+		elif auto_orders_enabled and _manual_order_tick != tick_num:
+			_run_auto_order()
 		var events := battle.advance_tick()
 		if not events.is_empty():
 			battle_event.emit(events)
@@ -498,6 +510,21 @@ func _on_tick(tick_num: int) -> void:
 		_emit()
 	elif tick_num % 100 == 0:
 		_auto_save()
+
+func _run_auto_order() -> void:
+	if not battle.orders_enabled:
+		return
+	var threatened := battle.attacker.any(func(unit):
+		return unit.slot in BattleSim.FRONT and unit.hp > 0 and unit.hp * 100 < unit.max_hp * 35)
+	if threatened and battle.order_e.is_empty() and battle.cp >= 1:
+		battle.issue_order("E")
+	elif battle.cp == BattleSim.CP_MAX:
+		var available := battle.defender.filter(func(unit): return battle.can_focus(unit.id))
+		available.sort_custom(func(a, b): return a.hp < b.hp if a.hp != b.hp else a.id < b.id)
+		for unit in available:
+			if battle.order_q.get("target_id", "") != unit.id:
+				battle.issue_order("Q", unit.id)
+				break
 
 func _refresh_camp_unlocks() -> void:
 	if logistics.manual_arrivals >= 2 and economy.has_unlock("first_win_Q01"):
@@ -533,6 +560,8 @@ func _finish_battle() -> void:
 		rewards = map.record_win(node_id, economy, army)
 		## Update open slots
 		_open_slots = map.open_formation_slots()
+		if node_id == "Q02" and not economy.has_facility("office"):
+			economy.grant_facility("office", "office_0")
 		## Update unlocks from map
 		var node_def: Dictionary = _data.get("nodes", {}).get(node_id, {})
 		for u in node_def.get("unlock_on_win", []):
@@ -614,7 +643,8 @@ func snapshot() -> Dictionary:
 		"battle": battle.snapshot() if phase == "battle" else {},
 		"battle_result": battle_result.duplicate(true),
 		"clock": {"tick": clock.tick, "speed": clock.speed, "paused": clock.paused},
-		"han_failures": han_failures.size()
+		"han_failures": han_failures.size(),
+		"auto_orders_enabled": auto_orders_enabled
 	}
 
 func _emit() -> void:
@@ -640,6 +670,7 @@ func export_state() -> Dictionary:
 		"expedition_snapshot": expedition_snapshot.duplicate(true),
 		"battle_result": battle_result.duplicate(true), "settled": _settled.duplicate(true),
 		"receipts": _receipts.duplicate(true), "order_attempt": _order_attempt.duplicate(),
+		"auto_orders_enabled": auto_orders_enabled, "manual_order_tick": _manual_order_tick,
 		"han_failures": han_failures.duplicate(), "train_job": train_job.duplicate(true),
 		"shipment_seq": _shipment_seq, "battle_seq": _battle_seq,
 		"prebattle_was_paused": _prebattle_was_paused,
@@ -757,6 +788,8 @@ func _apply_save(data: Dictionary) -> void:
 	_receipts = data.get("receipts", {}).duplicate(true)
 	_settled = data.get("settled", {}).duplicate(true)
 	_order_attempt = data.get("order_attempt", {}).duplicate()
+	auto_orders_enabled = bool(data.get("auto_orders_enabled", false))
+	_manual_order_tick = int(data.get("manual_order_tick", -1))
 	_prebattle_was_paused = bool(data.get("prebattle_was_paused", false))
 	_open_slots = data.get("open_slots", ["FL", "FC", "BC"]).duplicate()
 	economy.restore(data.economy)

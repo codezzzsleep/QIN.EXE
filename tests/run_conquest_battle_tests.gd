@@ -49,6 +49,7 @@ func _initialize() -> void:
 	var hold := orders.issue_order("E")
 	var after := orders._calc_damage(orders.defender[0], orders.attacker[0])
 	_check("T-BTL-07 hold reduces incoming damage to 75%", hold.ok and absf(after - before * 0.75) <= 1)
+	_cavalry(core)
 	core.free()
 	quit(failures)
 
@@ -60,3 +61,20 @@ func _check(id: String, outcome: bool) -> void:
 	print(("PASS " if outcome else "FAIL ") + id)
 	if not outcome:
 		failures += 1
+
+func _cavalry(core: ConquestCore) -> void:
+	var sim := Harness.battle(core, "Q03")
+	var cavalry := {"id": "mounted", "slot": "FR", "type": "cavalry", "side": "attacker",
+		"attack": 36, "type_bonus": {"archer": 1.2}}
+	var archers: Dictionary = sim.defender.filter(func(unit): return unit.slot == "BR")[0]
+	var plain := sim._calc_damage(cavalry, archers)
+	var open := sim._pick_target(cavalry, sim.defender, [])
+	_check("T-BTL-09 cavalry charges the same-column rear if its front is empty", open.id == archers.id)
+	var front := {"id": "line", "slot": "FR", "hp": 440, "type": "infantry"}
+	var guard := sim._pick_target(cavalry, sim.defender + [front], [])
+	_check("T-BTL-10 cavalry does not bypass a defended column", guard.id == "line")
+	sim.terrain = [{"slot": "FR", "effect": "forest"}]
+	var forest_damage := sim._calc_damage(cavalry, archers)
+	var forest := sim._pick_target(cavalry, sim.defender, [])
+	_check("T-BTL-08 forest disables charge and reduces damage to 80%",
+		forest.id != archers.id and absf(forest_damage - plain * 0.8) <= 1.0)

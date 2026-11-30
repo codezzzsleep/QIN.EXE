@@ -75,6 +75,7 @@
       "output_ticks": 200,
       "local_cap": 60
     },
+    "office": {"name": "官署", "max_level": 3, "upgrade_base": {"material": 40, "money": 30}, "build_ticks": [80]},
     "waystation": {
       "name": "驿站", "max_level": 3,
       "build_cost": [{"material": 40, "money": 30}],
@@ -104,7 +105,7 @@
     },
     "cavalry": {
       "name": "骑兵", "hp": 480, "attack": 36, "attack_ticks": 20,
-      "armor": 15, "unlock": "node_Q03",
+      "armor": 15, "unlock": "node_Q03_start",
       "train_cost": {"food": 15, "supplies": 8}, "train_ticks": 80,
       "type_bonus": {"archer": 1.2},
       "special": "flank"
@@ -195,9 +196,229 @@
          "attack_ticks": 30, "armor": 10}
       ],
       "first_win_reward": {"food": 50, "material": 50, "money": 80, "supplies": 20},
-      "unlock_on_win": ["lisi", "slot_FR", "auto_collect_unlock"],
+      "unlock_on_win": ["slot_FR", "node_Q03_start", "G1", "M2"],
       "time_budget": [350, 700],
       "han_protection": true
+    },
+    "Q03": {
+      "name": "山口先遣",
+      "chapter": "赵",
+      "year": "前229",
+      "prereqs": [
+        "Q02"
+      ],
+      "expedition_cost": {
+        "food": 35,
+        "supplies": 14
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "terrain": [
+        {
+          "slot": "FC",
+          "effect": "forest"
+        }
+      ],
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 445,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 20
+        },
+        {
+          "slot": "FC",
+          "type": "cavalry",
+          "hp": 420,
+          "attack": 31,
+          "attack_ticks": 20,
+          "armor": 14
+        },
+        {
+          "slot": "BR",
+          "type": "archer",
+          "hp": 325,
+          "attack": 42,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 20,
+        "material": 35,
+        "money": 45,
+        "supplies": 8
+      },
+      "time_budget": [
+        350,
+        700
+      ],
+      "scenario": "林道削弱骑兵。先护住要道，再试着让骑兵穿入对方空列。",
+      "unlock_on_win": [
+        "waystation_unlock"
+      ],
+      "region_income": {
+        "resource": "material",
+        "amount": 15
+      }
+    },
+    "Q04": {
+      "name": "邯郸阵线",
+      "chapter": "赵",
+      "year": "前228",
+      "prereqs": [
+        "Q03"
+      ],
+      "expedition_cost": {
+        "food": 40,
+        "supplies": 16
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "terrain": [
+        {
+          "slot": "BC",
+          "effect": "high_ground"
+        }
+      ],
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 480,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 21
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 475,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 21
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 420,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 14
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 330,
+          "attack": 43,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 20,
+        "material": 35,
+        "money": 45,
+        "supplies": 8
+      },
+      "time_budget": [
+        350,
+        700
+      ],
+      "scenario": "高地弩队是这条战线的压力来源。稳住前排，给自己的弩队留足输出时间。",
+      "unlock_on_win": [
+        "G2"
+      ],
+      "open_slots_after_win": [
+        "BL"
+      ],
+      "region_income": {
+        "resource": "food",
+        "amount": 12
+      }
+    },
+    "Q05": {
+      "name": "蓟地追击",
+      "chapter": "燕前哨",
+      "year": "前226",
+      "prereqs": [
+        "Q04"
+      ],
+      "expedition_cost": {
+        "food": 40,
+        "supplies": 16
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "terrain": [
+        {
+          "slot": "FR",
+          "effect": "ford"
+        }
+      ],
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 440,
+          "attack": 34,
+          "attack_ticks": 20,
+          "armor": 14
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 500,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 22
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 435,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 19
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 315,
+          "attack": 39,
+          "attack_ticks": 30,
+          "armor": 8
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 320,
+          "attack": 43,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 20,
+        "material": 40,
+        "money": 50,
+        "supplies": 10
+      },
+      "time_budget": [
+        350,
+        700
+      ],
+      "scenario": "蓟地攻取后，燕军仍会东撤。留意渡口前十秒的承伤，并为追击做好整备。",
+      "unlock_on_win": [
+        "node_Q06_start",
+        "M3"
+      ],
+      "region_income": {
+        "resource": "money",
+        "amount": 12
+      }
     }
   },
   "terrain_effects": {

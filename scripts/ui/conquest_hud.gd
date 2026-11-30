@@ -565,6 +565,8 @@ func _show_world() -> void:
 		_center.add_child(card)
 	_update_regions()
 	_add_button(_center, "回营", func(): _do("go_to_camp"))
+	if _snap.clock.paused:
+		_add_button(_center, "继续模拟", func(): _do("resume"))
 	_add_button(_center, "存档", func(): _do("save"))
 	_add_button(_center, "存档并回主菜单", func(): _do("return_to_title"))
 
@@ -601,6 +603,8 @@ func _show_prebattle() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not open
 
+	if node.has("scenario"):
+		_add_label(_left, str(node.scenario), Color("#bebfaa"))
 	_add_label(_left, "敌方编队", Color("#e8a690"), 19)
 	for enemy in node.enemy:
 		_add_label(_left, "%s · %s　耐久%d" % [names[enemy.slot], _unit_name(enemy.type), int(enemy.hp)])
@@ -679,6 +683,9 @@ func _show_battle() -> void:
 		_q_label = _add_label(_center, "集火", Color("#e0d080"))
 		_e_label = _add_label(_center, "坚守", Color("#80d0a0"))
 		_add_button(_center, "E · 坚守", func(): _do("issue_order", {"order": "E"}))
+		if _snap.economy.unlocks.has("G2"):
+			_add_button(_left, "停用自动军令" if _snap.auto_orders_enabled else "启用自动军令",
+				func(): _do("toggle_auto_orders"))
 	_add_button(_center, "撤退", func(): _confirm("撤退", "撤退保留已付军资并结算整备损耗。", func(): _do("retreat")))
 	var paused: bool = _snap.clock.paused
 	_add_button(_center, "继续交战" if paused else "暂停交战", func(): _do("resume" if paused else "pause"))
@@ -710,6 +717,8 @@ func _show_result() -> void:
 		_add_label(_center, "韩章保护已用尽。回营后可整训或征集军资。", Color("#edb591"))
 	if status != "won":
 		_add_label(_center, str(res.get("reason", "撤回营地")) + "。检查损耗最大的一列和前排配置。", Color("#edb591"))
+	if res.get("node_id") == "Q05" and status == "won":
+		_add_label(_center, "李信加入 · 骑兵机动与集火增益", Color("#bce1bf"))
 	_add_label(_right, "本场损耗", Color("#d8ba75"), 17)
 	for loss in res.get("losses", []):
 		var unit := core.army.get_unit(loss.unit_id)
