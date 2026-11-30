@@ -65,7 +65,7 @@ func run():
  while g.directing:g.next_beat()
  check(g.mode=="explore" and g.guide_task()["kind"]=="question","in-world next-action guidance leads to real questions, not invisible menus")
  var task:=g.guide_task();g.guide_action();while g.directing:g.next_beat()
- check(task["id"] in g.view["asked"] and g.guide_task()["kind"]=="proof","guide invokes actual core inquiry and waits for the player to read offered proof")
+ check(task["id"] in g.view["asked"] and g.guide_task()["kind"]=="proof" and g.place_id=="grain","guide brings the player to the correct witness and waits for actual reading")
  g.core.inspect("receipt")
  while g.directing:g.next_beat()
  check(g.guide_task()["kind"]=="scan","guide respects question prerequisites and points to the available scan before locked trade questions")

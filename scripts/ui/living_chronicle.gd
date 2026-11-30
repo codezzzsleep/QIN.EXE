@@ -37,6 +37,13 @@ func read_record(path: String,key: String) -> Dictionary:
 func write_record(path: String,key: String,value: Dictionary) -> void:
  super.write_record(path.replace("expedition_","chronicle_"),key.replace("qin.expedition.","qin.chronicle."),value)
 
+func text_at(parent: Node,text: String,pos: Vector2,dimensions: Vector2,font_size: int=22,color: Color=TEXT) -> Label:
+ var readable:=text
+ for mark in ["。","，","；","：","？","！","、","）","》"]:readable=readable.replace(mark,"\u2060"+mark)
+ var label:=super.text_at(parent,readable,pos,dimensions,font_size,color)
+ label.language="zh_CN"
+ return label
+
 func rebuild_title() -> void:
  clear(title_group)
  image_at(title_group,"res://assets/expedition/unified_qin.jpg",Vector2.ZERO,BASE)
@@ -80,7 +87,7 @@ func show_cinema(kind: String,page: int=0) -> void:
   title="御玺已落。接下来，亲自把军令送到。";era="国库已按诏令结算 · 现在进入真实调度";text="你选定的人手、道路与时机会决定前线结果。失败后的再征发会额外消耗75石，已经下过的军令不会退回。";clip="dispatch";image=shot(direction["results"]["depart"]["image"])
  elif kind=="demo":
   title="先让人到场，再让粮车过桥。";era="操作演示 · 不改变你的进度";text="在现场点人物与原件查证；决定后长按盖玺。到前线，选队伍再点相邻地点，也可直接拖动模型。你可以先看一遍，再亲自做。"
- image_at(cinema,image,Vector2.ZERO,BASE).modulate=Color(.27,.32,.32)
+ panel_at(cinema,Vector2.ZERO,BASE,Color(.018,.032,.036))
  if kind!="demo":
   movie=ChronicleMovie.new();movie.position=Vector2(52,89);movie.size=Vector2(1336,440);cinema.add_child(movie);movie.open(clip,image)
   if kind=="opening" and page==1:
@@ -149,7 +156,7 @@ func show_exploration(place: String="") -> void:
  if is_instance_valid(coach_action):coach_action.queue_free()
  stage_kicker.hide();stage_title.hide()
  for n in play_layer.get_children():
-  if n is Label and n.text=="亲自看，亲自问，再让这道军令走通。":n.position.y=53;n.add_theme_font_size_override("font_size",22)
+  if n is Label and n.text.replace("\u2060","")=="亲自看，亲自问，再让这道军令走通。":n.position.y=53;n.add_theme_font_size_override("font_size",22)
  var task:=guide_task()
  coach=text_at(play_layer,task["text"],Vector2(47,632),Vector2(945,53),20,GOLD)
  coach.add_theme_color_override("font_outline_color",Color.BLACK);coach.add_theme_constant_override("outline_size",5)
@@ -185,7 +192,11 @@ func guide_action() -> void:
  var task:=guide_task()
  match task["kind"]:
   "proof":open_proof(task["id"])
-  "question":ask_at_scene(task["id"])
+  "question":
+   for place in chapter_play()["scenes"]:
+    for point in place["points"]:
+     if point.get("question","")==task["id"]:show_exploration(place["id"]);break
+   ask_at_scene(task["id"])
   "scan":scan_or_read()
   "case":open_deduction()
   "decree":open_decree()
