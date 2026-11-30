@@ -101,7 +101,7 @@ func show_cinema(kind: String,page: int=0) -> void:
  button(cinema,"cinema_back","回到御座",Vector2(62,742),Vector2(190,47),show_title)
  button(cinema,"cinema_pause","暂停 / 继续",Vector2(1096,28),Vector2(205,40),func():cinema_paused=not cinema_paused)
  button(cinema,"cinema_next","接着看 →" if kind=="opening" and page<2 else "看一遍怎么做 →" if kind=="opening" else "亲自查问，开始第一章 →" if kind=="demo" and not journey.get("history_replay",false) and not view.is_empty() else "回到御座 →" if kind=="demo" else "接过军令，去前线 →" if kind=="dispatch" else "走进这一章 →",Vector2(804,738),Vector2(574,55),advance_cinema,true)
- if kind=="opening":button(cinema,"cinema_skip","已了解背景 · 看操作",Vector2(276,746),Vector2(380,40),func():show_cinema("demo",0))
+ if kind=="opening" and page<2:button(cinema,"cinema_skip","已了解背景 · 看操作",Vector2(276,746),Vector2(380,40),func():show_cinema("demo",0))
  if not text.is_empty():film_voice.say("historian",text.replace("\n","，"))
 
 func advance_cinema() -> void:
@@ -267,13 +267,12 @@ func open_live_field() -> void:
 func draw_mission() -> void:
  super.draw_mission()
  if not is_instance_valid(play_layer) or mission.state.is_empty():return
+ var info: String="已盖玺 · 国库%d石 · 每道行军令耗1刻" % int(view["grain"])
+ info+=" · 先点相邻地点，再选人下令" if int(mission.state["turn"])==0 else " · 右键转镜头 · 滚轮缩放"
  for n in play_layer.get_children():
   if n is Label and n.position==Vector2(45,28):n.text="军令正在执行 · "+core.chapter()["region"]
   if n is Label and n.text.begins_with("这仍是推演"):n.text="诏令已经生效。亲自复核每条执行通路，把具名复核与撤回落实到线路上。"
- if mission.state["status"]=="playing":
-  var info: String="已盖玺 · 国库%d石 · 每道行军令耗1刻" % int(view["grain"])
-  if int(mission.state["turn"])==0:info+=" · 先点相邻地点，再选人下令"
-  text_at(play_layer,info,Vector2(47,720),Vector2(1020,28),17,JADE)
+  if n is Label and n.position==Vector2(47,720):n.text=info
 
 func pause_mission() -> void:
  show_modal("mission_pause")
