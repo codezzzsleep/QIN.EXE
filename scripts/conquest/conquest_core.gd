@@ -278,13 +278,12 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"retreat":
 			return _cmd_retreat()
 		"acknowledge_result":
-			return _cmd_ack_result()
+			return _cmd_ack_result(str(payload.get("destination", "camp")))
 		"integrate":
 			if phase != "world":
 				return {"ok": false, "reason": "请在天下界面选择领地"}
 			var id := str(payload.get("node_id", ""))
-			var discount := 10 if id == "Q02" and completed_events.has("S01") else 0
-			return map.integrate(id, payload.get("method", "direct"), economy, discount)
+			return map.integrate(id, payload.get("method", "direct"), economy, integration_discount(id))
 		"toggle_route":
 			if phase != "world" or not economy.has_unlock("G3"):
 				return {"ok": false, "reason": "天下界面的帝国调配开放后可调整"}
@@ -447,27 +446,28 @@ func _cmd_select_node(nid: String) -> Dictionary:
 	_open_slots = map.open_formation_slots()
 	return {"ok": true, "node": node_def.get("name", nid)}
 
-func _cmd_start_battle(bid: String) -> Dictionary:
-	if not bid.is_empty() and (bid == pending_battle_id or _settled.has(bid)):
-		return {"ok": true, "battle_id": bid, "duplicate": true}
+func deployment_status() -> Dictionary:
 	if phase != "prebattle":
 		return {"ok": false, "reason": "先在战前界面确认"}
 	if not train_job.is_empty():
 		for unit in army.units_in_formation():
 			if unit.id in train_job.get("targets", []):
 				return {"ok": false, "reason": "编队中有军营正在整备的部队"}
+	return army.can_deploy(int(map.nodes.get(current_node, {}).get("min_units", 3)))
+
+func _cmd_start_battle(bid: String) -> Dictionary:
+	if not bid.is_empty() and (bid == pending_battle_id or _settled.has(bid)):
+		return {"ok": true, "battle_id": bid, "duplicate": true}
+	var check := deployment_status()
+	if not check.ok:
+		return check
 	if bid.is_empty():
 		bid = "battle_%s_%d" % [current_node, _battle_seq + 1]
-	var node_def: Dictionary = _data.get("nodes", {}).get(current_node, {})
-	var min_u: int = int(node_def.get("min_units", 3))
-	var check := army.can_deploy(min_u)
-	if not check.get("ok", false):
-		return check
 	var preparation := expedition_plan()
 	var cost: Dictionary = preparation.cost
 	if not economy.pay(cost):
 		return {"ok": false, "reason": "出征费用不足，请按战前清单补充"}
-	node_def = preparation.node
+	var node_def: Dictionary = preparation.node
 	_battle_seq += 1
 	_order_attempt.clear()
 	expedition_snapshot = {"node": current_node, "cost": cost.duplicate(), "battle_id": bid,
@@ -512,10 +512,12 @@ func _cmd_retreat() -> Dictionary:
 	_finish_battle()
 	return {"ok": true}
 
-func _cmd_ack_result() -> Dictionary:
+func _cmd_ack_result(destination: String) -> Dictionary:
 	if phase != "result":
 		return {"ok": false, "reason": "当前不在结算页"}
-	phase = "camp"
+	if destination not in ["camp", "world"]:
+		return {"ok": false, "reason": "请选择返回营地或天下"}
+	phase = destination
 	clock.resume()
 	return {"ok": true}
 
@@ -563,6 +565,9 @@ func _on_tick(tick_num: int) -> void:
 	var arrived := logistics.tick(economy)
 	if arrived.any(func(shipment): return not shipment.automatic and shipment.resource == "food"):
 		economy.add_unlock("first_collect")
+	for shipment in arrived:
+		if shipment.resource == "supplies" and economy.get_facility(shipment.facility_id).get("type") == "workshop":
+			economy.add_unlock("workshop_supplies_delivered")
 	economy.flush_pending()
 	_refresh_camp_unlocks()
 	logistics.auto_tick(economy, tick_num)
@@ -624,6 +629,9 @@ func node_block_reason(id: String) -> String:
 		if not economy.has_unlock(id_required):
 			return "先完成远洋试航"
 	return ""
+
+func integration_discount(id: String) -> int:
+	return 10 if id == "Q02" and completed_events.has("S01") else 0
 
 func event_status(id: String) -> Dictionary:
 	var definition: Dictionary = event_defs.get(id, {})

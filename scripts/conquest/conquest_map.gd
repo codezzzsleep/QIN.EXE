@@ -52,20 +52,25 @@ func record_win(node_id: String, economy: CampEconomy,
 			pass
 	return rewards
 
+func integration_offer(node_id: String, method: String, discount: int) -> Dictionary:
+	var direct := method == "direct"
+	var cost := {"material": 20, "money": maxi(0, 20 - discount)} if direct else {"money": maxi(0, 10 - discount)}
+	var income: Dictionary = nodes[node_id].region_income
+	var amount := int(income.amount)
+	return {"cost": cost, "resource": income.resource,
+		"amount": amount if direct else maxi(1, roundi(amount * 2.0 / 3.0)),
+		"setup_ticks": 200 if direct else 100}
+
 func integrate(node_id: String, method: String, economy: CampEconomy, discount: int = 0) -> Dictionary:
 	if not can_integrate(node_id) or not nodes[node_id].has("region_income"):
 		return {"ok": false, "reason": "该地区未攻取、无法接入或已安排接入"}
 	if method not in ["direct", "local"]:
 		return {"ok": false, "reason": "请选择仓驿直辖或地方协作"}
-	var direct := method == "direct"
-	var cost := {"material": 20, "money": maxi(0, 20 - discount)} if direct else {"money": maxi(0, 10 - discount)}
-	if not economy.pay(cost):
+	var offer := integration_offer(node_id, method, discount)
+	if not economy.pay(offer.cost):
 		return {"ok": false, "reason": "接入物资不足"}
-	var income: Dictionary = nodes[node_id].region_income
-	var amount := int(income.amount)
-	integrated[node_id] = {"method": method, "resource": income.resource,
-		"amount": amount if direct else maxi(1, roundi(amount * 2.0 / 3.0)),
-		"setup_ticks": 200 if direct else 100, "ticks_left": INCOME_PERIOD_TICKS,
+	integrated[node_id] = {"method": method, "resource": offer.resource,
+		"amount": offer.amount, "setup_ticks": offer.setup_ticks, "ticks_left": INCOME_PERIOD_TICKS,
 		"route_open": true, "buffer": 0, "port_bonus": 0}
 	return {"ok": true}
 

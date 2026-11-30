@@ -28,21 +28,21 @@ func _ready() -> void:
 	headline.add_theme_font_size_override("font_size", 42)
 	column.add_child(headline)
 	history_line = Label.new()
-	history_line.text = "六国旗帜归于一统，仓场与驿路贯通。"
+	history_line.text = "六国归秦。你即皇帝位，始称秦始皇。"
 	history_line.add_theme_color_override("font_color", Color("#dae3cf"))
 	history_line.add_theme_font_size_override("font_size", 20)
 	column.add_child(history_line)
 	var row := HBoxContainer.new()
 	column.add_child(row)
 	var skip := Button.new()
-	skip.text = "跳过 · 查看战果"
+	skip.text = "继续 · 查看战果"
 	skip.pressed.connect(_finish)
 	row.add_child(skip)
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	if elapsed >= 13.0:
-		history_line.text = "世界地图已打开。工学、驿路与远海，将决定下一次东出。"
+		history_line.text = "粮道已通，军队已备。远征地图将展开，先往哪走由你决定。"
 	queue_redraw()
 	if elapsed >= SHOW_SECONDS:
 		_finish()
