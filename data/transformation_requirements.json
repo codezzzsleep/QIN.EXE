@@ -12,7 +12,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Ancient engineering, mobilisation and local interests are represented in customary_method and action constraints. Strict historical artifact/costume research is incomplete; reference-site failures were retained."
     },
@@ -26,7 +26,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -40,7 +40,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -54,7 +54,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -82,7 +82,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
         "delegate action requires two real site inputs, applies recorded deployment commands and leaves actual execution/recall ownership visible."
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
@@ -112,7 +112,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -141,7 +141,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -155,7 +155,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -169,7 +169,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -183,7 +183,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -212,7 +212,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
         "tests/run_transformation_ui_tests.gd:15 checks; demo, intro, actual models, decree review, once-only seal, resume, camp and pause input",
         "All five authored endings, five recruitable ministers plus TangHe and interludes exercised through real campaign state, not synthetic ending insertion."
       ],
@@ -228,7 +228,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -242,7 +242,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
         "tests/run_transformation_ui_tests.gd:15 checks; demo, intro, actual models, decree review, once-only seal, resume, camp and pause input",
         "Final runtime5b285f7 public Web media:12 checks; actual audio RMS, Chinese draft refresh and intent, DPR2 and smaller window",
         "Final runtime5b285f7 Windows EXE:18 checks under Wine; actual fresh7chapter run, mouse, native save/restart and PulseAudio"
@@ -259,7 +259,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
         "tests/run_transformation_ui_tests.gd:15 checks; demo, intro, actual models, decree review, once-only seal, resume, camp and pause input",
         "Final runtime5b285f7 public Web media:12 checks; actual audio RMS, Chinese draft refresh and intent, DPR2 and smaller window",
         "Final runtime5b285f7 Windows EXE:18 checks under Wine; actual fresh7chapter run, mouse, native save/restart and PulseAudio"
@@ -291,7 +291,7 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:115 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -464,5 +464,6 @@
     "failed": "不通过"
   },
   "runtime_source": "5b285f7790ee526678253cb77f7ac7ad6dec60f8",
-  "review": "docs/IMPERIAL_TRANSFORMATION_REVIEW.md"
+  "review": "docs/IMPERIAL_TRANSFORMATION_REVIEW.md",
+  "runtime_source_note": "5b285f7 is the recorded full-run/media source. Final followup narrows permission-site buttons and corrects the accepted port name; targeted final checks are listed separately."
 }

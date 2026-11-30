@@ -187,7 +187,7 @@ func tick_markets() -> void:
  if capabilities.has("cavalry")or capabilities.has("patrol_network"):capacity+=30
  var ok: bool=state["price"]>=floor_price and state["volume"]<=capacity and state["volume"]>=70 and state["price"]*state["volume"]<=900
  if ok:
-  state["accepted"]=true;state["delivered"]=state["volume"];state["changes"]["port"]="open";finish(true,"商人签署：%d份补给，每份%d钱，%s护航。替代港开始实际装货。"%[state["volume"],state["price"],"秦军负责"if state["escort"]else"商帮自担"],2 if state["port"]=="alternate"else 1,"trade_network")
+  state["accepted"]=true;state["delivered"]=state["volume"];state["changes"]["port"]="open";finish(true,"商约已签：%d份，每份%d钱。%s护航，%s开始装货。"%[state["volume"],state["price"],"秦军"if state["escort"]else"商帮",site_name(state["port"])],2 if state["port"]=="alternate"else 1,"trade_network")
  else:
   state["quote"]="对方拒绝：%s"%("报价不足以覆盖运费与风险。"if state["price"]<floor_price else"承诺货量超过承载，或总价超过900钱预算。")
   finish(false,state["quote"]+"这不是一句强硬命令能变出的粮。",0)

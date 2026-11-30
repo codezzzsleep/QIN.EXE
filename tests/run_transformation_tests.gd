@@ -30,6 +30,8 @@ func run():
   check(alternate.state!=op.state,id+": another strategy leaves a different material or institutional record")
   var bad:=TransformationOperation.new();bad.start(id,{} if id=="paradox"else all_caps);execute(bad,BAD[id]);check(bad.state["status"]=="failed",id+": materially bad strategy fails instead of silently completing")
   var forged:=op.export_save();forged["commands"].append({"id":"win","value":"all"});check(not TransformationOperation.new().restore(forged),id+": cannot invent a victory command")
+ var main_port:=TransformationOperation.new();main_port.start("markets",all_caps);execute(main_port,ALT["markets"])
+ check(main_port.state["reason"].contains("商帮主港")and not main_port.state["reason"].contains("替代港"),"contract acknowledgement names the port that actually accepted the goods")
  var rich:=TransformationOperation.new();rich.start("americas",all_caps);var poor:=TransformationOperation.new();poor.start("americas",{})
  check(rich.state["water"]>poor.state["water"],"clean-water institutions persist into actual ship endurance")
  var invalid:=TransformationOperation.new();invalid.start("steppe");invalid.action("inspect","north");invalid.action("configure","patrol_north:watch");invalid.action("configure","patrol_east:watch")

@@ -383,7 +383,7 @@ func deploy_tool(tool: String,site: String) -> void:
 func build_site_targets(op: TransformationOperation) -> void:
  for id in board.sites:
   var site: String=id
-  var b:=button(shell,"site:"+site,op.site_name(site)+( " · 已察"if site in op.state["inspected"]else" · 察看"),Vector2.ZERO,Vector2(181,34),func():select_site(site),site==selected_site)
+  var b:=button(shell,"site:"+site,op.site_name(site)+( " · 已察"if site in op.state["inspected"]else" · 察看"),Vector2.ZERO,Vector2(132 if op.kind=="paradox"else 181,34),func():select_site(site),site==selected_site)
   b.add_theme_font_size_override("font_size",15);site_buttons[site]=b
  for caption in board.captions.values():caption.visible=false
  update_targets()
@@ -538,5 +538,5 @@ func trace() -> void:
 func collect_controls(node: Node,target: Dictionary) -> void:
  for child in node.get_children():
   if child is Button and child.is_visible_in_tree():
-   var r: Rect2=child.get_global_rect();target[child.get_meta("action_id","")]={"x":r.get_center().x,"y":r.get_center().y,"text":child.text,"disabled":child.disabled}
+   var r: Rect2=child.get_global_rect();target[child.get_meta("action_id","")]={"x":r.get_center().x,"y":r.get_center().y,"w":r.size.x,"h":r.size.y,"text":child.text,"disabled":child.disabled}
   collect_controls(child,target)
