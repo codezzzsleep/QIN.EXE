@@ -1083,10 +1083,10 @@ func _save() -> Dictionary:
 	var payload := JSON.stringify(export_state())
 	var text := JSON.stringify({"sha256": payload.sha256_text(), "payload": payload})
 	if OS.has_feature("web"):
-		var success: Variant = JavaScriptBridge.eval(
-			"(()=>{try{localStorage.setItem('conquest_v1',%s);return true}catch(e){return false}})()" %
+		JavaScriptBridge.eval(
+			"(()=>{try{localStorage.setItem('conquest_v1',%s)}catch(e){}})()" %
 			JSON.stringify(text), true)
-		if success != true:
+		if _read_save_text(false) != text:
 			return {"ok": false, "reason": "浏览器存储不可写"}
 		return {"ok": true}
 
