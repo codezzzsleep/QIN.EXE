@@ -140,10 +140,13 @@ func batch(id: String,transforms: Array) -> MultiMeshInstance3D:
 	item.multimesh=mm;add_child(item);return item
 
 func wooden_base() -> void:
-	block(Vector3(0,-1.12,0),Vector3(24.4,.9,15.4),Color("#50432f"))
-	block(Vector3(0,-.71,0),Vector3(24.18,.12,15.18),Color("#a58c56"))
-	block(Vector3(0,-.64,0),Vector3(24.06,.1,15.06),Color("#645b42"))
-	for x in [-12.18,12.18]:block(Vector3(x,-.81,0),Vector3(.08,.35,15.28),Color("#887347"))
+	block(Vector3(0,-1.16,0),Vector3(24.6,.94,15.6),Color("#3f3122"))
+	block(Vector3(0,-.73,0),Vector3(24.36,.14,15.36),Color("#b89a5a"))
+	block(Vector3(0,-.64,0),Vector3(24.10,.10,15.10),Color("#584f3a"))
+	for x in [-12.22,12.22]:block(Vector3(x,-.82,0),Vector3(.12,.38,15.40),Color("#8f7744"))
+	for z in [-7.72,7.72]:block(Vector3(0,-.82,z),Vector3(24.48,.38,.12),Color("#8f7744"))
+	for cx in [-12.24,12.24]:
+		for cz in [-7.74,7.74]:block(Vector3(cx,-.80,cz),Vector3(.38,.48,.38),Color("#c6a45e"))
 
 func create_water() -> void:
 	water_material=ShaderMaterial.new();water_material.shader=load("res://shaders/terrain_water.gdshader")
@@ -199,18 +202,28 @@ func create_sites() -> void:
 			instance("banner",p+Vector3(.6,0,-1),.85)
 			for i in range(9):instance("sack",p+Vector3(-2+(i%3)*.34,.02+int(i/3)*.18,1.0),.8)
 		elif id=="goal":
-			instance("tower",p+Vector3(.6,0,-.6),.8)
-			block(p+Vector3(.6,.55,.1),Vector3(2.6,1.1,.3),Color("#8b8c79"))
-			instance("banner",p+Vector3(-.8,0,-.3),.9)
+			instance("tower",p+Vector3(.75,0,-.7),.85)
+			block(p+Vector3(.5,.48,.12),Vector3(2.8,.96,.38),Color("#7e7f6e"))
+			block(p+Vector3(.5,.08,.12),Vector3(2.96,.18,.48),Color("#66685c"))
+			for m in range(5):block(p+Vector3(-.65+m*.58,1.06,.12),Vector3(.32,.22,.40),Color("#8c8d7a"))
+			block(p+Vector3(.5,.32,.14),Vector3(.62,.64,.42),Color("#342c24"))
+			instance("banner",p+Vector3(-.95,0,-.25),.95)
 		var marker:=MeshInstance3D.new();var torus:=TorusMesh.new();torus.inner_radius=.29;torus.outer_radius=.33;torus.rings=20;torus.ring_segments=6;marker.mesh=torus;marker.position=dock_position+Vector3(0,.08,0)
 		marker.material_override=plain_material(Color("#d5bf7c"),.4,.35);add_child(marker);markers[id]=marker
 
 func create_bridge(p: Vector3) -> void:
-	var timber:=Color("#715038")
-	for z in [-.42,.42]:
-		block(Vector3(p.x,.29,p.z+z),Vector3(2.8,.12,.1),timber)
-		for x in [-1.1,1.1]:block(Vector3(p.x+x,-.08,p.z+z),Vector3(.14,.86,.14),timber)
-	var plank:=BoxMesh.new();plank.size=Vector3(.165,.06,.97)
+	var timber:=Color("#6b4930")
+	var stone_col:=Color("#76776a")
+	for x in [-1.36,1.36]:
+		block(Vector3(p.x+x,.02,p.z),Vector3(.34,.72,1.22),stone_col)
+		block(Vector3(p.x+x,.39,p.z),Vector3(.38,.08,1.28),stone_col.lightened(.12))
+	for z in [-.44,.44]:
+		block(Vector3(p.x,.29,p.z+z),Vector3(2.85,.12,.11),timber)
+		block(Vector3(p.x,.66,p.z+z),Vector3(2.72,.045,.055),Color("#9e7c4c"))
+		for x in [-1.12,-.55,.55,1.12]:
+			block(Vector3(p.x+x,-.06,p.z+z),Vector3(.13,.84,.13),timber)
+			block(Vector3(p.x+x,.53,p.z+z),Vector3(.07,.34,.07),timber.lightened(.12))
+	var plank:=BoxMesh.new();plank.size=Vector3(.165,.065,.98)
 	var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=plank;mm.instance_count=16
 	for i in range(16):mm.set_instance_transform(i,Transform3D(Basis(),Vector3(p.x-1.32+i*.176,.38,p.z)))
 	bridge_planks=MultiMeshInstance3D.new();bridge_planks.name="RepairableBridgeDeck";bridge_planks.multimesh=mm;bridge_planks.material_override=plain_material(Color("#a18050"));add_child(bridge_planks)

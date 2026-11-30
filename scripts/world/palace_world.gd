@@ -205,11 +205,15 @@ func build_palace() -> void:
 	for z in [-13,-6,1,8,15]:
 		box(self,Vector3(0,5.5,z),Vector3(23,0.35,0.42),redwood)
 		for x in [-5,5]: box(self,Vector3(x,5.0,z),Vector3(0.7,0.2,1.5),gold)
-	box(self,Vector3(0,0.1,-12.2),Vector3(7.5,0.2,4.7),darkwood)
-	box(self,Vector3(0,0.17,-13.2),Vector3(5.7,0.16,2.6),gold)
-	box(self,Vector3(0,1.3,-13.3),Vector3(2.5,2.5,0.55),darkwood,true)
-	for x in [-1.2,1.2]: cylinder(self,Vector3(x,0.75,-12.8),0.13,0.13,1.5,gold)
-	box(self,Vector3(0,0.68,-12.9),Vector3(2.5,0.2,1.5),redwood)
+	box(self,Vector3(0,0.1,-12.2),Vector3(7.6,0.2,4.8),darkwood)
+	box(self,Vector3(0,0.22,-12.85),Vector3(6.2,0.16,3.2),redwood)
+	box(self,Vector3(0,0.32,-13.2),Vector3(5.4,0.12,2.5),gold)
+	box(self,Vector3(0,1.42,-13.32),Vector3(2.6,2.55,0.52),darkwood,true)
+	box(self,Vector3(0,2.76,-13.32),Vector3(2.92,0.16,0.62),gold)
+	for x in [-1.24,1.24]:
+		cylinder(self,Vector3(x,0.85,-12.8),0.14,0.12,1.55,gold)
+		box(self,Vector3(x,1.08,-12.55),Vector3(0.18,0.12,1.32),gold)
+	box(self,Vector3(0,0.72,-12.88),Vector3(2.55,0.22,1.52),redwood)
 	var relief := material(Color("#d4bd84"),0.7,0.35)
 	if ResourceLoader.exists("res://assets/palace/bronze_relief.jpg"):
 		relief.albedo_texture = load("res://assets/palace/bronze_relief.jpg")
@@ -222,24 +226,44 @@ func build_palace() -> void:
 		box(self,Vector3(5.65+i*0.42,0.95,-6),Vector3(0.31,0.045,0.76),material(Color("#d0b57d")))
 	box(self,Vector3(0.5,0.97,-10.05),Vector3(0.9,0.035,0.65),material(Color("#d3bc8e")))
 	box(self,Vector3(-0.8,1.05,-10.05),Vector3(0.24,0.22,0.24),material(Color("#9c382e"),0.2))
+	var bronze_ding := material(Color("#546257"),0.72,0.34)
+	var fire_core := material(Color("#ffd17a"))
+	fire_core.emission_enabled = true
+	fire_core.emission = Color("#ff9838")
+	fire_core.emission_energy_multiplier = 2.4
 	for x in [-5.8,5.8]:
-		cylinder(self,Vector3(x,0.55,-10.5),0.34,0.22,1.1,gold)
-		cylinder(self,Vector3(x,1.1,-10.5),0.42,0.52,0.25,darkwood)
-		var fire := material(Color("#ffab4f"))
-		fire.emission_enabled = true
-		fire.emission = Color("#ed903e")
-		fire.emission_energy_multiplier = 2
-		sphere(self,Vector3(x,1.37,-10.5),0.28,fire)
-	var terminal_mat := material(Color("#276c6f"),0.7,0.25)
+		# Sculpted Qin 3-legged bronze Ding cauldron with twin ears and layered flames
+		cylinder(self,Vector3(x,0.08,-10.5),0.56,0.50,0.16,stone,12)
+		for leg_i in range(3):
+			var a := leg_i*TAU/3.0
+			cylinder(self,Vector3(x+cos(a)*0.30,0.42,-10.5+sin(a)*0.30),0.085,0.065,0.68,bronze_ding,10)
+		sphere(self,Vector3(x,0.88,-10.5),0.46,bronze_ding).scale = Vector3(1.0,0.72,1.0)
+		cylinder(self,Vector3(x,1.12,-10.5),0.44,0.52,0.14,gold,16)
+		for side in [-1,1]:
+			var ear := TorusMesh.new()
+			ear.inner_radius = 0.08
+			ear.outer_radius = 0.13
+			mesh(self,ear,Vector3(x+side*0.48,1.24,-10.5),gold)
+		sphere(self,Vector3(x,1.28,-10.5),0.26,fire_core).scale = Vector3(1.0,1.35,1.0)
+		sphere(self,Vector3(x,1.46,-10.5),0.15,fire_core).scale = Vector3(0.8,1.5,0.8)
+	var terminal_mat := material(Color("#276c6f"),0.75,0.22)
 	terminal_mat.emission_enabled = true
-	terminal_mat.emission = Color("#3bc6c2")
-	terminal_mat.emission_energy_multiplier = 0.7
-	cylinder(self,Vector3(-5.8,0.55,-6),0.5,0.4,1.1,darkwood)
+	terminal_mat.emission = Color("#45e3dc")
+	terminal_mat.emission_energy_multiplier = 1.15
+	cylinder(self,Vector3(-5.8,0.12,-6),0.66,0.58,0.24,stone,8)
+	cylinder(self,Vector3(-5.8,0.64,-6),0.46,0.34,0.86,darkwood,8)
+	cylinder(self,Vector3(-5.8,1.08,-6),0.42,0.46,0.08,gold,16)
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.38
-	torus.outer_radius = 0.5
-	var ring := mesh(self,torus,Vector3(-5.8,1.4,-6),terminal_mat)
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.49
+	var ring := mesh(self,torus,Vector3(-5.8,1.58,-6),terminal_mat)
 	ring.rotation_degrees.x = 65
+	var inner_torus := TorusMesh.new()
+	inner_torus.inner_radius = 0.25
+	inner_torus.outer_radius = 0.30
+	var inner_ring := mesh(self,inner_torus,Vector3(-5.8,1.58,-6),gold)
+	inner_ring.rotation_degrees = Vector3(-48,32,20)
+	sphere(self,Vector3(-5.8,1.58,-6),0.12,terminal_mat)
 	# Exterior courtyard stays visible beyond the palace entrance.
 	box(self,Vector3(0,-0.3,23),Vector3(23,0.3,16),stone)
 	for x in [-10,10]:
