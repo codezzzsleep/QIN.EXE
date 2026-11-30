@@ -436,7 +436,9 @@ func _show_field(kind: String, height: float, immerse: bool = false) -> void:
 		_stage.show()
 		var renderer := RenderingServer.get_video_adapter_name().to_lower()
 		if kind == "battle" and (OS.has_feature("web") or "llvmpipe" in renderer):
-			_field.stretch_shrink = 3 if _snap.phase == "battle" and _snap.battle.attacker.size() + _snap.battle.defender.size() >= 9 else 1
+			var dense: bool = _snap.phase == "battle" and _snap.battle.attacker.size() + _snap.battle.defender.size() >= 9
+			_field.stretch_shrink = 3 if dense else 1
+			_terrain.set_battle_detail(dense)
 	_field.custom_minimum_size.y = height
 	if kind == "camp":
 		_sync_facilities()
@@ -1288,14 +1290,17 @@ func _show_prebattle() -> void:
 		_add_label(scouting, "%s · %s　耐久%d" % [names[enemy.slot], _unit_name(enemy.type), int(enemy.hp)], Color("#e3d1bf"), 13)
 	var recruits := _card(_right)
 	_add_label(recruits, "可用部队", Color("#cfebd5"), 19)
+	var placements := {}
+	for slot in roster.formation:
+		placements[roster.formation[slot]] = names[slot]
 	for unit in roster.units:
 		var id: String = unit.id
-		var label := "%s · 整备%d" % [_unit_name(unit.type), int(unit.readiness)]
+		var label := "%s · 整备%d · %s" % [_unit_name(unit.type), int(unit.readiness), placements.get(id, "待上阵")]
 		var button := _formation_button(recruits, label, id, "", _select_formation_unit.bind(id))
 		button.size_flags_horizontal = SIZE_FILL
 		button.add_theme_font_size_override("font_size", 15)
 		button.disabled = int(unit.readiness) < 60 or not core.army.is_free(id)
-		_roster_buttons[id] = {"button": button, "label": label}
+		_roster_buttons[id] = button
 	_select_formation_unit(_selected_unit)
 	if _snap.economy.unlocks.has("first_win_Q01"):
 		_add_label(recruits, "将领与谋士", Color("#d8ba75"), 16)
@@ -1349,12 +1354,11 @@ func _choose_slot(slot: String, current: String) -> void:
 func _select_formation_unit(id: String) -> void:
 	_selected_unit = id
 	for unit_id in _roster_buttons:
-		var entry: Dictionary = _roster_buttons[unit_id]
-		entry.button.text = entry.label + (" · 已选" if unit_id == id else "")
+		var button: Button = _roster_buttons[unit_id]
 		if unit_id == id:
-			entry.button.add_theme_stylebox_override("normal", _button_style(Color("#676248"), GOLD))
+			button.add_theme_stylebox_override("normal", _button_style(Color("#676248"), GOLD))
 		else:
-			entry.button.remove_theme_stylebox_override("normal")
+			button.remove_theme_stylebox_override("normal")
 	for slot in _formation_pins:
 		var button: Button = _formation_pins[slot]
 		var active := not button.disabled and not id.is_empty()
@@ -1536,7 +1540,7 @@ func _publish_web_check() -> void:
 	_visible_controls(self, controls)
 	var frame := {"phase": core.phase, "food": core.economy.available("food"), "tick": core.clock.tick,
 		"paused": core.clock.paused, "viewport": [get_viewport_rect().size.x, get_viewport_rect().size.y],
-		"controls": controls, "action": _last_action}
+		"controls": controls, "action": _last_action, "formation": core.army.formation}
 	JavaScriptBridge.eval("window.qinConquestCheck=" + JSON.stringify(frame), true)
 
 func _visible_controls(root: Node, result: Dictionary) -> void:

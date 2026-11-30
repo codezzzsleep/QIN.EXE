@@ -1,8 +1,9 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
-uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool road = false;
+uniform bool fine_detail = true;
 uniform vec4 region_tint : source_color = vec4(1.0);
 varying vec2 world_xz;
 
@@ -12,7 +13,10 @@ void vertex() {
 
 void fragment() {
 	vec3 large_grain = texture(grain, world_xz * 0.115).rgb;
-	vec3 small_grain = texture(grain, mat2(vec2(0.94, 0.34), vec2(-0.34, 0.94)) * world_xz * 0.34).rgb;
+	vec3 small_grain = large_grain;
+	if (fine_detail) {
+		small_grain = texture(grain, mat2(vec2(0.94, 0.34), vec2(-0.34, 0.94)) * world_xz * 0.34).rgb;
+	}
 	float dust = mix(large_grain.g, small_grain.g, 0.35);
 	float meadow = mix(large_grain.r, small_grain.r, 0.41);
 	float ground = mix(meadow, dust, COLOR.a);

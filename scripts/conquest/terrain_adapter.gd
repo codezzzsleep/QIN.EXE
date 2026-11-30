@@ -294,6 +294,10 @@ func configure_battle(node: Dictionary, gate_alive: bool, stage: String) -> void
 		else:
 			add_mesh(_cover, "stone", position, 0.85)
 
+func set_battle_detail(compact: bool) -> void:
+	_ground_material.set_shader_parameter("fine_detail", not compact)
+	_road_material.set_shader_parameter("fine_detail", not compact)
+
 func set_gate_open(open: bool) -> void:
 	if is_instance_valid(_gate):
 		_gate.visible = not open

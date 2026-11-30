@@ -211,7 +211,8 @@ func _make_company(unit: Dictionary, compact: bool) -> Dictionary:
 	var friendly: bool = unit.side == "attacker"
 	var root := Node3D.new()
 	add_child(root)
-	_board.add_contact(root, Vector3.ZERO, Vector2(1.43, 0.94))
+	if not compact:
+		_board.add_contact(root, Vector3.ZERO, Vector2(1.43, 0.94))
 	var group := MultiMeshInstance3D.new()
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D

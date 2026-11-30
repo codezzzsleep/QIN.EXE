@@ -101,8 +101,9 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False) -> d
         '本包未经代码签名。Windows 的签名提示不代表已做过你的电脑与输入法验收。\n', encoding='utf-8-sig')
     shutil.copy2(ROOT / 'LICENSE', windows / 'LICENSE.txt')
     # Fonts retain their licenses beside the portable distribution.
-    for license_file in (ROOT / 'assets/fonts').glob('*OFL.txt'):
-        shutil.copy2(license_file, windows / license_file.name)
+    for directory in ('fonts', 'conquest'):
+        for license_file in (ROOT / 'assets' / directory).glob('*OFL.txt'):
+            shutil.copy2(license_file, windows / license_file.name)
     info = {'schema': 1, 'label': label, 'source_head': head, 'godot_version': version,
             'channel': 'exploration', 'api_key_in_client': False,
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
