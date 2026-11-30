@@ -183,7 +183,8 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings"
+        "tests/run_transformation_tests.gd:116 checks; seven distinct operations, actual strategy differences/failures, JSON round trips, costs, inherited capability and five endings",
+        "Actual publicWeb7looprun plus all7alternativeoperations and6fail/rescueUItrajectories."
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -277,7 +278,8 @@
         "scripts/ui/presence_preferences.gd"
       ],
       "verification": [
-        "New transformation campaign/word/audio/connection/preferences namespaces; fixed v1.0.0 and prior builds remain present."
+        "New transformation campaign/word/audio/connection/preferences namespaces; fixed v1.0.0 and prior builds remain present.",
+        "Stablev1remoteannotation and all9retainedpublicbuildfilesstillmatch6aea16b."
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -305,7 +307,8 @@
         "scripts/ui/imperial_transformation.gd"
       ],
       "verification": [
-        "Full-frame still review and six-frame samples for each of six court films; actual rendered court/planning/world reviewed for crop and readability."
+        "Full-frame still review and six-frame samples for each of six court films; actual rendered court/planning/world reviewed for crop and readability.",
+        "Final6efWeb11/Windows5targetedchecks,actualending/site/contractscreenshotsreviewed."
       ],
       "remaining": "Sampled scenes only; unseen intermediate frames, strict simultaneous-period artifacts and subjective performance quality remain unverified."
     },
@@ -333,7 +336,8 @@
         "scripts/ui/imperial_transformation.gd"
       ],
       "verification": [
-        "Full-frame still review and six-frame samples for each of six court films; actual rendered court/planning/world reviewed for crop and readability."
+        "Full-frame still review and six-frame samples for each of six court films; actual rendered court/planning/world reviewed for crop and readability.",
+        "Final6efWeb11/Windows5targetedchecks,actualending/site/contractscreenshotsreviewed."
       ],
       "remaining": "Sampled scenes only; unseen intermediate frames, strict simultaneous-period artifacts and subjective performance quality remain unverified."
     },
@@ -349,7 +353,8 @@
       "verification": [
         "tests/run_transformation_ui_tests.gd:15 checks; demo, intro, actual models, decree review, once-only seal, resume, camp and pause input",
         "Final runtime5b285f7 Windows EXE:18 checks under Wine; actual fresh7chapter run, mouse, native save/restart and PulseAudio",
-        "Actual Web drag/click sites: wagons, bridge spans, patrols, water, signed agreements and route changes."
+        "Actual Web drag/click sites: wagons, bridge spans, patrols, water, signed agreements and route changes.",
+        "Final6efWeb11/Windows5targetedchecks,actualending/site/contractscreenshotsreviewed."
       ],
       "remaining": "Technical acceptance is scoped to the listed checks; player enjoyment has not been accepted by a person."
     },
@@ -403,16 +408,18 @@
     {
       "id": "D01",
       "requirement": "实际Web逐关成功/失败/替代策略",
-      "status": "implemented_pending",
+      "status": "passed",
       "implementation": [
         "scripts/ui/imperial_transformation.gd",
         "scripts/core/transformation_operation.gd",
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "Prior runtime d2a421d fresh sevenchapter Web route and earlierloop alternatives/failure recovery retained; final5b fullstoryrecording and later alternatives in progress."
+        "5b285f7 actual publicWeb fresh7chapter run:19checks,authoredinquiry/proofs/reversal/seal/physicaldrag/realoperations,guardianending.",
+        "d2a421d all7alternateoperations and6bad+paidrescues:27checks; final5b later3repeated:11checks; weaknetworkfinalfailure checkednative.",
+        "6ef8c22 final public target11checks:separatepermissions,actualmainport,realendingrecoveryandhistory."
       ],
-      "remaining": "Fill final public Web full7/alternative/failure reports after actual running jobs finish; do not promote pending steps."
+      "remaining": "Each evidence set names its actual source; the full recording precedes the three final layout/wording corrections. These checks do not establish player enjoyment."
     },
     {
       "id": "D02",
@@ -424,23 +431,26 @@
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "Final runtime5b285f7 Windows EXE:18 checks under Wine; actual fresh7chapter run, mouse, native save/restart and PulseAudio"
+        "Final runtime5b285f7 Windows EXE:18 checks under Wine; actual fresh7chapter run, mouse, native save/restart and PulseAudio",
+        "Final6ef8c22 actual Windows EXE targeted5checks:realearnedcheckpoint,mainportcontract,noextraexpenses,actualfinishedcampaign/history."
       ],
-      "remaining": "Wine compatibility-layer input/save/audio/full7 complete; actual Windows hardware and native Chinese IME are still unverified."
+      "remaining": "Wine full7 and targeted finalinput/save/audio complete; actual Windows hardware and native Chinese IME are not verified."
     },
     {
       "id": "D03",
       "requirement": "实际截图/片段逐场审看",
-      "status": "implemented_pending",
+      "status": "passed",
       "implementation": [
         "scripts/ui/imperial_transformation.gd",
         "scripts/core/transformation_operation.gd",
         "scripts/core/transformation_campaign.gd"
       ],
       "verification": [
-        "Full-frame stills, six-film sampled frames and actual court/planning/world render screenshots examined."
+        "Seven full stills/six-film sampledframes plus actual native/Web court,planning,world,contract,water,permissions,endingandlaterhistoryreviewed.",
+        "Completed contiguous23m39s public actualrun with real game audio; only25sinitialloadingtrimmed,raw retained.",
+        "Final6ef8c22WebandWindowsverdict and history screenshots inspected; noblockingoverlapobserved."
       ],
-      "remaining": "Final full-run recording is still in progress; inspect actual output before claiming this part."
+      "remaining": "Static and sampled-frame review does not cover every video frame or every history row, nor establish subjective immersion."
     },
     {
       "id": "D04",
@@ -463,7 +473,8 @@
     "passed": "验收通过",
     "failed": "不通过"
   },
-  "runtime_source": "5b285f7790ee526678253cb77f7ac7ad6dec60f8",
+  "runtime_source": "6ef8c225de651f5d5a3e01b60669c68ed685fe55",
   "review": "docs/IMPERIAL_TRANSFORMATION_REVIEW.md",
-  "runtime_source_note": "5b285f7 is the recorded full-run/media source. Final followup narrows permission-site buttons and corrects the accepted port name; targeted final checks are listed separately."
+  "runtime_source_note": "Fullplaythrough and media checks at5b285f7; final6ef8c22 additionally verifies separated permission targets, actual contract port and scrollable final verdict on Web and Windows.",
+  "recording_source": "5b285f7790ee526678253cb77f7ac7ad6dec60f8"
 }
