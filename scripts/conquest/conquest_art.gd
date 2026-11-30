@@ -4,6 +4,7 @@ extends RefCounted
 
 static var _meshes: Dictionary = {}
 var _surface := SurfaceTool.new()
+var _combat_mesh := false
 
 static func model(kind: String, enemy: bool = false) -> ArrayMesh:
 	var key := kind + ("_han" if enemy else "")
@@ -44,8 +45,8 @@ func _box(at: Vector3, size: Vector3, paint: Color) -> void:
 
 func _oval(at: Vector3, size: Vector3, paint: Color, yaw: float = 0.0) -> void:
 	var mesh := SphereMesh.new()
-	mesh.radial_segments = 9
-	mesh.rings = 4
+	mesh.radial_segments = 6 if _combat_mesh else 8
+	mesh.rings = 1 if _combat_mesh else 3
 	mesh.height = 1.0
 	_primitive(mesh, at, paint, Basis(Vector3.UP, yaw).scaled(size))
 
@@ -55,7 +56,7 @@ func _rod(a: Vector3, b: Vector3, radius: float, paint: Color, top: float = -1.0
 	mesh.bottom_radius = radius
 	mesh.top_radius = radius if top < 0 else top
 	mesh.height = direction.length()
-	mesh.radial_segments = 7
+	mesh.radial_segments = 5 if _combat_mesh else 7
 	_primitive(mesh, (a + b) / 2.0, paint, Basis(Quaternion(Vector3.UP, direction.normalized())))
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color) -> void:
@@ -162,67 +163,71 @@ func _gate() -> void:
 	_roof(Vector3(0, 1.27, 0), 3.93, 0.96, Color("#3e5b59"))
 
 func _company(kind: String, enemy: bool) -> void:
-	var cloth := Color("#a74c37") if enemy else Color("#427a71")
-	var armor := Color("#613731") if enemy else Color("#2b4145")
-	var bronze := Color("#c99b51")
+	var cloth := Color("#bd6746") if enemy else Color("#4c9280")
+	var armor := Color("#694131") if enemy else Color("#2e4c4d")
+	var bronze := Color("#d0a25e")
+	_combat_mesh = true
 	if kind == "siege":
-		_box(Vector3(0, 0.38, 0), Vector3(0.86, 0.14, 1.32), armor)
-		for x in [-0.41, 0.41]:
-			for z in [-0.41, 0.41]:
-				_rod(Vector3(x - 0.055, 0.27, z), Vector3(x + 0.055, 0.27, z), 0.24, bronze)
-		_rod(Vector3(0, 0.66, 0.45), Vector3(0, 0.69, -0.87), 0.13, Color("#995f35"))
-		_roof(Vector3(0, 1.02, 0.13), 0.98, 1.12, cloth)
+		_box(Vector3(0, 0.37, 0), Vector3(0.92, 0.16, 1.45), armor)
+		for x in [-0.43, 0.43]:
+			for z in [-0.43, 0.43]:
+				_rod(Vector3(x - 0.075, 0.27, z), Vector3(x + 0.075, 0.27, z), 0.24, bronze)
+			_rod(Vector3(x, 0.43, 0.62), Vector3(x, 0.91, -0.13), 0.070, cloth)
+			_rod(Vector3(x, 0.43, -0.65), Vector3(x, 0.91, -0.13), 0.070, cloth)
+		_rod(Vector3(0, 0.75, 0.50), Vector3(0, 0.91, -0.89), 0.13, Color("#995f35"), 0.075)
+		_box(Vector3(0, 0.99, -0.13), Vector3(0.90, 0.13, 0.26), bronze)
 		return
+
 	var seat := 0.0
 	if kind == "cavalry":
-		seat = 0.98
-		var hide := Color("#a47251") if enemy else Color("#745642")
-		_oval(Vector3(0, 0.71, 0.04), Vector3(0.59, 0.54, 1.16), hide)
-		_rod(Vector3(0, 0.74, -0.37), Vector3(0, 1.21, -0.56), 0.22, hide, 0.135)
-		_oval(Vector3(0, 1.22, -0.65), Vector3(0.29, 0.29, 0.57), hide)
-		_rod(Vector3(0, 1.05, 0.27), Vector3(0, 0.41, 0.76), 0.071, armor, 0.028)
+		seat = 1.07
+		var hide := Color("#ad764d") if enemy else Color("#785941")
+		_oval(Vector3(0, 0.69, 0.03), Vector3(0.60, 0.62, 1.18), hide)
+		_rod(Vector3(0, 0.70, -0.31), Vector3(0, 1.22, -0.53), 0.237, hide, 0.114)
+		_oval(Vector3(0, 1.27, -0.63), Vector3(0.31, 0.30, 0.57), hide)
+		_rod(Vector3(0, 0.91, 0.40), Vector3(0, 0.43, 0.79), 0.066, armor, 0.021)
 		for x in [-0.16, 0.16]:
-			_rod(Vector3(x * 0.59, 1.31, -0.57), Vector3(x * 0.66, 1.50, -0.55), 0.055, hide, 0.010)
+			_rod(Vector3(x * 0.53, 1.31, -0.55), Vector3(x * 0.57, 1.48, -0.55), 0.051, hide, 0.006)
 			for z in [-0.36, 0.38]:
-				var hoof := Vector3(x, 0.07, z + x * 0.42)
-				_rod(Vector3(x, 0.65, z), hoof, 0.092, hide, 0.058)
-				_box(hoof, Vector3(0.135, 0.14, 0.16), armor)
-		_box(Vector3(0, 0.91, 0.13), Vector3(0.62, 0.13, 0.60), cloth)
+				var hoof := Vector3(x, 0.065, z + x * 0.55)
+				_rod(Vector3(x, 0.61, z), hoof, 0.092, hide, 0.067)
+		_box(Vector3(0, 0.88, 0.11), Vector3(0.63, 0.14, 0.56), cloth)
 	else:
-		for x in [-0.129, 0.129]:
-			_rod(Vector3(x * 1.15, 0.14, x * 0.58), Vector3(x, 0.71, 0.015), 0.101, armor, 0.087)
-			_oval(Vector3(x * 1.16, 0.12, -0.035 + x * 0.58), Vector3(0.215, 0.19, 0.28), Color("#523a32"))
-	var lower := Vector3(0, seat + 0.47, 0)
-	var top := Vector3(0, seat + 1.27, 0.013)
-	var coat := CylinderMesh.new()
-	coat.radial_segments = 9
-	coat.bottom_radius = 0.37
-	coat.top_radius = 0.26
-	coat.height = top.y - lower.y
-	_primitive(coat, (top + lower) / 2.0, cloth, Basis().scaled(Vector3(1, 1, 0.63)))
-	_oval(Vector3(0, seat + 1.02, -0.103), Vector3(0.52, 0.49, 0.27), armor)
-	for row in range(3):
-		for col in [-1, 0, 1]:
-			_box(Vector3(col * 0.135, seat + 0.82 + row * 0.11, -0.242 + absf(col) * 0.025),
-				Vector3(0.103, 0.086, 0.038), armor.lightened(0.09 + row * 0.026))
-	_oval(Vector3(0, seat + 1.42, -0.015), Vector3(0.34, 0.37, 0.32), Color("#e0a578"))
-	_oval(Vector3(0, seat + 1.53, 0.020), Vector3(0.41, 0.26, 0.40), armor)
-	_box(Vector3(0, seat + 1.46, -0.096), Vector3(0.38, 0.066, 0.24), bronze)
-	_rod(Vector3(0, seat + 1.60, 0.025), Vector3(0, seat + 1.79, 0.09), 0.049, cloth.lightened(0.25), 0.015)
-	for x in [-0.285, 0.285]:
-		_rod(Vector3(x, seat + 1.16, 0), Vector3(x * 1.22, seat + 0.91, -0.30), 0.103, cloth, 0.076)
-		_oval(Vector3(x * 1.22, seat + 0.90, -0.33), Vector3(0.16, 0.16, 0.17), Color("#dc9c72"))
+		for x in [-0.127, 0.127]:
+			_rod(Vector3(x * 1.19, 0.08, x * 0.61 - 0.03), Vector3(x, 0.68, 0.008), 0.102, armor, 0.089)
+
+	var lower := Vector3(0, seat + (0.0 if seat > 0.0 else 0.42), 0)
+	var collar := Vector3(0, seat + 1.04, 0.014)
+	if seat > 0.0:
+		collar.y -= 0.22
+	var jacket := CylinderMesh.new()
+	jacket.radial_segments = 6
+	jacket.bottom_radius = 0.35
+	jacket.top_radius = 0.24
+	jacket.height = collar.y - lower.y
+	_primitive(jacket, (lower + collar) / 2.0, cloth, Basis().scaled(Vector3(1, 1, 0.66)))
+	_box(collar - Vector3(0, 0.21, 0.148), Vector3(0.41, 0.32, 0.12), armor)
+	for row in range(2):
+		_box(collar - Vector3(0, 0.16 + row * 0.18, 0.206), Vector3(0.39, 0.040, 0.033), bronze)
+	_oval(collar + Vector3(0, 0.18, -0.032), Vector3(0.34, 0.36, 0.34), Color("#e3aa7d"))
+	_rod(collar + Vector3(0, 0.225, -0.015), collar + Vector3(0, 0.43, 0.022), 0.218, armor, 0.109)
+	_rod(collar + Vector3(0, 0.41, 0.025), collar + Vector3(0, 0.55, 0.09), 0.064, cloth.lightened(0.29), 0.018)
+	for x in [-0.26, 0.26]:
+		var shoulder := collar + Vector3(x, -0.08, 0)
+		var hand := shoulder + Vector3(x * 0.28, -0.16, -0.29)
+		_rod(shoulder, hand, 0.11, cloth, 0.074)
 	if kind == "archer":
-		var grip := Vector3(0, seat + 0.91, -0.47)
-		_rod(grip + Vector3(0, 0, 0.27), grip - Vector3(0, 0, 0.36), 0.052, Color("#9d693d"))
+		var bow := collar + Vector3(0, -0.27, -0.49)
+		_rod(bow + Vector3(0, 0, 0.23), bow - Vector3(0, 0, 0.33), 0.055, Color("#956943"))
 		for side in [-1, 1]:
-			var wing := grip + Vector3(side * 0.40, 0, 0.10)
-			_rod(grip, wing, 0.046, bronze, 0.035)
-			_rod(wing, grip + Vector3(side * 0.52, 0, 0.30), 0.035, bronze, 0.015)
+			var wing := bow + Vector3(side * 0.39, 0, 0.08)
+			_rod(bow, wing, 0.051, bronze, 0.036)
+			_rod(wing, bow + Vector3(side * 0.55, 0, 0.30), 0.036, bronze, 0.015)
 	else:
-		var haft := Vector3(0.37, seat + 0.17, 0.08)
-		var tip := Vector3(0.36, seat + 1.89, -0.71)
-		_rod(haft, tip, 0.026, Color("#855b36"))
-		_rod(tip - Vector3(0, 0.08, -0.038), tip + Vector3(0, 0.23, -0.10), 0.074, Color("#e7d29c"), 0.01)
-		_oval(Vector3(-0.33, seat + 0.89, -0.36), Vector3(0.44, 0.62, 0.10), armor.lightened(0.18))
-		_oval(Vector3(-0.33, seat + 0.89, -0.42), Vector3(0.17, 0.18, 0.085), bronze)
+		var base := collar + Vector3(0.38, -0.71, 0.059)
+		var end := collar + Vector3(0.37, 0.79, -0.72)
+		_rod(base, end, 0.025, Color("#855b36"))
+		_rod(end, end + Vector3(0, 0.24, -0.108), 0.082, Color("#f0d9a6"), 0.008)
+		var shield := collar + Vector3(-0.35, -0.25, -0.32)
+		_oval(shield, Vector3(0.47, 0.62, 0.13), armor.lightened(0.22))
+		_box(shield - Vector3(0, 0, 0.069), Vector3(0.093, 0.43, 0.042), bronze)

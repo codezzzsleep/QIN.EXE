@@ -81,11 +81,12 @@ func _terrain_color(x: float, z: float) -> Color:
 func _landscape() -> void:
 	var land := SurfaceTool.new()
 	land.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for x in range(-32, 32):
-		for z in range(-24, 19):
+	var step := 1 if camp_view else 2
+	for x in range(-32, 32, step):
+		for z in range(-24, 20, step):
 			for corner in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
-				var px: float = x + corner.x
-				var pz: float = z + corner.y
+				var px: float = x + corner.x * step
+				var pz: float = z + corner.y * step
 				land.set_color(_terrain_color(px, pz).srgb_to_linear())
 				land.add_vertex(Vector3(px, height_at(px, pz), pz))
 	land.generate_normals()
@@ -172,7 +173,7 @@ func _camp_landmarks() -> void:
 func _battle_landmarks() -> void:
 	_draw_road([Vector3(-13, 0, -7), Vector3(-5, 0, -1), Vector3(3, 0, 1), Vector3(11, 0, 7)], 1.32)
 	var edges: Array = []
-	for index in range(30):
+	for index in range(20):
 		var x := (8.1 + (index % 7) * 1.07) * (-1.0 if index % 2 == 0 else 1.0)
 		var z := -8.4 + float((index * 13) % 25) * 0.61
 		var scale_value := 0.70 + (index % 5) * 0.16

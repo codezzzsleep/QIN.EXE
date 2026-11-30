@@ -362,7 +362,10 @@ func _show_field(kind: String, height: float, immerse: bool = false) -> void:
 		_field.stretch = true
 		_field.mouse_filter = Control.MOUSE_FILTER_STOP
 		var renderer := RenderingServer.get_video_adapter_name().to_lower()
-		if kind == "battle" or OS.has_feature("web") or "llvmpipe" in renderer:
+		var reduced_scale := OS.has_feature("web") or "llvmpipe" in renderer
+		if kind == "battle" and reduced_scale:
+			_field.stretch_shrink = 3
+		elif kind == "battle" or reduced_scale:
 			_field.stretch_shrink = 2
 		_field.gui_input.connect(_on_stage_input)
 		var viewport := SubViewport.new()
@@ -1036,6 +1039,8 @@ func _show_world_site(panel: VBoxContainer, id: String, node: Dictionary) -> voi
 		return
 	_add_label(panel, "守军 %d 队" % node.enemy.size(), Color("#d5e1cd"))
 	_add_label(panel, "出征军需  " + _cost_text(node.expedition_cost), Color("#e7ce9a"))
+	if id == "Q01":
+		_add_label(panel, "夺取前哨后，下一站是新郑。", Color("#c4d7c7"), 15)
 	if node.has("scenario"):
 		_add_label(panel, node.scenario, Color("#c4d7c7"), 15)
 	_add_button(panel, "出征 · " + str(node.name), func(): _do("select_node", {"node_id": id}), true)

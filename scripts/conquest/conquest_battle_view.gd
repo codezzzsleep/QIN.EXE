@@ -65,10 +65,6 @@ func sync(frame: Dictionary) -> void:
 			group.root.position = group.target
 		var lively := int(unit.hp) > 0
 		group.root.visible = lively
-		var percent: int = ceilf(100.0 * float(unit.hp) / maxi(1, int(unit.max_hp)))
-		if group.health != percent:
-			group.health = percent
-			group.insignia.text = str(NAMES.get(unit.type, unit.type)) + (" · %d%%" % percent if not id.begins_with("preview:") else "")
 	for old_id in _groups.keys():
 		if not active.has(old_id):
 			_groups[old_id].root.queue_free()
@@ -159,12 +155,13 @@ func _make_company(unit: Dictionary) -> Dictionary:
 	nameplate.no_depth_test = true
 	nameplate.font = CJK
 	nameplate.font_size = 52
+	nameplate.text = str(NAMES.get(unit.type, unit.type))
 	nameplate.outline_size = 17
 	nameplate.pixel_size = 0.0072
 	nameplate.outline_modulate = Color("#263330")
 	nameplate.modulate = Color("#c5f4e1") if friendly else Color("#ffcfb4")
 	nameplate.position.y = 2.81 if unit.type == "cavalry" else 2.22
 	root.add_child(nameplate)
-	return {"root": root, "pieces": group, "insignia": nameplate, "health": -1, "target":Vector3.ZERO,
+	return {"root": root, "pieces": group, "target": Vector3.ZERO,
 		"kind": unit.type, "friendly": friendly, "walking": false, "heading": Vector3.FORWARD,
 		"attack": 0.0, "shock": 0.0, "seed": float(hash(str(unit.id)) % 24)}
