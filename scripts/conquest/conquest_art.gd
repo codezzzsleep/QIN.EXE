@@ -24,6 +24,10 @@ static func model(kind: String, enemy: bool = false, compact: bool = false) -> A
 	match kind:
 		"farm": artist._farm()
 		"warehouse": artist._warehouse()
+		"warehouse_open": artist._warehouse_open()
+		"court": artist._court()
+		"king", "clerk", "marshal": artist._court_figure(kind)
+		"grain_lot", "timber_lot", "coin_lot", "arms_lot": artist._stock_lot(kind)
 		"barracks": artist._barracks()
 		"workshop", "academy", "office", "waystation", "overseas_warehouse": artist._facility(kind)
 		"site": artist._site()
@@ -216,6 +220,85 @@ func _warehouse() -> void:
 	_stores(Vector3(1.32, 0.16, 1.34))
 	_fence(Vector3(-2.03, 0.10, -1.08), Vector3(-2.03, 0.10, 1.76), 5)
 	_fence(Vector3(2.03, 0.10, -1.08), Vector3(2.03, 0.10, 1.76), 5)
+
+func _warehouse_open() -> void:
+	_box(Vector3(0, 0.14, 0), Vector3(4.35, 0.28, 3.42), WOOD.lightened(0.16))
+	_box(Vector3(0, 0.43, -1.64), Vector3(4.32, 0.58, 0.19), STONE)
+	for side in [-1, 1]:
+		_box(Vector3(side * 2.12, 0.39, -0.12), Vector3(0.18, 0.53, 3.1), STONE.darkened(0.10))
+		_box(Vector3(side * 1.12, 0.29, 0.03), Vector3(1.9, 0.11, 0.06), BRONZE.darkened(0.4))
+	_box(Vector3(0, 0.29, 0.02), Vector3(0.07, 0.11, 3.15), BRONZE.darkened(0.4))
+
+func _stock_lot(kind: String) -> void:
+	match kind:
+		"grain_lot":
+			for row in range(2):
+				for col in range(2):
+					_oval(Vector3((col - 0.5) * 0.26, 0.13, (row - 0.5) * 0.28),
+						Vector3(0.29, 0.25, 0.31), Color("#d7b17b").darkened(row * 0.12), col)
+		"timber_lot":
+			for item in range(5):
+				_box(Vector3(0.0, 0.14 + (item % 2) * 0.11, (item - 2) * 0.13),
+					Vector3(0.67, 0.13, 0.13), WOOD.lightened(item * 0.045))
+		"coin_lot":
+			_crate(Vector3.ZERO, 0.48)
+			for index in range(5):
+				_rod(Vector3((index - 2) * 0.087, 0.36, 0), Vector3((index - 2) * 0.087, 0.42, 0),
+					0.066, BRONZE.lightened(0.16))
+		"arms_lot":
+			_crate(Vector3.ZERO, 0.60)
+			for index in range(4):
+				var x := (index - 1.5) * 0.137
+				_rod(Vector3(x, 0.48, 0.44), Vector3(x, 0.49, -0.45), 0.024, WOOD.lightened(0.30))
+				_rod(Vector3(x, 0.49, -0.35), Vector3(x, 0.49, -0.54), 0.065, Color("#76827b"), 0.009)
+
+func _court() -> void:
+	var floor_tone := Color("#958674")
+	_box(Vector3(0, 0.18, 0.08), Vector3(7.65, 0.34, 5.46), floor_tone.darkened(0.17))
+	_box(Vector3(0, 0.39, 0.06), Vector3(7.39, 0.085, 5.21), floor_tone)
+	for i in range(8):
+		_box(Vector3(-3.2 + i * 0.91, 0.439, 0.14), Vector3(0.024, 0.031, 5.0), floor_tone.darkened(0.25))
+	for z in [-2.59, 0.1, 2.63]:
+		_box(Vector3(0, 0.44, z), Vector3(7.5, 0.052, 0.09), floor_tone.lightened(0.21))
+	_hall(Vector3(0, 0.36, -2.39), 6.92, 1.72, TILE.darkened(0.35), Color("#b68a64"))
+	for side in [-1, 1]:
+		var x: float = side * 3.03
+		_rod(Vector3(x, 0.40, -1.44), Vector3(x, 2.28, -1.44), 0.137, LACQUER)
+		_rod(Vector3(x, 0.42, 1.77), Vector3(x, 1.01, 1.77), 0.066, BRONZE)
+		_oval(Vector3(x, 0.97, 1.77), Vector3(0.33, 0.22, 0.33), BRONZE)
+		_oval(Vector3(x, 1.10, 1.77), Vector3(0.115, 0.28, 0.115), Color("#f9c06a"))
+	_box(Vector3(0, 0.449, 0.50), Vector3(1.39, 0.047, 3.64), LACQUER.darkened(0.18))
+	_box(Vector3(0, 0.57, -1.04), Vector3(2.65, 0.34, 1.05), WOOD.darkened(0.28))
+	_box(Vector3(0, 0.82, -0.76), Vector3(1.66, 0.20, 0.70), LACQUER.darkened(0.23))
+	_box(Vector3(0, 0.927, -0.75), Vector3(1.65, 0.037, 0.66), BRONZE.darkened(0.22))
+	for strip in range(7):
+		_box(Vector3(-0.35 + strip * 0.091, 0.96, -0.77), Vector3(0.084, 0.029, 0.33),
+			Color("#dec586").darkened((strip % 3) * 0.071))
+	for step in range(3):
+		_box(Vector3(0, 0.28 - step * 0.083, 2.63 + step * 0.25),
+			Vector3(2.42, 0.17, 0.34), STONE.lightened(step * 0.08))
+
+func _court_figure(kind: String) -> void:
+	var king := kind == "king"
+	var silk: Color = {"king": Color("#212929"), "clerk": Color("#61756a"), "marshal": Color("#573d36")}[kind]
+	var trim: Color = BRONZE if king else silk.lightened(0.21)
+	var skin := Color("#c89b79")
+	_rod(Vector3(0, 0.05, 0), Vector3(0, 0.65, -0.02), 0.37, silk.darkened(0.09), 0.21)
+	_rod(Vector3(0, 0.62, 0), Vector3(0, 1.22, -0.02), 0.28, silk, 0.25)
+	_rod(Vector3(0, 0.52, 0), Vector3(0, 0.62, 0), 0.292, trim)
+	_oval(Vector3(0, 1.40, 0.015), Vector3(0.36, 0.42, 0.34), skin)
+	_oval(Vector3(0.0, 1.33, 0.137), Vector3(0.23, 0.16, 0.085), Color("#4b3730"))
+	for side in [-1, 1]:
+		_rod(Vector3(side * 0.22, 1.18, 0), Vector3(side * 0.34, 0.82, 0.27), 0.161, silk, 0.113)
+		_oval(Vector3(side * 0.21, 0.87, 0.33), Vector3(0.16, 0.145, 0.13), skin)
+		_rod(Vector3(side * 0.016, 1.17, 0.23), Vector3(side * 0.19, 0.69, 0.20), 0.032, trim)
+	_rod(Vector3(0, 1.57, -0.02), Vector3(0, 1.83 if king else 1.71, -0.045),
+		0.172, Color("#282522"), 0.138)
+	if king:
+		_box(Vector3(0, 1.81, 0.02), Vector3(0.46, 0.065, 0.55), Color("#34332d"))
+		_box(Vector3(0, 1.813, 0.29), Vector3(0.45, 0.035, 0.042), trim)
+	else:
+		_box(Vector3(0, 0.88, 0.36), Vector3(0.30, 0.045, 0.30), Color("#c4ad74"))
 
 func _stores(at: Vector3) -> void:
 	for i in range(4):

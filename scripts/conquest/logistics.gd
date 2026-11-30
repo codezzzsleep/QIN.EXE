@@ -24,7 +24,7 @@ func setup(definition: Dictionary) -> void:
 	auto_arrivals = 0
 
 func dispatch(id: String, resource: String, amount: int, economy: CampEconomy,
-		shipment_id: String, automatic: bool = false) -> Dictionary:
+		shipment_id: String, automatic: bool = false, travel_ticks: int = 0) -> Dictionary:
 	if _issued.has(shipment_id):
 		return {"ok": true, "duplicate": true, "shipment": _issued[shipment_id].duplicate()}
 	var source := economy.get_facility(id)
@@ -38,8 +38,9 @@ func dispatch(id: String, resource: String, amount: int, economy: CampEconomy,
 		return {"ok": false, "reason": "仓库已满，无法入仓"}
 	if shipments.any(func(shipment): return not shipment.get("regional", false)):
 		return {"ok": false, "reason": "运输队将在卸货后空闲"}
+	var duration := travel_ticks if travel_ticks > 0 else _round_trip_ticks
 	var shipment := {"id": shipment_id, "facility_id": id, "resource": resource,
-		"amount": send, "ticks_left": _round_trip_ticks, "total_ticks": _round_trip_ticks,
+		"amount": send, "ticks_left": duration, "total_ticks": duration,
 		"automatic": automatic}
 	source.local_buffer -= send
 	economy.incoming[resource] += send

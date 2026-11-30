@@ -27,13 +27,15 @@ const CENTRAL_REGIONS := [
 var sites: Dictionary = {}
 var won: Dictionary = {}
 var world := false
+var opening := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	size_flags_horizontal = SIZE_EXPAND_FILL
 	size_flags_vertical = SIZE_EXPAND_FILL
-	custom_minimum_size = Vector2(460, 396)
+	if not opening:
+		custom_minimum_size = Vector2(460, 396)
 	resized.connect(queue_redraw)
 
 func site_point(id: String) -> Vector2:
@@ -44,6 +46,9 @@ func site_point(id: String) -> Vector2:
 	return WORLD_SITES[zone] + [Vector2(-.061,-.052), Vector2(.052,-.037), Vector2(0,.061)][slot]
 
 func _draw() -> void:
+	if opening:
+		_draw_opening()
+		return
 	draw_texture_rect(WORLD_RELIEF if world else CENTRAL_RELIEF, Rect2(Vector2.ZERO, size), false)
 	draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#a5966a98"), false, 1.0)
 	draw_rect(Rect2(Vector2(6, 6), size - Vector2(12, 12)), Color("#a5966a48"), false, 1.0)
@@ -68,6 +73,30 @@ func _draw() -> void:
 		draw_arc(QIN * size, 7.0, 0, TAU, 18, Color("#ffe1a0"), 1.8, true)
 		_place_name("秦军前营", QIN * size + Vector2(-30, 24), FONT, 13, Color("#f9eac2"))
 	_draw_compass()
+
+func _draw_opening() -> void:
+	var area := Rect2(Vector2(size.x * 0.25, size.y * 0.04), Vector2(size.x * 0.75, size.y * 0.93))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#1c3335"))
+	draw_texture_rect(CENTRAL_RELIEF, area, false, Color("#c5c9b3"))
+	for line in [RIVER, SOUTH_RIVER]:
+		var points := PackedVector2Array()
+		for point in line:
+			points.append(area.position + point * area.size)
+		draw_polyline(points, Color("#567e7a"), 3.0, true)
+	var capital := area.position + Vector2(0.248, 0.529) * area.size
+	var xinzheng := area.position + Vector2(0.477, 0.498) * area.size
+	_route(capital, xinzheng, true)
+	for marker in [[capital, "咸阳"], [xinzheng, "新郑"]]:
+		draw_circle(marker[0], 5.0, Color("#4f3823"), true, -1.0, true)
+		draw_arc(marker[0], 5.0, 0, TAU, 18, Color("#f8dda0"), 1.2, true)
+		_place_name(marker[1], marker[0] + Vector2(-14, 22), FONT, 17, Color("#fbeecc"))
+	var nations := [["秦", Vector2(.188,.48)], ["韩", Vector2(.464,.415)], ["赵", Vector2(.544,.29)],
+		["魏", Vector2(.622,.525)], ["楚", Vector2(.591,.76)], ["燕", Vector2(.77,.165)], ["齐", Vector2(.801,.39)]]
+	for nation in nations:
+		var at: Vector2 = area.position + nation[1] * area.size
+		_place_name(nation[0], at, NAME_FONT, 32, Color("#ffd38d") if nation[0] == "秦" else Color("#f5e8ca"))
+	_draw_compass()
+	_place_name("战国七雄 · 方位示意", area.position + Vector2(40, area.size.y - 32), FONT, 16, Color("#e6d9b6"))
 
 func _place_name(text: String, at: Vector2, typeface: Font, points: int, pigment: Color) -> void:
 	draw_string_outline(typeface, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, 4, Color("#3b3e30a8"))

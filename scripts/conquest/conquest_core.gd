@@ -11,7 +11,13 @@ signal save_problem(reason: String)
 
 const SCHEMA_VERSION := 1
 const RULES_VERSION := "v1.0"
-const SAVE_PATH := "user://conquest_v1.json"
+const SAVE_PATH := "user://conquest_royal_v2.json"
+const WEB_SAVE_KEY := "conquest_royal_v2"
+const LEGACY_SAVE_PATH := "user://conquest_v1.json"
+const CourtScript = preload("res://scripts/conquest/conquest_lessons.gd")
+const MERIT_RANKS := ["公士", "上造", "簪袅", "不更"]
+const EXPRESS_GRAIN_COST := 6
+const EXPRESS_GRAIN_TICKS := 24
 
 ## Sub-modules
 var economy: CampEconomy
@@ -55,6 +61,8 @@ var production_presets: Dictionary = {}
 var port_office := ""
 var detachments: Dictionary = {}
 var detachment_receipts: Dictionary = {}
+var royal_orders: Dictionary = {}
+var merit_roll: Dictionary = {}
 
 const ROUTINES := {
 	"patrol": {"name": "粮道巡护", "cost": {"food": 20, "supplies": 5},
@@ -68,7 +76,8 @@ var _prebattle_was_paused := false
 
 const CAMP_COMMANDS := ["manual_collect", "collect_from", "build", "upgrade", "cancel_construction",
 	"assign_workers", "start_production", "cancel_production", "base_gather", "emergency",
-	"train", "refit", "restore_readiness", "basic_drill", "cancel_barracks", "research", "production_policy", "fill_order", "toggle_auto_collect", "toggle_auto_produce"]
+	"train", "refit", "restore_readiness", "basic_drill", "cancel_barracks", "research", "production_policy", "fill_order", "toggle_auto_collect", "toggle_auto_produce",
+	"issue_grain_warrant", "ratify_policy"]
 
 ## Open slots (expand as campaign progresses)
 var _open_slots: Array = ["FL", "FC", "BC"]
@@ -132,6 +141,8 @@ func start_new_game() -> Dictionary:
 	port_office = ""
 	detachments.clear()
 	detachment_receipts.clear()
+	royal_orders.clear()
+	merit_roll.clear()
 	unification_seen = false
 	route_choice = ""
 	scheme_choice = ""
@@ -157,7 +168,8 @@ func command(cmd: String, payload: Dictionary = {}) -> Dictionary:
 			_revision += 1
 		if not id.is_empty():
 			_receipts[id] = result.duplicate(true)
-		if cmd in ["start_battle", "retreat", "acknowledge_result", "integrate", "finish_unification"]:
+		if cmd in ["start_battle", "retreat", "acknowledge_result", "integrate", "finish_unification",
+				"issue_grain_warrant", "ratify_policy", "invest_merit"]:
 			_auto_save()
 		_emit()
 	return result
@@ -192,6 +204,12 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"manual_collect", "collect_from":
 			return _cmd_collect(payload.get("facility_id", ""),
 			                    payload.get("shipment_id", ""))
+		"issue_grain_warrant":
+			return _issue_grain_warrant(str(payload.get("order", "")))
+		"ratify_policy":
+			return _ratify_policy(str(payload.get("node_id", "")), str(payload.get("order", "")))
+		"invest_merit":
+			return _invest_merit(str(payload.get("unit_id", "")))
 		"build":
 			return _cmd_build(payload.get("type", ""), payload.get("id", ""))
 		"assign_workers":
@@ -341,16 +359,64 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 
 ## ── Camp economy commands ──────────────────────────────────────────────────
 
-func _cmd_collect(fid: String, sid: String) -> Dictionary:
+func _cmd_collect(fid: String, sid: String, travel_ticks: int = 0) -> Dictionary:
 	var facility := economy.get_facility(fid)
 	var generated := sid.is_empty()
 	if generated:
 		sid = "manual_%d" % (_shipment_seq + 1)
 	var result := logistics.dispatch(fid, economy.resource_at(facility),
-		int(facility.get("local_buffer", 0)), economy, sid)
+		int(facility.get("local_buffer", 0)), economy, sid, false, travel_ticks)
 	if result.ok and generated:
 		_shipment_seq += 1
 	return result
+
+func _issue_grain_warrant(order: String) -> Dictionary:
+	if royal_orders.has("Q01") or economy.has_unlock("first_collect"):
+		return {"ok": false, "reason": "首道仓符已发"}
+	if order not in ["routine", "express"]:
+		return {"ok": false, "reason": "请定车程"}
+	var express := order == "express"
+	var cost := {"money": EXPRESS_GRAIN_COST} if express else {}
+	if not economy.can_spend(cost):
+		return {"ok": false, "reason": "公帑不足"}
+	var result := _cmd_collect("farm_0", "", EXPRESS_GRAIN_TICKS if express else 0)
+	if result.ok:
+		economy.pay(cost)
+		royal_orders["Q01"] = order
+	return result
+
+func _ratify_policy(id: String, order: String) -> Dictionary:
+	if id != CourtScript.next_lesson(map.first_wins) or not CourtScript.COURT.has(id) or royal_orders.has(id):
+		return {"ok": false, "reason": "此议已定或尚未提交"}
+	if order not in ["fund", "retain"]:
+		return {"ok": false, "reason": "请定廷议"}
+	if id == "Q03" and order == "fund" and not map.integrated.has("Q02"):
+		return {"ok": false, "reason": "须先接入韩地粮道"}
+	if order == "fund" and not economy.pay(CourtScript.COURT[id].cost):
+		return {"ok": false, "reason": "公帑不足"}
+	royal_orders[id] = order
+	return {"ok": true}
+
+func merit_offer(id: String) -> Dictionary:
+	var record: Dictionary = merit_roll.get(id, {})
+	var rank := int(record.get("rank", 0))
+	if int(record.get("pending", 0)) <= 0 or rank >= MERIT_RANKS.size() or not army.is_free(id):
+		return {}
+	return {"name": MERIT_RANKS[rank], "money": 4 + 2 * rank}
+
+func _invest_merit(id: String) -> Dictionary:
+	if phase not in ["camp", "result"]:
+		return {"ok": false, "reason": "请回廷议爵"}
+	var offer := merit_offer(id)
+	if offer.is_empty():
+		return {"ok": false, "reason": "此队暂无待叙军功"}
+	if not economy.pay({"money": offer.money}):
+		return {"ok": false, "reason": "公帑不足"}
+	merit_roll[id].rank += 1
+	merit_roll[id].pending -= 1
+	var unit := army.get_unit(id)
+	army.restore_free(id, mini(100, int(unit.readiness) + 12))
+	return {"ok": true, "rank": offer.name}
 
 func _cmd_build(ftype: String, fid: String) -> Dictionary:
 	if fid.is_empty():
@@ -892,6 +958,15 @@ func expedition_plan() -> Dictionary:
 		node.escort_hp = ceili(float(node.escort_hp) * (1.0 + float(scheme.value)))
 	for resource in scheme.get("cost", {}):
 		cost[resource] = int(cost.get(resource, 0)) + int(scheme.cost[resource])
+	if royal_orders.get(current_node) == "fund":
+		var hearing: Dictionary = CourtScript.COURT.get(current_node, {})
+		var offsets: Dictionary = hearing.get("offset", {})
+		for resource in offsets:
+			cost[resource] = maxi(0, int(cost.get(resource, 0)) - int(offsets[resource]))
+		if node.get("has_gate", false):
+			node.gate_hp = maxi(1, int(node.gate_hp) - int(hearing.get("gate_damage", 0)))
+		if node.get("has_escort_target", false):
+			node.escort_hp = int(node.escort_hp) + int(hearing.get("escort_bonus", 0))
 	return {"node": node, "cost": cost, "scheme": scheme}
 
 func _cmd_refit(id: String, type: String) -> Dictionary:
@@ -940,6 +1015,12 @@ func _finish_battle() -> void:
 	## Collect rewards on win
 	var rewards: Dictionary = {}
 	if is_win:
+		if not map.first_wins.has(node_id):
+			for loss in losses:
+				var id: String = loss.unit_id
+				var record: Dictionary = merit_roll.get(id, {"rank": 0, "pending": 0})
+				record.pending += 1
+				merit_roll[id] = record
 		rewards = map.record_win(node_id, economy, army)
 		## Update open slots
 		_open_slots = map.open_formation_slots()
@@ -1027,6 +1108,7 @@ func snapshot() -> Dictionary:
 		"battle_result": battle_result.duplicate(true),
 		"clock": {"tick": clock.tick, "speed": clock.speed, "paused": clock.paused},
 		"han_failures": han_failures.size(),
+		"royal_orders": royal_orders.duplicate(), "merit_roll": merit_roll.duplicate(true),
 		"auto_orders_enabled": auto_orders_enabled,
 		"research_queue": research_queue.duplicate(), "researched": researched.duplicate(),
 		"unification_seen": unification_seen, "route_choice": route_choice, "scheme_choice": scheme_choice,
@@ -1064,6 +1146,7 @@ func export_state() -> Dictionary:
 		"event_jobs": event_jobs.duplicate(true), "completed_events": completed_events.duplicate(),
 		"production_presets": production_presets.duplicate(true), "port_office": port_office,
 		"detachments": detachments.duplicate(true), "detachment_receipts": detachment_receipts.duplicate(),
+		"royal_orders": royal_orders.duplicate(), "merit_roll": merit_roll.duplicate(true),
 		"han_failures": han_failures.duplicate(), "train_job": train_job.duplicate(true),
 		"shipment_seq": _shipment_seq, "battle_seq": _battle_seq,
 		"prebattle_was_paused": _prebattle_was_paused,
@@ -1092,9 +1175,9 @@ func _save() -> Dictionary:
 	var text := JSON.stringify({"sha256": payload.sha256_text(), "payload": payload})
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(
-			"(()=>{try{localStorage.setItem('conquest_v1',%s)}catch(e){}})()" %
-			JSON.stringify(text), true)
-		if _read_save_text(false) != text:
+			"(()=>{try{localStorage.setItem('%s',%s)}catch(e){}})()" %
+			[WEB_SAVE_KEY, JSON.stringify(text)], true)
+		if _read_save_text(false, false) != text:
 			return {"ok": false, "reason": "浏览器存储不可写"}
 		return {"ok": true}
 
@@ -1152,19 +1235,27 @@ func _normalize_save(value: Variant) -> Variant:
 func has_saved_progress() -> bool:
 	return not _read_save_text(false).is_empty()
 
-func _read_save_text(use_backup: bool) -> String:
+func has_backup() -> bool:
+	return not OS.has_feature("web") and not _read_save_text(true).is_empty()
+
+func _read_save_text(use_backup: bool, include_legacy := true) -> String:
 	if OS.has_feature("web"):
+		var fallback := "||localStorage.getItem('conquest_v1')" if include_legacy else ""
 		var raw: Variant = JavaScriptBridge.eval(
-			"(()=>{try{return String(localStorage.getItem('conquest_v1')||'')}catch(e){return ''}})()", true)
+			"(()=>{try{return String(localStorage.getItem('%s')%s||'')}catch(e){return ''}})()" %
+			[WEB_SAVE_KEY, fallback], true)
 		return raw if raw is String else ""
-	var path := SAVE_PATH + ".bak" if use_backup else SAVE_PATH
+	var suffix := ".bak" if use_backup else ""
+	var path := SAVE_PATH + suffix
+	if include_legacy and not FileAccess.file_exists(path):
+		path = LEGACY_SAVE_PATH + suffix
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 func _load(use_backup: bool = false) -> Dictionary:
 	var text := _read_save_text(use_backup)
 	var parsed := _parse_save(text)
 	if not parsed.ok:
-		parsed["backup_available"] = not OS.has_feature("web") and FileAccess.file_exists(SAVE_PATH + ".bak")
+		parsed["backup_available"] = has_backup()
 		return parsed
 	_apply_save(parsed.state)
 	return {"ok": true, "backup": use_backup}
@@ -1193,6 +1284,8 @@ func _apply_save(data: Dictionary) -> void:
 	port_office = data.get("port_office", "")
 	detachments = data.get("detachments", {}).duplicate(true)
 	detachment_receipts = data.get("detachment_receipts", {}).duplicate()
+	royal_orders = data.get("royal_orders", {}).duplicate()
+	merit_roll = data.get("merit_roll", {}).duplicate(true)
 	unification_seen = bool(data.get("unification_seen", false))
 	route_choice = data.get("route_choice", "")
 	scheme_choice = data.get("scheme_choice", "")

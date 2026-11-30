@@ -99,8 +99,8 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False,
     )
     if windows_conquest:
         conquest_notice = (
-            '本包直接进入秦王政东出的征程。六国诸战逐步带你熟悉粮道、编队、军令和攻城，统一后自行选择远征路线。\n'
-            '点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续，F11 切换全屏。\n'
+            '本包直接进入秦王政东出的征程。入朝听奏、下诏、任将、议爵，统一后自行选择远征路线。\n'
+            '按住地图空白处拖动，滚轮缩放。点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续，F11 切换全屏。\n'
         )
         story_notice = ''
     (windows / 'Read-Me.txt').write_text(
@@ -130,7 +130,8 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False,
         info.update(rules_version=conquest['rules_version'], content_version=conquest['content_version'],
                     conquest_scene=CONQUEST_SCENE,
                     conquest_sources=['data/conquest/conquest_data.json', 'data/conquest/tech_data.json',
-                                      'data/conquest/events_data.json', 'scripts/conquest/conquest_core.gd'])
+                                      'data/conquest/events_data.json', 'scripts/conquest/conquest_core.gd',
+                                      'scripts/conquest/conquest_lessons.gd', 'scripts/conquest/conquest_realm.gd'])
     web_info = {**info, 'entry_scene': CONQUEST_SCENE} if web_conquest else info
     windows_info = {**info, 'entry_scene': CONQUEST_SCENE} if windows_conquest else info
     (web / 'build.json').write_text(json.dumps(web_info, ensure_ascii=False, indent=2) + '\n')

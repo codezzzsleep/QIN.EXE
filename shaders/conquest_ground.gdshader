@@ -4,14 +4,25 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool road = false;
 uniform bool fine_detail = true;
+uniform bool blend_frontier = false;
 uniform vec4 region_tint : source_color = vec4(1.0);
 varying vec2 world_xz;
+varying vec2 local_xz;
 
 void vertex() {
 	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	local_xz = VERTEX.xz;
 }
 
 void fragment() {
+	if (blend_frontier && !road) {
+		float edge = min(min(local_xz.x + 32.0, 32.0 - local_xz.x),
+			min(local_xz.y + 24.0, 20.0 - local_xz.y));
+		float hash = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (hash > smoothstep(0.0, 10.0, edge)) {
+			discard;
+		}
+	}
 	vec3 large_grain = texture(grain, world_xz * 0.115).rgb;
 	vec3 small_grain = large_grain;
 	if (fine_detail) {

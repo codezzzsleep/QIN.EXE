@@ -1,5 +1,19 @@
 extends RefCounted
 
+const COURT := {
+	"Q02": {"official": "军司马", "report": "前哨已通。新郑尚有坚阵，请官作提前交一批军械。", "edict": "令官作赶制", "cost": {"money": 6}, "offset": {"supplies": 4}},
+	"Q03": {"official": "掌仓吏", "report": "新取韩地，官仓和驿路尚未贯通。先定韩地如何接入，再议北行。", "edict": "命韩地预置军粮", "cost": {"money": 8}, "offset": {"food": 8}},
+	"Q04": {"official": "驿吏", "report": "斥候回报，赵弩据高。先备中途接粮点，前军便可轻装。", "edict": "命驿传先置军粮", "cost": {"material": 5}, "offset": {"food": 9}},
+	"Q05": {"official": "军司马", "report": "燕军东撤。渡口的守备险，请以金购舟，为追师留出携粮的余地。", "edict": "拨钱征舟", "cost": {"money": 9}, "offset": {"food": 10}},
+	"Q06": {"official": "工官", "report": "大梁有城门。官作可先运攻具上前线，司马仍须编入攻城队。", "edict": "命工官备攻具", "cost": {"material": 8}, "gate_damage": 180},
+	"Q07": {"official": "工官", "report": "大梁外营已破，城门仍在。可拨材修护攻具，也可沿旧策出征。", "edict": "准修攻具", "cost": {"material": 10}, "gate_damage": 240},
+	"Q08": {"official": "行军司马", "report": "楚境有近林与远岭两路。你可命关市先聚粟，再按兵种选进路。", "edict": "命关市平籴", "cost": {"money": 12}, "offset": {"food": 11}},
+	"Q09": {"official": "掌仓吏", "report": "车队将过两翼。工官可补强车轴和围栏，军中仍须护送。", "edict": "准官作加固车队", "cost": {"material": 8}, "escort_bonus": 160},
+	"Q10": {"official": "军司马", "report": "楚都守军众多。可拨钱为诸军备足器械，也可节省公帑整备后再发。", "edict": "拨钱备决战军械", "cost": {"money": 14}, "offset": {"supplies": 8}},
+	"Q11": {"official": "李斯", "report": "辽东路远，途中可设转输。王可用公帑先定支给，也可在战前议军需策。", "edict": "沿途置粮", "cost": {"money": 15}, "offset": {"food": 15}},
+	"Q12": {"official": "李斯", "report": "齐境本以接受归附为重。可命地方先备交接，秦军只清拦路守兵。", "edict": "命使者议交接", "cost": {"money": 10}, "offset": {"food": 8}}
+}
+
 const LESSONS := {
 	"Q01": {
 		"skill": "调粮与布阵",

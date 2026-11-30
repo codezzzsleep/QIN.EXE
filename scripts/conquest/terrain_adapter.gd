@@ -8,6 +8,7 @@ const GRAIN = preload("res://assets/conquest/ground_grain.webp")
 const GROUND_SHADER = preload("res://shaders/conquest_ground.gdshader")
 const WATER_SHADER = preload("res://shaders/conquest_water.gdshader")
 const HOME_CAMERA := Vector3(7.2, 20.5, 25.0)
+const COURT := Vector3(0.10, 0.12, 9.68)
 const ANCHORS := {
 	"farm": Vector2(-5.9, 1.50), "warehouse": Vector2(5.45, 1.55),
 	"lumber": Vector2(-8.6, -2.75), "barracks": Vector2(0.3, -2.05),
@@ -35,13 +36,38 @@ var _ground_material: ShaderMaterial
 var _victory_view := false
 var _captured_outpost: MeshInstance3D
 var _hostile_standards: Array[MeshInstance3D] = []
+var ruler: Node3D
+var _farmers: Array[Node3D] = []
+var _ambient_time := 0.0
+var _warehouse_view: Node3D
+var _warehouse_roof: Node3D
+var _stock_display: Dictionary = {}
+var _store_models := {}
+var _court_bow := 0.0
+var _court_officials: Array[Node3D] = []
 
-func build_conquest(camp: bool) -> void:
+func build_conquest(camp: bool, own_camera := true) -> void:
 	camp_view = camp
+	if own_camera:
+		_build_camera()
+	_ground_material = ShaderMaterial.new()
+	_ground_material.shader = GROUND_SHADER
+	_ground_material.set_shader_parameter("grain", GRAIN)
+	_ground_material.set_shader_parameter("blend_frontier", not own_camera)
+	_road_material = _ground_material.duplicate()
+	_road_material.set_shader_parameter("road", true)
+	_landscape()
+	if camp:
+		_camp_landmarks()
+	else:
+		_battle_landmarks()
+	flush_static()
+
+func _build_camera() -> void:
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#506f60") if camp else Color("#73634d")
+	environment.background_color = Color("#506f60") if camp_view else Color("#73634d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#eaf2f1")
 	environment.ambient_light_energy = 0.67
@@ -54,22 +80,11 @@ func build_conquest(camp: bool) -> void:
 	add_child(sun)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = CAMP_ZOOM if camp else BATTLE_ZOOM
+	camera.size = CAMP_ZOOM if camp_view else BATTLE_ZOOM
 	camera.far = 85.0
 	add_child(camera)
 	set_view(Vector3.ZERO)
 	camera.current = true
-	_ground_material = ShaderMaterial.new()
-	_ground_material.shader = GROUND_SHADER
-	_ground_material.set_shader_parameter("grain", GRAIN)
-	_road_material = _ground_material.duplicate()
-	_road_material.set_shader_parameter("road", true)
-	_landscape()
-	if camp:
-		_camp_landmarks()
-	else:
-		_battle_landmarks()
-	flush_static()
 
 func set_view(pan: Vector3) -> void:
 	var focus := Vector3(-0.55, 0.0, 1.15) if camp_view else Vector3(0, 0, 0.45)
@@ -83,8 +98,9 @@ func set_view(pan: Vector3) -> void:
 func show_victory(won: bool, pan: Vector3) -> void:
 	if _victory_view != won:
 		_victory_view = won
-		camera.size = 13.1 if won else BATTLE_ZOOM
-		set_view(pan)
+		if is_instance_valid(camera):
+			camera.size = 13.1 if won else BATTLE_ZOOM
+			set_view(pan)
 	if is_instance_valid(_standard):
 		_standard.visible = won
 	if is_instance_valid(_fortification):
@@ -100,6 +116,9 @@ func show_victory(won: bool, pan: Vector3) -> void:
 		_captured_outpost.visible = won
 
 func _river_center(x: float) -> float:
+	return royal_river(x)
+
+static func royal_river(x: float) -> float:
 	return -7.6 + 1.64 * sin(x * 0.15 + 0.37) + x * 0.061
 
 func height_at(x: float, z: float) -> float:
@@ -178,6 +197,8 @@ func _camp_landmarks() -> void:
 	for id in ["farm", "warehouse", "barracks", "lumber", "workshop"]:
 		var at := plot_point(id)
 		_draw_road([at + Vector3(0, 0, 0.77), Vector3(at.x, 0, _road_z(at.x) + 0.04)], 0.61)
+	_draw_road([COURT + Vector3(0, 0, 2.67), COURT + Vector3(3.9, 0, 1.67),
+		Vector3(4.0, 0, _road_z(4.0))], 0.47)
 	var bridge_x := 9.55
 	var crossing := _river_center(bridge_x)
 	_draw_road([Vector3(bridge_x, 0, crossing + 3.27), Vector3(bridge_x + 0.9, 0, _road_z(bridge_x))], 0.84)
@@ -236,6 +257,15 @@ func _camp_landmarks() -> void:
 	add_child(_site)
 	_art_object(_site, "site", Vector3.ZERO)
 	add_contact(_site, Vector3.ZERO, Vector2(1.72, 1.12))
+	_art_object(self, "court", COURT)
+	ruler = _art_object(self, "king", COURT + Vector3(0.0, 0.77, -1.27), 1.16)
+	for index in range(2):
+		var side := -1 if index == 0 else 1
+		var official := _art_object(self, "clerk" if index == 0 else "marshal",
+			COURT + Vector3(side * 1.16, 0.45, 0.98), 0.92)
+		official.rotation.y = PI - side * 0.34
+		_court_officials.append(official)
+	_art_object(self, "qin_standard", COURT + Vector3(3.13, 0.45, -0.58), 0.72)
 
 func _scatter(x: float, z: float, scale_value: float, yaw: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value),
@@ -334,8 +364,60 @@ func _draw_road(points: Array[Vector3], half_width: float) -> void:
 	road.material_override = _road_material
 	add_child(road)
 
-func _process(_delta: float) -> void:
-	pass
+func _process(delta: float) -> void:
+	if not camp_view or not visible:
+		return
+	_ambient_time += delta
+	_court_bow = maxf(0.0, _court_bow - delta)
+	for index in range(_farmers.size() - 1, -1, -1):
+		var hand: Node3D = _farmers[index]
+		if not is_instance_valid(hand):
+			_farmers.remove_at(index)
+			continue
+		var beat := _ambient_time * 2.45 + index * 1.9
+		var base: Vector3 = hand.get_meta("plot_start")
+		hand.position = base + Vector3(sin(beat * 0.15) * 0.42, 0, sin(beat * 0.23) * 0.21)
+		hand.rotation.x = -0.20 - 0.21 * sin(beat)
+		hand.rotation.z = sin(beat) * 0.095
+	for index in range(_court_officials.size()):
+		var official := _court_officials[index]
+		official.rotation.x = sin(_ambient_time * 1.05 + index) * 0.035 + sin(_court_bow * PI) * 0.32
+
+func acknowledge_order() -> void:
+	_court_bow = 1.0
+
+func show_stores(open: bool, inventory: Dictionary, capacity: Dictionary) -> void:
+	if not is_instance_valid(_warehouse_view):
+		return
+	_warehouse_view.visible = open
+	_warehouse_roof.visible = not open
+	if not open:
+		return
+	for resource in _store_models:
+		var goods: Array = _store_models[resource]
+		var amount := int(inventory.get(resource, 0))
+		var cap := int(capacity.get(resource, 100))
+		var visible_lots := clampi(ceili(float(amount) * goods.size() / float(maxi(cap, 1))), 0, goods.size())
+		for index in range(goods.size()):
+			goods[index].visible = index < visible_lots
+
+func _add_stores(scene: Node3D, scale_value: float) -> void:
+	_warehouse_view = Node3D.new()
+	scene.add_child(_warehouse_view)
+	_warehouse_view.scale = Vector3.ONE * scale_value
+	_art_object(_warehouse_view, "warehouse_open", Vector3.ZERO)
+	_store_models.clear()
+	var kinds := {"food": "grain_lot", "material": "timber_lot", "money": "coin_lot", "supplies": "arms_lot"}
+	var positions := {"food": Vector2(-1.42, -0.74), "material": Vector2(0.66, -0.80),
+		"money": Vector2(-1.42, 0.82), "supplies": Vector2(0.66, 0.82)}
+	for resource in kinds:
+		var point: Vector2 = positions[resource]
+		var goods: Array[Node3D] = []
+		for index in range(4):
+			var at := Vector3(point.x + (index % 2) * 0.71, 0.31, point.y + (index / 2) * 0.46)
+			goods.append(_art_object(_warehouse_view, kinds[resource], at, 0.89))
+		_store_models[resource] = goods
+	_warehouse_view.hide()
 
 func plot_point(type: String) -> Vector3:
 	var point: Vector2 = ANCHORS.get(type, Vector2(-2.6, -2.3))
@@ -400,7 +482,10 @@ func _sync_building(id: String, type: String, level: int) -> void:
 	_finish_levels[id] = level
 	var scale_value := 1.0 + 0.14 * (level - 1)
 	if type in BUILDING_MODELS:
-		_art_object(scene, type, Vector3.ZERO, scale_value)
+		var building := _art_object(scene, type, Vector3.ZERO, scale_value)
+		if type == "warehouse":
+			_warehouse_roof = building
+			_add_stores(scene, scale_value)
 	else:
 		var model: String = {"lumber": "tree", "shipyard": "ship", "basic_material": "stone"}.get(type, "tent")
 		add_mesh(scene, model, Vector3.ZERO, scale_value)
@@ -411,9 +496,12 @@ func _sync_building(id: String, type: String, level: int) -> void:
 			var offset := Vector3(-0.84 + index * 0.40, 0.0, 1.15)
 			add_mesh(scene, "crate", offset, 0.59).rotation.y = index * 0.27
 	if type == "farm":
-		_art_object(scene, "farmhand", Vector3(0.12, 0.20, 0.82), 0.78).rotation.y = -0.74
-	if type == "warehouse":
-		_art_object(scene, "farmhand", Vector3(-1.46, 0.14, 1.67), 0.72).rotation.y = 0.53
+		for index in range(2):
+			var at := Vector3(-0.64 + index * 1.70, 0.22, 0.86 - index * 0.62)
+			var hand := _art_object(scene, "farmhand", at, 0.84)
+			hand.rotation.y = -0.74 + index * 1.5
+			hand.set_meta("plot_start", at)
+			_farmers.append(hand)
 	if level >= 2:
 		_art_object(scene, "stores", Vector3(1.43 * scale_value, 0, 1.25), 0.69 + level * 0.10)
 	if level >= 3:
