@@ -478,8 +478,11 @@ func show_optional() -> void:
 func show_ending() -> void:
  mode="ending";clear_shell();var ending: Dictionary=view["ending"];header("你亲自建立的天下 / 最终史评",ending["title"])
  attach_world();board.show_empire((core as TransformationCampaign).world_record(),7)
- paragraph(ending["subtitle"]+"\n\n"+ending["body"],Vector2(984,186),Vector2(420,355),24)
- paragraph("军令已经留下实际设施、约定与权限。\n史评记录真实支出、民心与名臣经历，也保留失利。",Vector2(33,679),Vector2(1350,62),22,JADE)
+ panel_at(shell,Vector2(1028,166),Vector2(384,508),Color("#132227"))
+ var scroll:=ScrollContainer.new();scroll.position=Vector2(1046,188);scroll.size=Vector2(346,448);scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;shell.add_child(scroll)
+ var body: String=(ending["subtitle"]+"\n\n"+ending["body"]).replace("。","\u2060。").replace("，","\u2060，")
+ var summary:=text_at(scroll,body,Vector2.ZERO,Vector2(321,0),22);summary.custom_minimum_size.x=321
+ paragraph("展开青史，查看这局的实际支出、失败与人物经历。",Vector2(33,694),Vector2(1350,34),20,JADE)
  button(shell,"ending_records","展开这局的青史与人物列传",Vector2(33,748),Vector2(913,48),show_final_records,true)
  button(shell,"ending_home","回到御座",Vector2(964,748),Vector2(440,48),show_title)
  var signature: String="ending:"+str(ending["code"])
