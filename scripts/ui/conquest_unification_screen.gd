@@ -75,4 +75,4 @@ func _draw() -> void:
 	var origin := Vector2(size.x * 0.71, size.y * 0.57)
 	draw_line(origin, Vector2(size.x * 0.91, size.y * 0.47), Color("#80b8aa"), 2.0, true)
 	draw_line(origin, Vector2(size.x * 0.89, size.y * 0.73), Color("#80b8aa"), 2.0, true)
-	draw_string(font, origin + Vector2(25, 35), "世界航路", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#a5d2bc"))
+	draw_string(font, origin + Vector2(24, -37), "世界航路", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#a5d2bc"))

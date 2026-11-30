@@ -1,0 +1,14 @@
+{
+  "S01": {"id": "S01", "name": "韩地粮路", "after": "Q02", "cost": {"food": 40}, "ticks": 0, "description": "首次接入韩地少付10钱"},
+  "S02": {"id": "S02", "name": "山口斥候", "after": "Q02", "cost": {"money": 10}, "ticks": 0, "description": "提前掌握山口局势"},
+  "S03": {"id": "S03", "name": "燕道修复", "after": "Q05", "cost": {"material": 15}, "ticks": 100, "description": "大梁外营出征粮费减15%"},
+  "S04": {"id": "S04", "name": "大梁工程准备", "after": "Q06", "cost": {"material": 20, "supplies": 10}, "ticks": 200, "description": "大梁城门耐久减25%"},
+  "S05": {"id": "S05", "name": "保卫楚地补给", "after": "Q08", "cost": {"food": 30, "material": 10}, "ticks": 0, "description": "加强楚地车队耐久20%"},
+  "S06": {"id": "S06", "name": "帝国调配案", "after": "Q12", "cost": {}, "ticks": 0, "description": "保存当前配额预案并得20钱"},
+  "S07": {"id": "S07", "name": "连弩试射", "after": "W103", "cost": {}, "ticks": 200, "description": "试制完成，开放弩队连射", "required_research": "M5", "unlock_on_finish": "M5"},
+  "S08": {"id": "S08", "name": "大河运输方案", "after": "W201", "cost": {"material": 20}, "ticks": 0, "description": "河城重镇无渡口地形罚项"},
+  "S09": {"id": "S09", "name": "河海中继运输", "after": "W303", "cost": {"food": 20, "supplies": 10}, "ticks": 40, "description": "地中海第一战出征粮费减15%"},
+  "S10": {"id": "S10", "name": "雷炮试射", "after": "W403", "cost": {}, "ticks": 200, "description": "试制完成，开放攻城队雷炮", "required_research": "M6", "unlock_on_finish": "M6"},
+  "S11": {"id": "S11", "name": "季风航季", "after": "W501", "cost": {"money": 10}, "ticks": 0, "description": "海峡据点移除一项航路罚项"},
+  "S12": {"id": "S12", "name": "远洋试航", "after": "W503", "cost": {}, "ticks": 400, "description": "完成后开启 W6 跨洋新洲", "required_research": "L6", "unlock_on_finish": "L6", "required_facilities": ["shipyard", "overseas_warehouse"]}
+}

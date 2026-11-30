@@ -44,6 +44,8 @@ func place_unit(unit_id: String, slot: String, open_slots: Array) -> Dictionary:
 	var u := get_unit(unit_id)
 	if u.is_empty():
 		return {"ok": false, "reason": "部队不存在"}
+	if not is_free(unit_id):
+		return {"ok": false, "reason": "部队正在副军任职"}
 	if int(u.get("readiness", 0)) < 60:
 		return {"ok": false, "reason": "整备度不足60，无法出征"}
 	## If slot already occupied, swap
@@ -79,7 +81,7 @@ func can_deploy(min_units: int) -> Dictionary:
 	if ready.size() < min_units:
 		return {"ok": false, "reason": "编队部队不足%d支" % min_units}
 	for u in ready:
-		if int(u.get("readiness", 0)) < 60:
+		if not is_free(u.id) or int(u.get("readiness", 0)) < 60:
 			return {"ok": false, "reason": "部队整备度不足60"}
 	return {"ok": true}
 
@@ -123,6 +125,24 @@ func refit_unit(id: String, type: String) -> void:
 	var unit := get_unit(id)
 	if not unit.is_empty():
 		unit.type = type
+		unit.erase("module")
+
+func is_free(id: String) -> bool:
+	var unit := get_unit(id)
+	return not unit.is_empty() and not unit.has("detachment")
+
+func lock_detachment(ids: Array, task: String) -> void:
+	for id in ids:
+		get_unit(id)["detachment"] = task
+
+func release_detachment(ids: Array) -> void:
+	for id in ids:
+		var unit := get_unit(id)
+		unit.erase("detachment")
+		unit.readiness = maxi(20, int(unit.readiness) - 10)
+
+func equip_module(id: String, module: String) -> void:
+	get_unit(id)["module"] = module
 
 ## ── Readiness recovery ─────────────────────────────────────────────────────
 
@@ -170,13 +190,13 @@ func restore_readiness(uid: String, economy: CampEconomy,
 ## ── Hero/Advisor ───────────────────────────────────────────────────────────
 
 func assign_hero(hero_id: String, unlocks: Dictionary) -> Dictionary:
-	if not hero_id.is_empty() and not unlocks.has(hero_id):
+	if not hero_id.is_empty() and not unlocks.has(_hero_defs.get(hero_id, {}).get("unlock", "")):
 		return {"ok": false, "reason": "武将尚未开放"}
 	hero_slot = hero_id
 	return {"ok": true}
 
 func assign_advisor(advisor_id: String, unlocks: Dictionary) -> Dictionary:
-	if not advisor_id.is_empty() and not unlocks.has(advisor_id):
+	if not advisor_id.is_empty() and not unlocks.has(_advisor_defs.get(advisor_id, {}).get("unlock", "")):
 		return {"ok": false, "reason": "谋士尚未开放"}
 	advisor_slot = advisor_id
 	return {"ok": true}

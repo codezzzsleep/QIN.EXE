@@ -36,7 +36,7 @@ func dispatch(id: String, resource: String, amount: int, economy: CampEconomy,
 	var send := mini(planned, economy.dispatch_space(resource))
 	if send <= 0:
 		return {"ok": false, "reason": "仓库已满，无法入仓"}
-	if not shipments.is_empty():
+	if shipments.any(func(shipment): return not shipment.get("regional", false)):
 		return {"ok": false, "reason": "运输队将在卸货后空闲"}
 	var shipment := {"id": shipment_id, "facility_id": id, "resource": resource,
 		"amount": send, "ticks_left": _round_trip_ticks, "total_ticks": _round_trip_ticks,
@@ -48,6 +48,22 @@ func dispatch(id: String, resource: String, amount: int, economy: CampEconomy,
 	_last_source = id
 	return {"ok": true, "shipment": shipment.duplicate()}
 
+func regional_dispatch(region_id: String, region: Dictionary, economy: CampEconomy, tick_num: int) -> void:
+	var resource: String = region.resource
+	if int(region.get("buffer", 0)) <= 0 or resource == "money":
+		return
+	if shipments.any(func(shipment): return shipment.get("regional", false)):
+		return
+	var amount := mini(int(region.buffer), economy.dispatch_space(resource))
+	if amount <= 0:
+		return
+	var id := "region_%s_%d" % [region_id, tick_num]
+	var shipment := {"id": id, "facility_id": "region_" + region_id, "resource": resource,
+		"amount": amount, "ticks_left": 100, "total_ticks": 100, "automatic": true, "regional": true}
+	region.buffer -= amount
+	economy.incoming[resource] += amount
+	shipments.append(shipment)
+
 func tick(economy: CampEconomy) -> Array:
 	last_arrivals = []
 	var underway: Array = []
@@ -58,7 +74,9 @@ func tick(economy: CampEconomy) -> Array:
 			continue
 		economy.incoming[shipment.resource] -= int(shipment.amount)
 		economy.add({shipment.resource: shipment.amount}, shipment.id)
-		if shipment.automatic:
+		if shipment.get("regional", false):
+			pass
+		elif shipment.automatic:
 			auto_arrivals += 1
 		else:
 			manual_arrivals += 1
@@ -67,7 +85,7 @@ func tick(economy: CampEconomy) -> Array:
 	return last_arrivals
 
 func auto_tick(economy: CampEconomy, tick_num: int) -> void:
-	if not auto_collect or not shipments.is_empty():
+	if not auto_collect or shipments.any(func(shipment): return not shipment.get("regional", false)):
 		return
 	var sites := economy.facilities
 	var last_index := sites.find_custom(func(facility): return facility.id == _last_source)

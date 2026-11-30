@@ -37,6 +37,8 @@ var gate_hp: int = 0
 var gate_max_hp: int = 0
 var escort: Dictionary = {}
 var escort_raids: Dictionary = {}
+var reinforcements: Array = []
+var _unit_definitions: Dictionary = {}
 
 var hero_modifiers: Dictionary = {}
 var advisor_scheme: Dictionary = {}
@@ -63,6 +65,9 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 	command_seq = 0
 	hero_modifiers = hero_def
 	advisor_scheme = advisor_scheme_def
+	_unit_definitions = unit_defs
+	reinforcements = node_def.get("reinforcements", []).duplicate(true)
+	reinforcements.sort_custom(func(a, b): return a.arrival_tick < b.arrival_tick if a.arrival_tick != b.arrival_tick else a.slot < b.slot)
 
 	## Build attacker list from formation
 	attacker = []
@@ -88,7 +93,7 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 			"attack": float(def.get("attack", 30)) * float(hero_modifiers.get("unit_multiplier", 1.0)),
 			"attack_ticks": int(def.get("attack_ticks", 20)),
 			"armor": armor,
-			"cooldown": 0,
+			"cooldown": 0, "module": str(u.get("module", "")),
 			"ready_at": ceili(_approach_ticks(u.type, s) / (1.0 + float(hero_modifiers.get("cavalry_speed_bonus", 0.0)))) if u.type == "cavalry" else _approach_ticks(u.type, s),
 			"type_bonus": def.get("type_bonus", {}),
 			"special": def.get("special", ""),
@@ -100,23 +105,7 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 	## Build defender list from node definition
 	defender = []
 	for enemy_def in node_def.get("enemy", []):
-		defender.append({
-			"id": "e_" + enemy_def.get("slot", "?"),
-			"slot": enemy_def.get("slot", "FL"),
-			"type": enemy_def.get("type", "infantry"),
-			"hp": int(enemy_def.get("hp", 300)),
-			"max_hp": int(enemy_def.get("hp", 300)),
-			"attack": int(enemy_def.get("attack", 20)),
-			"attack_ticks": int(enemy_def.get("attack_ticks", 20)),
-			"armor": int(enemy_def.get("armor", 10)),
-			"cooldown": 0,
-			"ready_at": _approach_ticks(enemy_def.get("type", "infantry"), enemy_def.slot),
-			"type_bonus": unit_defs.get(enemy_def.get("type"), {}).get("type_bonus", {}),
-			"special": unit_defs.get(enemy_def.get("type"), {}).get("special", ""),
-			"gate_bonus": 1.0,
-			"vs_normal": 1.0,
-			"side": "defender"
-		})
+		_add_defender(enemy_def)
 	if advisor_scheme.get("effect") == "enemy_armor_debuff" and not defender.is_empty():
 		defender[0]["armor_debuff"] = int(advisor_scheme.get("value", -10))
 
@@ -130,6 +119,17 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 		var hp := int(node_def.get("escort_hp", 800))
 		escort = {"id": "escort", "hp": hp, "max_hp": hp, "type": "escort",
 			"side": "attacker", "slot": "escort", "armor": 0, "arrived": false, "progress": 0}
+
+func _add_defender(definition: Dictionary) -> void:
+	var type: String = definition.type
+	var def: Dictionary = _unit_definitions.get(type, {})
+	defender.append({"id": "e_" + str(definition.slot), "slot": definition.slot, "type": type,
+		"hp": int(definition.hp), "max_hp": int(definition.hp),
+		"attack": int(definition.attack), "attack_ticks": int(definition.attack_ticks),
+		"armor": int(definition.armor), "cooldown": 0, "side": "defender",
+		"ready_at": tick + _approach_ticks(type, definition.slot),
+		"type_bonus": def.get("type_bonus", {}), "gate_bonus": float(def.get("gate_bonus", 0.5)),
+		"vs_normal": float(def.get("vs_normal", 1.0)), "module": ""})
 
 func _approach_ticks(type: String, slot: String) -> int:
 	var front_time: int = {"archer": 0, "cavalry": 12, "infantry": 20, "siege": 25}.get(type, 20)
@@ -177,6 +177,10 @@ func advance_tick() -> Array:
 		return []
 	tick += 1
 	var events: Array = []
+	while not reinforcements.is_empty() and int(reinforcements[0].arrival_tick) <= tick:
+		var wave: Dictionary = reinforcements.pop_front()
+		_add_defender(wave)
+		events.append({"type": "reinforce", "id": defender[-1].id})
 
 	## 1. Tick orders
 	_tick_orders(events)
@@ -192,31 +196,43 @@ func advance_tick() -> Array:
 	var attacks: Array = []
 	for u in attacker:
 		if u.hp <= 0 or tick < int(u.get("ready_at", 0)): continue
-		u.cooldown += 1
-		if u.cooldown >= u.attack_ticks:
-			u.cooldown = 0
+		if _ready_to_fire(u):
 			var tgt := _pick_target(u, defender, attacker)
 			if not tgt.is_empty():
 				attacks.append({"attacker": u, "target": tgt})
 
 	for u in defender:
 		if u.hp <= 0 or tick < int(u.get("ready_at", 0)): continue
-		u.cooldown += 1
-		if u.cooldown >= u.attack_ticks:
-			u.cooldown = 0
+		if _ready_to_fire(u):
 			var tgt := _pick_target(u, attacker, defender)
 			if not tgt.is_empty():
 				attacks.append({"attacker": u, "target": tgt})
 
-	## 4. Apply all damage simultaneously
-	for a in attacks:
-		var dmg := _calc_damage(a.attacker, a.target)
-		if a.target.id == "gate":
-			gate_hp = maxi(0, gate_hp - dmg)
+	## Commit damage only after all attacks and splash targets have been chosen.
+	var damage_events: Array = []
+	for swing in attacks:
+		var strike: Dictionary = swing.attacker
+		var target: Dictionary = swing.target
+		var scale := 0.8 if strike.get("module") == "M5" else 1.0
+		damage_events.append({"attacker": strike, "target": target, "damage": _calc_damage(strike, target, scale)})
+		if strike.get("module") == "M6":
+			for neighbour in defender:
+				if neighbour.hp <= 0 or neighbour.id == target.id:
+					continue
+				var adjacent: bool = neighbour.slot == "FC" if target.id == "gate" else (
+					neighbour.slot.left(1) == target.slot.left(1) and
+					absi(COLS[neighbour.slot.right(1)] - COLS[target.slot.right(1)]) == 1)
+				if adjacent:
+					damage_events.append({"attacker": strike, "target": neighbour,
+						"damage": _calc_damage(strike, neighbour, 0.35)})
+	for swing in damage_events:
+		var damage := int(swing.damage)
+		if swing.target.id == "gate":
+			gate_hp = maxi(0, gate_hp - damage)
 		else:
-			a.target.hp = maxi(0, int(a.target.hp) - dmg)
-		events.append({"type": "attack", "from": a.attacker.id,
-		               "to": a.target.id, "damage": dmg})
+			swing.target.hp = maxi(0, int(swing.target.hp) - damage)
+		events.append({"type": "attack", "from": swing.attacker.id,
+			"to": swing.target.id, "damage": damage})
 
 	if not escort.is_empty() and not escort.arrived and int(escort.hp) > 0:
 		escort.progress = mini(400, tick)
@@ -234,7 +250,7 @@ func advance_tick() -> Array:
 		status = "lost"
 		result_reason = "全军覆没" if not atk_alive else "补给车队被截断"
 		events.append({"type": "result", "status": "lost", "reason": result_reason})
-	elif not def_alive and gate_ok and escort_ok:
+	elif not def_alive and gate_ok and escort_ok and reinforcements.is_empty():
 		status = "won"
 		events.append({"type": "result", "status": "won"})
 	elif tick >= MAX_TICKS:
@@ -243,6 +259,24 @@ func advance_tick() -> Array:
 		events.append({"type": "result", "status": "lost", "reason": result_reason})
 
 	return events
+
+func _ready_to_fire(unit: Dictionary) -> bool:
+	unit.cooldown += 1
+	if unit.get("module") != "M5":
+		if int(unit.cooldown) < int(unit.attack_ticks):
+			return false
+		unit.cooldown = 0
+		return true
+	if int(unit.get("burst_left", 0)) > 0 and tick >= int(unit.burst_due):
+		unit.burst_left -= 1
+		unit.burst_due += 2
+		return true
+	if int(unit.cooldown) < 60:
+		return false
+	unit.cooldown = 0
+	unit.burst_left = 2
+	unit.burst_due = tick + 2
+	return true
 
 ## ── Targeting ──────────────────────────────────────────────────────────────
 
@@ -303,8 +337,8 @@ func _sort_targets(alive: Array, col: String, _is_front: bool) -> Array:
 
 ## ── Damage ─────────────────────────────────────────────────────────────────
 
-func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
-	var base := float(attacker_u.attack)
+func _calc_damage(attacker_u: Dictionary, target: Dictionary, scale: float = 1.0) -> int:
+	var base := float(attacker_u.attack) * scale
 	if attacker_u.side == "attacker" and order_q.get("target_id", "") == target.id:
 		if attacker_u.type == "cavalry":
 			base *= 1.0 + float(hero_modifiers.get("focus_cavalry_bonus", 0.0))
@@ -414,7 +448,7 @@ func snapshot() -> Dictionary:
 		"attacker": attacker.map(func(u): return u.duplicate()),
 		"defender": defender.map(func(u): return u.duplicate()),
 		"has_gate": has_gate,
-		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp, "escort": escort.duplicate()
+		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp, "escort": escort.duplicate(), "reinforcements_left": reinforcements.size()
 	}
 
 ## ── Persistence ────────────────────────────────────────────────────────────
@@ -453,5 +487,7 @@ func restore_save(d: Dictionary) -> void:
 	terrain = d.get("terrain", []).duplicate(true)
 	escort = d.get("escort", {}).duplicate()
 	escort_raids = d.get("escort_raids", {}).duplicate()
+	reinforcements = d.get("reinforcements", []).duplicate(true)
+	_unit_definitions = d.get("unit_defs", {}).duplicate(true)
 	hero_modifiers = d.get("hero_modifiers", {}).duplicate()
 	command_seq = int(d.get("command_seq", 0))

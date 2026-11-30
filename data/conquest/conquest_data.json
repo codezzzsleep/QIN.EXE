@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rules_version": "v1.0",
-  "content_version": "six-nations-v1",
+  "content_version": "world-v1",
   "initial_state": {
     "food": 120, "material": 90, "money": 60, "supplies": 30,
     "worker_total": 6,
@@ -84,6 +84,8 @@
       "unlock_after": "node_Q03",
       "transport_bonus": [20, 20, 40]
     },
+    "shipyard": {"name": "船坞", "max_level": 1, "build_cost": [{"material": 100, "money": 100}], "build_ticks": [300], "unlock_after": "L4"},
+    "overseas_warehouse": {"name": "海外仓", "max_level": 1, "build_cost": [{"material": 80, "money": 80}], "build_ticks": [250], "unlock_after": "L5"},
     "academy": {
       "name": "工学馆", "max_level": 1,
       "build_cost": [{"material": 50, "money": 50}],
@@ -142,6 +144,9 @@
     }
   },
   "advisor_defs": {
+    "oasis_guide": {"name": "绿洲引路人", "unlock": "hire_oasis", "type": "advisor", "schemes": {"oasis_route": {"name": "绿洲熟路", "cost": {"money": 10}, "effect": "food_cost_pct", "value": -0.15, "regions": [1,2,3]}}},
+    "river_engineer": {"name": "河工师", "unlock": "hire_river", "type": "advisor", "schemes": {"river_escort": {"name": "护运加固", "cost": {"material": 10}, "effect": "escort_hp_pct", "value": 0.2}}},
+    "ocean_guide": {"name": "远洋向导", "unlock": "hire_ocean", "type": "advisor", "schemes": {"ocean_relay": {"name": "远洋中继预案", "cost": {"money": 10}, "effect": "food_cost_pct", "value": -0.15, "regions": [6]}}},
     "lisi": {
       "name": "李斯", "unlock": "first_win_Q02", "type": "advisor",
       "schemes": {
@@ -877,6 +882,1401 @@
         "resource": "money",
         "amount": 12
       }
+    },
+    "W101": {
+      "name": "草原补给",
+      "chapter": "北方与中亚",
+      "year": "前220–216",
+      "region": 1,
+      "prereqs": [
+        "Q12"
+      ],
+      "expedition_cost": {
+        "food": 70,
+        "supplies": 28
+      },
+      "first_win_reward": {
+        "food": 35,
+        "material": 60,
+        "money": 75,
+        "supplies": 14
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "草原骑兵寻找空列。用步阵护住弩队，也可以试着抢先突击敌军后排。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 463,
+          "attack": 36,
+          "armor": 15,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 522,
+          "attack": 37,
+          "armor": 22,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 463,
+          "attack": 36,
+          "armor": 15,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 369,
+          "attack": 45,
+          "armor": 10,
+          "attack_ticks": 30
+        }
+      ]
+    },
+    "W102": {
+      "name": "山口关卡",
+      "chapter": "北方与中亚",
+      "year": "前220–216",
+      "region": 1,
+      "prereqs": [
+        "Q12"
+      ],
+      "expedition_cost": {
+        "food": 70,
+        "supplies": 28
+      },
+      "first_win_reward": {
+        "food": 35,
+        "material": 60,
+        "money": 75,
+        "supplies": 14
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "山口林道限制骑兵，弩队应在可发挥的列部署。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 533,
+          "attack": 37,
+          "armor": 22,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 533,
+          "attack": 37,
+          "armor": 22,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 474,
+          "attack": 36,
+          "armor": 15,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 380,
+          "attack": 45,
+          "armor": 10,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FC",
+          "effect": "forest"
+        }
+      ]
+    },
+    "W103": {
+      "name": "绿洲枢纽",
+      "chapter": "北方与中亚",
+      "year": "前220–216",
+      "region": 1,
+      "prereqs": [
+        "W101",
+        "W102"
+      ],
+      "expedition_cost": {
+        "food": 88,
+        "supplies": 35
+      },
+      "first_win_reward": {
+        "food": 53,
+        "material": 90,
+        "money": 113,
+        "supplies": 21
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "绿洲枢纽有守军和工事。接入后，通向南亚的补给路线才可启用。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 544,
+          "attack": 37,
+          "armor": 22,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 544,
+          "attack": 37,
+          "armor": 22,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 485,
+          "attack": 36,
+          "armor": 15,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 391,
+          "attack": 45,
+          "armor": 10,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 391,
+          "attack": 45,
+          "armor": 10,
+          "attack_ticks": 30
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "region_income": {
+        "resource": "material",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_1"
+      ],
+      "port": false
+    },
+    "W201": {
+      "name": "大河渡口",
+      "chapter": "南亚河谷",
+      "year": "前215–211",
+      "region": 2,
+      "prereqs": [
+        "W103"
+      ],
+      "expedition_cost": {
+        "food": 80,
+        "supplies": 32
+      },
+      "first_win_reward": {
+        "food": 40,
+        "material": 70,
+        "money": 90,
+        "supplies": 16
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "渡口会削弱前段承伤能力。前排位置和坚守时机决定能否保持阵线。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 538,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "cavalry",
+          "hp": 479,
+          "attack": 37,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 538,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 385,
+          "attack": 46,
+          "armor": 11,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 385,
+          "attack": 46,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FL",
+          "effect": "ford"
+        }
+      ],
+      "connected_prereq": "W103"
+    },
+    "W202": {
+      "name": "河谷仓场",
+      "chapter": "南亚河谷",
+      "year": "前215–211",
+      "region": 2,
+      "prereqs": [
+        "W103"
+      ],
+      "expedition_cost": {
+        "food": 80,
+        "supplies": 32
+      },
+      "first_win_reward": {
+        "food": 40,
+        "material": 70,
+        "money": 90,
+        "supplies": 16
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "右侧骑兵会尝试袭击仓场车队，保持两翼的有效前排。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 490,
+          "attack": 37,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 549,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 490,
+          "attack": 37,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 396,
+          "attack": 46,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "has_escort_target": true,
+      "escort_hp": 800,
+      "escort_raid_ticks": {
+        "FL": 100,
+        "FR": 250
+      },
+      "connected_prereq": "W103"
+    },
+    "W203": {
+      "name": "河城重镇",
+      "chapter": "南亚河谷",
+      "year": "前215–211",
+      "region": 2,
+      "prereqs": [
+        "W201",
+        "W202"
+      ],
+      "expedition_cost": {
+        "food": 100,
+        "supplies": 40
+      },
+      "first_win_reward": {
+        "food": 60,
+        "material": 105,
+        "money": 135,
+        "supplies": 24
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "河路与城门相接。守好渡口，再用工程队处理工事。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 560,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 560,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 560,
+          "attack": 38,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 407,
+          "attack": 46,
+          "armor": 11,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 407,
+          "attack": 46,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FC",
+          "effect": "ford"
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "region_income": {
+        "resource": "food",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_2"
+      ],
+      "port": false
+    },
+    "W301": {
+      "name": "商道据点",
+      "chapter": "西亚与尼罗",
+      "year": "前210–205",
+      "region": 3,
+      "prereqs": [
+        "W203"
+      ],
+      "expedition_cost": {
+        "food": 90,
+        "supplies": 36
+      },
+      "first_win_reward": {
+        "food": 45,
+        "material": 80,
+        "money": 105,
+        "supplies": 18
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "此地可选择直进或额外补给后登高，费用与地形随选择变化。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 554,
+          "attack": 39,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "cavalry",
+          "hp": 495,
+          "attack": 38,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 554,
+          "attack": 39,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 401,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 401,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "BC",
+          "effect": "high_ground"
+        }
+      ],
+      "routes": {
+        "main": {
+          "name": "直进主路",
+          "food_delta": 0
+        },
+        "supply": {
+          "name": "补给绕行 · 加8粮",
+          "food_delta": 8,
+          "terrain": []
+        }
+      },
+      "connected_prereq": "W203",
+      "required_facilities": [
+        "shipyard"
+      ]
+    },
+    "W302": {
+      "name": "尼罗港口",
+      "chapter": "西亚与尼罗",
+      "year": "前210–205",
+      "region": 3,
+      "prereqs": [
+        "W203"
+      ],
+      "expedition_cost": {
+        "food": 90,
+        "supplies": 36
+      },
+      "first_win_reward": {
+        "food": 45,
+        "material": 80,
+        "money": 105,
+        "supplies": 18
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "港口护运仍依靠同一套阵型和战斗规则，前排一旦缺口，车队就会受到袭扰。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 506,
+          "attack": 38,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 565,
+          "attack": 39,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 506,
+          "attack": 38,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 412,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 412,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "has_escort_target": true,
+      "escort_hp": 800,
+      "escort_raid_ticks": {
+        "FL": 100,
+        "FR": 250
+      },
+      "connected_prereq": "W203",
+      "required_facilities": [
+        "shipyard"
+      ]
+    },
+    "W303": {
+      "name": "河海枢纽",
+      "chapter": "西亚与尼罗",
+      "year": "前210–205",
+      "region": 3,
+      "prereqs": [
+        "W301",
+        "W302"
+      ],
+      "expedition_cost": {
+        "food": 113,
+        "supplies": 45
+      },
+      "first_win_reward": {
+        "food": 68,
+        "material": 120,
+        "money": 158,
+        "supplies": 27
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "打开河海枢纽是跨海征服的运输条件。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 576,
+          "attack": 39,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 576,
+          "attack": 39,
+          "armor": 23,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 517,
+          "attack": 38,
+          "armor": 16,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 423,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 423,
+          "attack": 47,
+          "armor": 11,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FR",
+          "effect": "ford"
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "region_income": {
+        "resource": "money",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_3"
+      ],
+      "port": true
+    },
+    "W401": {
+      "name": "地中海港",
+      "chapter": "地中海",
+      "year": "前204–200",
+      "region": 4,
+      "prereqs": [
+        "W303"
+      ],
+      "expedition_cost": {
+        "food": 100,
+        "supplies": 40
+      },
+      "first_win_reward": {
+        "food": 50,
+        "material": 90,
+        "money": 120,
+        "supplies": 20
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "守军据工事而立，攻城队的输出需要前排争取时间。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 570,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 570,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 511,
+          "attack": 39,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 417,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 417,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "connected_prereq": "W303",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ]
+    },
+    "W402": {
+      "name": "盟军通道",
+      "chapter": "地中海",
+      "year": "前204–200",
+      "region": 4,
+      "prereqs": [
+        "W303"
+      ],
+      "expedition_cost": {
+        "food": 100,
+        "supplies": 40
+      },
+      "first_win_reward": {
+        "food": 50,
+        "material": 90,
+        "money": 120,
+        "supplies": 20
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "混合阵型在林道与高地同时形成压力，选择各排用途。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 522,
+          "attack": 39,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 581,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 522,
+          "attack": 39,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 428,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 428,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 581,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FR",
+          "effect": "forest"
+        },
+        {
+          "slot": "BC",
+          "effect": "high_ground"
+        }
+      ],
+      "connected_prereq": "W303",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ]
+    },
+    "W403": {
+      "name": "联合防线",
+      "chapter": "地中海",
+      "year": "前204–200",
+      "region": 4,
+      "prereqs": [
+        "W401",
+        "W402"
+      ],
+      "expedition_cost": {
+        "food": 125,
+        "supplies": 50
+      },
+      "first_win_reward": {
+        "food": 75,
+        "material": 135,
+        "money": 180,
+        "supplies": 30
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "敌军会在第10秒和第30秒分批增援，清掉先头部队还不能结束。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 592,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 592,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 533,
+          "attack": 39,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 439,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30
+        }
+      ],
+      "reinforcements": [
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 439,
+          "attack": 48,
+          "armor": 12,
+          "attack_ticks": 30,
+          "arrival_tick": 100
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 592,
+          "attack": 40,
+          "armor": 24,
+          "attack_ticks": 20,
+          "arrival_tick": 300
+        }
+      ],
+      "region_income": {
+        "resource": "supplies",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_4"
+      ],
+      "port": true
+    },
+    "W501": {
+      "name": "季风港",
+      "chapter": "季风海域与岛链",
+      "year": "前199–193",
+      "region": 5,
+      "prereqs": [
+        "W403"
+      ],
+      "expedition_cost": {
+        "food": 110,
+        "supplies": 44
+      },
+      "first_win_reward": {
+        "food": 55,
+        "material": 100,
+        "money": 135,
+        "supplies": 22
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "不同航路的临战条件不一样，可为绕行支付额外粮草。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 527,
+          "attack": 40,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 586,
+          "attack": 41,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 527,
+          "attack": 40,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 433,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 433,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FR",
+          "effect": "ford"
+        }
+      ],
+      "routes": {
+        "main": {
+          "name": "直进主路",
+          "food_delta": 0
+        },
+        "supply": {
+          "name": "补给绕行 · 加8粮",
+          "food_delta": 8,
+          "terrain": []
+        }
+      },
+      "connected_prereq": "W403",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ]
+    },
+    "W502": {
+      "name": "岛链仓",
+      "chapter": "季风海域与岛链",
+      "year": "前199–193",
+      "region": 5,
+      "prereqs": [
+        "W403"
+      ],
+      "expedition_cost": {
+        "food": 110,
+        "supplies": 44
+      },
+      "first_win_reward": {
+        "food": 55,
+        "material": 100,
+        "money": 135,
+        "supplies": 22
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "岛链仓的补给车队必须走完全程，敌军两翼可能袭扰。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 538,
+          "attack": 40,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 597,
+          "attack": 41,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 538,
+          "attack": 40,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 444,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 444,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        }
+      ],
+      "has_escort_target": true,
+      "escort_hp": 800,
+      "escort_raid_ticks": {
+        "FL": 100,
+        "FR": 250
+      },
+      "connected_prereq": "W403",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ]
+    },
+    "W503": {
+      "name": "海峡据点",
+      "chapter": "季风海域与岛链",
+      "year": "前199–193",
+      "region": 5,
+      "prereqs": [
+        "W501",
+        "W502"
+      ],
+      "expedition_cost": {
+        "food": 138,
+        "supplies": 55
+      },
+      "first_win_reward": {
+        "food": 83,
+        "material": 150,
+        "money": 203,
+        "supplies": 33
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "可预先选择航季处理渡口不利，再攻取海峡据点。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 608,
+          "attack": 41,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 608,
+          "attack": 41,
+          "armor": 24,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 549,
+          "attack": 40,
+          "armor": 17,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 455,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 455,
+          "attack": 49,
+          "armor": 12,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 608,
+          "attack": 41,
+          "armor": 24,
+          "attack_ticks": 20
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FL",
+          "effect": "ford"
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "region_income": {
+        "resource": "food",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_5"
+      ],
+      "port": true
+    },
+    "W601": {
+      "name": "新岸登陆",
+      "chapter": "跨洋新洲",
+      "year": "前192–185",
+      "region": 6,
+      "prereqs": [
+        "W503"
+      ],
+      "expedition_cost": {
+        "food": 120,
+        "supplies": 48
+      },
+      "first_win_reward": {
+        "food": 60,
+        "material": 110,
+        "money": 150,
+        "supplies": 24
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "远洋试航完成后，主军才能登陆。先确保车队走完登陆补给线。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 543,
+          "attack": 41,
+          "armor": 18,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 602,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 543,
+          "attack": 41,
+          "armor": 18,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 449,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 449,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        }
+      ],
+      "has_escort_target": true,
+      "escort_hp": 800,
+      "escort_raid_ticks": {
+        "FL": 100,
+        "FR": 250
+      },
+      "connected_prereq": "W503",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ],
+      "required_unlocks": [
+        "L6"
+      ]
+    },
+    "W602": {
+      "name": "内陆通道",
+      "chapter": "跨洋新洲",
+      "year": "前192–185",
+      "region": 6,
+      "prereqs": [
+        "W503"
+      ],
+      "expedition_cost": {
+        "food": 120,
+        "supplies": 48
+      },
+      "first_win_reward": {
+        "food": 60,
+        "material": 110,
+        "money": 150,
+        "supplies": 24
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "高地有利弩队，但林道会限制骑兵。布阵时留出应对两种地形的位置。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 613,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 613,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 554,
+          "attack": 41,
+          "armor": 18,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 460,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 460,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 613,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        }
+      ],
+      "terrain": [
+        {
+          "slot": "FR",
+          "effect": "forest"
+        },
+        {
+          "slot": "BC",
+          "effect": "high_ground"
+        }
+      ],
+      "connected_prereq": "W503",
+      "required_facilities": [
+        "shipyard",
+        "overseas_warehouse"
+      ],
+      "required_unlocks": [
+        "L6"
+      ]
+    },
+    "W603": {
+      "name": "远海终点",
+      "chapter": "跨洋新洲",
+      "year": "前192–185",
+      "region": 6,
+      "prereqs": [
+        "W601",
+        "W602"
+      ],
+      "expedition_cost": {
+        "food": 150,
+        "supplies": 60
+      },
+      "first_win_reward": {
+        "food": 90,
+        "material": 165,
+        "money": 225,
+        "supplies": 36
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "scenario": "最后的复合据点包含守军和城门，胜利后回看本局的帝国版图。",
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 624,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 624,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 565,
+          "attack": 41,
+          "armor": 18,
+          "attack_ticks": 20
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 471,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 471,
+          "attack": 50,
+          "armor": 13,
+          "attack_ticks": 30
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 624,
+          "attack": 42,
+          "armor": 25,
+          "attack_ticks": 20
+        }
+      ],
+      "has_gate": true,
+      "gate_hp": 1200,
+      "required_unlocks": [
+        "L6"
+      ],
+      "region_income": {
+        "resource": "material",
+        "amount": 12
+      },
+      "unlock_on_win": [
+        "world_region_6"
+      ],
+      "port": true
     }
   },
   "terrain_effects": {

@@ -48,6 +48,20 @@ var researched: Dictionary = {}
 var unification_seen := false
 var route_choice := ""
 var scheme_choice := ""
+var event_defs: Dictionary = {}
+var event_jobs: Dictionary = {}
+var completed_events: Dictionary = {}
+var production_presets: Dictionary = {}
+var port_office := ""
+var detachments: Dictionary = {}
+var detachment_receipts: Dictionary = {}
+
+const ROUTINES := {
+	"patrol": {"name": "粮道巡护", "cost": {"food": 20, "supplies": 5},
+		"ticks": 600, "reward": {"material": 30, "money": 20}},
+	"port": {"name": "港路护运", "cost": {"food": 25, "supplies": 5},
+		"ticks": 750, "reward": {"material": 20, "money": 35}}
+}
 var _manual_order_tick := -1
 var _auto_save_count := 0
 var _prebattle_was_paused := false
@@ -81,6 +95,7 @@ func load_data(data: Dictionary) -> void:
 	_data = _normalize_save(data.duplicate(true))
 	data = _data
 	tech_defs = _load_table("res://data/conquest/tech_data.json")
+	event_defs = _load_table("res://data/conquest/events_data.json")
 	economy.setup(data.get("initial_state", {}), data.get("facility_defs", {}))
 	logistics.setup(data.get("transport", {}))
 	army.setup(
@@ -111,6 +126,12 @@ func start_new_game() -> Dictionary:
 	auto_orders_enabled = false
 	research_queue.clear()
 	researched.clear()
+	event_jobs.clear()
+	completed_events.clear()
+	production_presets.clear()
+	port_office = ""
+	detachments.clear()
+	detachment_receipts.clear()
 	unification_seen = false
 	route_choice = ""
 	scheme_choice = ""
@@ -231,8 +252,10 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"assign_hero":
 			if phase not in ["camp", "prebattle"]:
 				return {"ok": false, "reason": "仅营地和战前可任命"}
-			return army.assign_hero(payload.get("hero_id", ""),
-			                        economy._unlocks)
+			var id := str(payload.get("hero_id", ""))
+			if detachments.values().any(func(job): return job.hero == id):
+				return {"ok": false, "reason": "该主将正在副军任职"}
+			return army.assign_hero(id, economy._unlocks)
 		"assign_advisor":
 			if phase not in ["camp", "prebattle"]:
 				return {"ok": false, "reason": "仅营地和战前可任命"}
@@ -259,7 +282,28 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"integrate":
 			if phase != "world":
 				return {"ok": false, "reason": "请在天下界面选择领地"}
-			return map.integrate(payload.get("node_id", ""), payload.get("method", "direct"), economy)
+			var id := str(payload.get("node_id", ""))
+			var discount := 10 if id == "Q02" and completed_events.has("S01") else 0
+			return map.integrate(id, payload.get("method", "direct"), economy, discount)
+		"toggle_route":
+			if phase != "world" or not economy.has_unlock("G3"):
+				return {"ok": false, "reason": "天下界面的帝国调配开放后可调整"}
+			return map.toggle_route(str(payload.get("node_id", "")))
+		"trigger_event":
+			return _start_event(str(payload.get("event_id", "")))
+		"production_preset":
+			return _production_preset(int(payload.get("slot", 0)), bool(payload.get("store", false)))
+		"appoint_port":
+			return _appoint_port(str(payload.get("node_id", "")))
+		"dispatch_detachment":
+			return _send_detachment(payload)
+		"recall_detachment":
+			if not detachments.has(payload.get("id", "")):
+				return {"ok": false, "reason": "任务不存在"}
+			detachments[payload.id].recall = true
+			return {"ok": true}
+		"equip_module":
+			return _equip_module(str(payload.get("unit_id", "")), str(payload.get("module", "")))
 		"restore_readiness":
 			return _cmd_recover(payload.get("unit_id", ""))
 		"basic_drill":
@@ -349,17 +393,19 @@ func _cmd_recover(id: String) -> Dictionary:
 	if not train_job.is_empty() or not economy.has_facility("barracks"):
 		return {"ok": false, "reason": "需要空闲的军营"}
 	var cost := army.readiness_cost(id)
-	if cost.is_empty() or int(cost.food) == 0:
+	if cost.is_empty() or int(cost.food) == 0 or not army.is_free(id):
 		return {"ok": false, "reason": "请选择需要复整的部队"}
 	if not economy.pay(cost):
 		return {"ok": false, "reason": "复整需要粮和军资，可先使用基础整训或应急征集"}
-	train_job = {"action": "recover", "targets": [id], "target": 100, "cost": cost, "ticks_left": 200}
+	var at_port := map.integrated.keys().any(func(node): return map.connected(node) and map.nodes[node].get("port", false))
+	train_job = {"action": "recover", "targets": [id], "target": 100, "cost": cost,
+		"ticks_left": 120 if economy.has_unlock("E6") and at_port else 200}
 	return {"ok": true}
 
 func _cmd_basic_drill() -> Dictionary:
 	if not train_job.is_empty() or not economy.has_facility("barracks"):
 		return {"ok": false, "reason": "需要空闲的军营"}
-	var units := army.units.duplicate()
+	var units := army.units.filter(func(unit): return army.is_free(unit.id))
 	units.sort_custom(func(a, b): return a.readiness < b.readiness if a.readiness != b.readiness else a.id < b.id)
 	if units.size() < 3 or units.filter(func(unit): return unit.readiness >= 60).size() >= 3:
 		return {"ok": false, "reason": "至少拥有三队且当前无法编出三支整备≥60的部队时可整训"}
@@ -384,8 +430,9 @@ func _cmd_cancel_barracks() -> Dictionary:
 func _cmd_select_node(nid: String) -> Dictionary:
 	if phase != "world":
 		return {"ok": false, "reason": "先进入天下界面"}
-	if not map.is_reachable(nid):
-		return {"ok": false, "reason": "节点前置未完成"}
+	var blocked := node_block_reason(nid)
+	if not blocked.is_empty():
+		return {"ok": false, "reason": blocked}
 	var node_def: Dictionary = _data.get("nodes", {}).get(nid, {})
 	if node_def.is_empty():
 		return {"ok": false, "reason": "节点不存在"}
@@ -519,8 +566,10 @@ func _on_tick(tick_num: int) -> void:
 	economy.flush_pending()
 	_refresh_camp_unlocks()
 	logistics.auto_tick(economy, tick_num)
-	map.tick_income(economy)
+	map.tick_income(economy, logistics)
 	_tick_research()
+	_tick_events()
+	_tick_detachments()
 	if phase == "battle":
 		if not _order_attempt.is_empty():
 			var order := battle.issue_order(_order_attempt.order, _order_attempt.target)
@@ -560,6 +609,168 @@ func _run_auto_order() -> void:
 			if battle.order_q.get("target_id", "") != unit.id:
 				battle.issue_order("Q", unit.id)
 				break
+
+func node_block_reason(id: String) -> String:
+	if not map.is_reachable(id):
+		return "前置据点尚未攻取"
+	var node: Dictionary = map.nodes[id]
+	var connection := str(node.get("connected_prereq", ""))
+	if not connection.is_empty() and not map.connected(connection):
+		return "等待前一战区核心据点接入"
+	for id_required in node.get("required_facilities", []):
+		if not economy.has_facility(id_required):
+			return "需要 " + str(economy._defs.get(id_required, {}).get("name", id_required))
+	for id_required in node.get("required_unlocks", []):
+		if not economy.has_unlock(id_required):
+			return "先完成远洋试航"
+	return ""
+
+func event_status(id: String) -> Dictionary:
+	var definition: Dictionary = event_defs.get(id, {})
+	if definition.is_empty():
+		return {"ok": false, "reason": "未知短事件"}
+	if completed_events.has(id) or event_jobs.has(id):
+		return {"ok": false, "reason": "任务已经安排"}
+	if not map.first_wins.has(definition.after):
+		return {"ok": false, "reason": "下一阶段开放"}
+	var required: String = definition.get("required_research", "")
+	if not required.is_empty() and not researched.has(required):
+		return {"ok": false, "reason": "先完成研究 " + required}
+	for type in definition.get("required_facilities", []):
+		if not economy.has_facility(type):
+			return {"ok": false, "reason": "缺少船坞或海外仓"}
+	if not economy.can_spend(definition.cost):
+		return {"ok": false, "reason": "任务物资不足"}
+	return {"ok": true, "event": definition}
+
+func _start_event(id: String) -> Dictionary:
+	if phase not in ["camp", "world"]:
+		return {"ok": false, "reason": "请在营地或天下启动任务"}
+	var check := event_status(id)
+	if not check.ok:
+		return check
+	var definition: Dictionary = check.event
+	economy.pay(definition.cost)
+	if int(definition.ticks) == 0:
+		_complete_event(id)
+	else:
+		event_jobs[id] = {"ticks_left": int(definition.ticks)}
+	return {"ok": true, "event_id": id}
+
+func _tick_events() -> void:
+	for id in event_jobs.keys():
+		event_jobs[id].ticks_left -= 1
+		if int(event_jobs[id].ticks_left) <= 0:
+			event_jobs.erase(id)
+			_complete_event(id)
+
+func _complete_event(id: String) -> void:
+	completed_events[id] = true
+	var unlock: String = event_defs[id].get("unlock_on_finish", "")
+	if not unlock.is_empty():
+		economy.add_unlock(unlock)
+	if id == "S06":
+		production_presets[1] = {"target": economy.production_target, "floor": economy.production_floor.duplicate()}
+		economy.add({"money": 20}, "event_S06")
+
+func _production_preset(slot: int, store: bool) -> Dictionary:
+	if not economy.has_unlock("G6") or slot not in [1, 2] or phase != "camp":
+		return {"ok": false, "reason": "取得天下会计后可在营地管理两套配额"}
+	if store:
+		production_presets[slot] = {"target": economy.production_target, "floor": economy.production_floor.duplicate()}
+	elif production_presets.has(slot):
+		economy.production_target = int(production_presets[slot].target)
+		economy.production_floor = production_presets[slot].floor.duplicate()
+	else:
+		return {"ok": false, "reason": "配额未保存"}
+	return {"ok": true}
+
+func _appoint_port(id: String) -> Dictionary:
+	if phase != "world" or not economy.has_unlock("hire_port") or not map.connected(id) or not map.nodes[id].get("port", false):
+		return {"ok": false, "reason": "取得港务官后可委任到已接入港口"}
+	if map.integrated.has(port_office):
+		map.integrated[port_office].port_bonus = 0
+	port_office = id
+	map.integrated[id].port_bonus = 2
+	return {"ok": true}
+
+func _send_detachment(payload: Dictionary) -> Dictionary:
+	if not economy.has_unlock("G5") or phase not in ["camp", "world"]:
+		return {"ok": false, "reason": "副军委派尚未开放"}
+	var id := str(payload.get("id", ""))
+	if id.is_empty():
+		return {"ok": false, "reason": "需要明确的副军任务 ID"}
+	if detachment_receipts.has(id):
+		return {"ok": true, "duplicate": true, "id": id}
+	if detachments.size() >= 2:
+		return {"ok": false, "reason": "最多两支副军并行"}
+	var node := str(payload.get("node_id", ""))
+	var template := str(payload.get("template", ""))
+	var hero := str(payload.get("hero_id", ""))
+	var ids: Array = payload.get("unit_ids", [])
+	var def: Dictionary = ROUTINES.get(template, {})
+	var person: Dictionary = _data.hero_defs.get(hero, {})
+	if def.is_empty() or not map.connected(node) or (template == "port" and not map.nodes[node].get("port", false)):
+		return {"ok": false, "reason": "选择已接入且支持此任务的据点"}
+	if person.is_empty() or not economy.has_unlock(person.unlock) or army.hero_slot == hero:
+		return {"ok": false, "reason": "需要一位空闲主将"}
+	if detachments.values().any(func(job): return job.hero == hero):
+		return {"ok": false, "reason": "该主将已有副军"}
+	if ids.size() != 3 or ids[0] == ids[1] or ids[1] == ids[2] or ids[0] == ids[2]:
+		return {"ok": false, "reason": "请选择三支不同的预备队"}
+	for unit_id in ids:
+		var unit := army.get_unit(unit_id)
+		if unit.is_empty() or not army.is_free(unit_id) or int(unit.readiness) < 60 or unit_id in army.formation.values() or unit_id in train_job.get("targets", []):
+			return {"ok": false, "reason": "不能委派阵内、整备不足或已占用的部队"}
+	if not economy.pay(def.cost):
+		return {"ok": false, "reason": "副军物资不足"}
+	army.lock_detachment(ids, id)
+	detachments[id] = {"id": id, "node": node, "template": template, "hero": hero,
+		"units": ids.duplicate(), "elapsed": 0, "recall": false, "runs": clampi(int(payload.get("runs", 1)), 1, 3),
+		"run": 1}
+	detachment_receipts[id] = true
+	return {"ok": true, "id": id}
+
+func _tick_detachments() -> void:
+	for id in detachments.keys():
+		var job: Dictionary = detachments[id]
+		var def: Dictionary = ROUTINES[job.template]
+		job.elapsed += 1
+		var complete := int(job.elapsed) >= int(def.ticks)
+		var recalled := bool(job.recall) and int(job.elapsed) % 150 == 0
+		if not complete and not recalled:
+			continue
+		var receipt := "detachment_%s_%d" % [id, int(job.run)]
+		if complete:
+			economy.add(def.reward, receipt)
+		else:
+			var refund := {}
+			for resource in def.cost:
+				refund[resource] = int(def.cost[resource]) - ceili(float(def.cost[resource]) * int(job.elapsed) / int(def.ticks))
+			economy.add(refund, receipt + "_refund")
+		army.release_detachment(job.units)
+		var ready: bool = job.units.all(func(unit_id): return int(army.get_unit(unit_id).readiness) >= 60)
+		var room := economy.dispatch_space("material") >= int(def.reward.get("material", 0))
+		if complete and not recalled and int(job.runs) > 1 and ready and room and map.connected(job.node) and economy.pay(def.cost):
+			army.lock_detachment(job.units, id)
+			job.elapsed = 0
+			job.runs -= 1
+			job.run += 1
+		else:
+			detachments.erase(id)
+
+func _equip_module(id: String, module: String) -> Dictionary:
+	if phase != "camp" or not army.is_free(id):
+		return {"ok": false, "reason": "回营后调整空闲部队的装备"}
+	var unit := army.get_unit(id)
+	if unit.is_empty():
+		return {"ok": false, "reason": "部队不存在"}
+	if not module.is_empty():
+		var expected: String = {"archer":"M5", "siege":"M6"}.get(unit.type, "")
+		if module != expected or not economy.has_unlock(module):
+			return {"ok": false, "reason": "请先完成对应试制"}
+	army.equip_module(id, module)
+	return {"ok": true}
 
 func _load_table(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -620,6 +831,10 @@ func _refresh_camp_unlocks() -> void:
 	if economy.has_unlock("first_win_Q02") and economy.has_unlock("supplies_batch"):
 		economy.add_unlock("han_production")
 		economy.add_unlock("E2")
+	if economy.has_unlock("G4"):
+		for backer in [["W103","hire_oasis"], ["W303","hire_river"], ["W403","hire_port"], ["W503","hire_ocean"]]:
+			if map.first_wins.has(backer[0]):
+				economy.add_unlock(backer[1])
 	for id in tech_defs:
 		var tech: Dictionary = tech_defs[id]
 		if int(tech.tier) == 0 and economy.has_unlock(tech.unlock_after):
@@ -645,16 +860,28 @@ func expedition_plan() -> Dictionary:
 	var cost: Dictionary = node.get("expedition_cost", {}).duplicate()
 	if route.has("terrain"):
 		node.terrain = route.terrain
+	if current_node == "Q07" and completed_events.has("S04"):
+		node.gate_hp = floori(float(node.gate_hp) * 0.75)
+	if current_node == "Q09" and completed_events.has("S05"):
+		node.escort_hp = ceili(float(node.escort_hp) * 1.2)
+	if (current_node == "W203" and completed_events.has("S08")) or (current_node == "W503" and completed_events.has("S11")):
+		node.terrain = []
 	var advisor: Dictionary = _data.advisor_defs.get(army.advisor_slot, {})
 	var scheme: Dictionary = advisor.get("schemes", {}).get(scheme_choice, {})
 	if cost.has("food"):
 		var raw := int(cost.food) + int(route.get("food_delta", 0))
 		var modifier := 0.90 if economy.has_unlock("L3") and current_node != "Q01" and current_node != "Q02" else 1.0
-		if scheme.get("effect") == "food_cost_pct":
+		if scheme.get("effect") == "food_cost_pct" and (not scheme.has("regions") or int(node.get("region", 0)) in scheme.regions):
 			modifier *= 1.0 + float(scheme.value)
+		if current_node == "Q06" and completed_events.has("S03"):
+			modifier *= 0.85
+		if current_node in ["W401", "W402"] and completed_events.has("S09") and not (map.first_wins.has("W401") or map.first_wins.has("W402")):
+			modifier *= 0.85
 		var hero: Dictionary = _data.hero_defs.get(army.hero_slot, {})
 		modifier *= 1.0 + float(hero.get("passive", {}).get("expedition_food_pct", 0.0))
 		cost.food = ceili(raw * maxf(0.5, modifier))
+	if scheme.get("effect") == "escort_hp_pct" and node.get("has_escort_target", false):
+		node.escort_hp = ceili(float(node.escort_hp) * (1.0 + float(scheme.value)))
 	for resource in scheme.get("cost", {}):
 		cost[resource] = int(cost.get(resource, 0)) + int(scheme.cost[resource])
 	return {"node": node, "cost": cost, "scheme": scheme}
@@ -664,7 +891,7 @@ func _cmd_refit(id: String, type: String) -> Dictionary:
 		return {"ok": false, "reason": "需要空闲军营"}
 	var unit := army.get_unit(id)
 	var def: Dictionary = _data.unit_defs.get(type, {})
-	if unit.is_empty() or type == unit.type or def.is_empty():
+	if unit.is_empty() or not army.is_free(id) or type == unit.type or def.is_empty():
 		return {"ok": false, "reason": "请选择不同且已经开放的兵种"}
 	if def.unlock != "start" and not economy.has_unlock(def.unlock):
 		return {"ok": false, "reason": "兵种尚未开放"}
@@ -794,7 +1021,10 @@ func snapshot() -> Dictionary:
 		"han_failures": han_failures.size(),
 		"auto_orders_enabled": auto_orders_enabled,
 		"research_queue": research_queue.duplicate(), "researched": researched.duplicate(),
-		"unification_seen": unification_seen, "route_choice": route_choice, "scheme_choice": scheme_choice
+		"unification_seen": unification_seen, "route_choice": route_choice, "scheme_choice": scheme_choice,
+		"event_jobs": event_jobs.duplicate(true), "completed_events": completed_events.duplicate(),
+		"production_presets": production_presets.duplicate(true), "port_office": port_office,
+		"detachments": detachments.duplicate(true)
 	}
 
 func _emit() -> void:
@@ -823,6 +1053,9 @@ func export_state() -> Dictionary:
 		"auto_orders_enabled": auto_orders_enabled, "manual_order_tick": _manual_order_tick,
 		"research_queue": research_queue.duplicate(), "researched": researched.duplicate(),
 		"unification_seen": unification_seen, "route_choice": route_choice, "scheme_choice": scheme_choice,
+		"event_jobs": event_jobs.duplicate(true), "completed_events": completed_events.duplicate(),
+		"production_presets": production_presets.duplicate(true), "port_office": port_office,
+		"detachments": detachments.duplicate(true), "detachment_receipts": detachment_receipts.duplicate(),
 		"han_failures": han_failures.duplicate(), "train_job": train_job.duplicate(true),
 		"shipment_seq": _shipment_seq, "battle_seq": _battle_seq,
 		"prebattle_was_paused": _prebattle_was_paused,
@@ -942,6 +1175,14 @@ func _apply_save(data: Dictionary) -> void:
 	_order_attempt = data.get("order_attempt", {}).duplicate()
 	research_queue = data.get("research_queue", {}).duplicate()
 	researched = data.get("researched", {}).duplicate()
+	event_jobs = data.get("event_jobs", {}).duplicate(true)
+	completed_events = data.get("completed_events", {}).duplicate()
+	production_presets = {}
+	for slot in data.get("production_presets", {}):
+		production_presets[int(slot)] = data.production_presets[slot].duplicate(true)
+	port_office = data.get("port_office", "")
+	detachments = data.get("detachments", {}).duplicate(true)
+	detachment_receipts = data.get("detachment_receipts", {}).duplicate()
 	unification_seen = bool(data.get("unification_seen", false))
 	route_choice = data.get("route_choice", "")
 	scheme_choice = data.get("scheme_choice", "")
