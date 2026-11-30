@@ -515,17 +515,19 @@ func _position_pins() -> void:
 	if view.size.x < 2 or view.size.y < 2:
 		return
 	var bounds := Rect2(Vector2(10, 61), _stage.size - Vector2(20, 121))
+	var brief := _left.get_child(0) as Control if _left.get_child_count() > 0 else null
+	var cover := brief.get_global_rect() if is_instance_valid(brief) else Rect2()
 	for id in _pin_buttons:
 		var pin: Button = _pin_buttons[id]
 		var point := _screen_at(_pin_locations[id])
 		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y)
-		pin.visible = bounds.has_point(point)
+		pin.visible = bounds.has_point(point) and not cover.intersects(pin.get_global_rect())
 	for slot in _formation_pins:
 		var pin: Button = _formation_pins[slot]
 		var at := _battle_view.slot_point(slot, true) + Vector3(-2.29, 0.12, 0.18)
 		var point := _screen_at(_terrain.to_global(at))
 		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y * 0.56)
-		pin.visible = bounds.has_point(point)
+		pin.visible = bounds.has_point(point) and not cover.intersects(pin.get_global_rect())
 	if not _formation_pins.is_empty():
 		_pins.queue_redraw()
 
