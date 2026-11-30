@@ -52,43 +52,44 @@ func record_win(node_id: String, economy: CampEconomy,
 			pass
 	return rewards
 
-## Integrate a node (simpler model: direct intake).
-func integrate(node_id: String, _method: String = "direct") -> Dictionary:
-	if not can_integrate(node_id):
-		return {"ok": false, "reason": "节点未占领或已接入"}
-	var def: Dictionary = nodes.get(node_id, {})
-	var inc: Dictionary = def.get("region_income", {})
-	integrated[node_id] = {
-		"method": _method,
-		"resource": inc.get("resource", "food"),
-		"amount": int(inc.get("amount", 0)),
-		"ticks_left": INCOME_PERIOD_TICKS
-	}
+func integrate(node_id: String, method: String, economy: CampEconomy) -> Dictionary:
+	if not can_integrate(node_id) or not nodes[node_id].has("region_income"):
+		return {"ok": false, "reason": "该地区未攻取、无法接入或已安排接入"}
+	if method not in ["direct", "local"]:
+		return {"ok": false, "reason": "请选择仓驿直辖或地方协作"}
+	var direct := method == "direct"
+	var cost := {"material": 20, "money": 20} if direct else {"money": 10}
+	if not economy.pay(cost):
+		return {"ok": false, "reason": "接入物资不足"}
+	var income: Dictionary = nodes[node_id].region_income
+	var amount := int(income.amount)
+	integrated[node_id] = {"method": method, "resource": income.resource,
+		"amount": amount if direct else maxi(1, roundi(amount * 2.0 / 3.0)),
+		"setup_ticks": 200 if direct else 100, "ticks_left": INCOME_PERIOD_TICKS}
 	return {"ok": true}
 
-## Called each tick. Returns income events.
 func tick_income(economy: CampEconomy) -> Array:
 	income_tick += 1
 	var events: Array = []
-	for nid in integrated:
-		var info: Dictionary = integrated[nid]
-		info.ticks_left -= 1
-		if info.ticks_left <= 0:
-			info.ticks_left = INCOME_PERIOD_TICKS
-			if info.amount > 0:
-				var did: String = "income_" + nid + "_" + str(income_tick)
-				economy.add({info.resource: info.amount}, did)
-				events.append({"node": nid, "resource": info.resource,
-				               "amount": info.amount})
+	for node_id in integrated:
+		var region: Dictionary = integrated[node_id]
+		if int(region.get("setup_ticks", 0)) > 0:
+			region.setup_ticks -= 1
+			continue
+		region.ticks_left -= 1
+		if int(region.ticks_left) == 0:
+			region.ticks_left = INCOME_PERIOD_TICKS
+			var id := "income_%s_%d" % [node_id, income_tick]
+			economy.add({region.resource: region.amount}, id)
+			events.append({"node": node_id, "resource": region.resource, "amount": region.amount})
 	return events
 
-## Open slots from won nodes.
 func open_formation_slots() -> Array:
-	var slots: Array = ["FL", "FC", "BC"]  ## always open
-	if first_wins.has("Q01"):
-		slots.append("FR")
-	if first_wins.has("Q03"):
-		slots.append_array(["BL", "BR"])
+	var slots: Array = ["FL", "FC", "BC"]
+	for node_id in first_wins:
+		for slot in nodes[node_id].get("open_slots_after_win", []):
+			if slot not in slots:
+				slots.append(slot)
 	return slots
 
 ## ── Persistence ────────────────────────────────────────────────────────────

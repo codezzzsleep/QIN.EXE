@@ -130,7 +130,12 @@ func apply_battle_losses(results: Array, is_win: bool) -> void:
 		var loss_ratio: float = float(entry.get("loss_ratio", 0.0))
 		var max_loss: int = 40 if not is_win else 30
 		var readiness_loss: int = mini(max_loss, ceili(loss_ratio * max_loss))
-		u.readiness = maxi(0, int(u.readiness) - readiness_loss)
+		u.readiness = maxi(0 if is_win else 20, int(u.readiness) - readiness_loss)
+
+func restore_free(unit_id: String, target: int) -> void:
+	var unit := get_unit(unit_id)
+	if not unit.is_empty():
+		unit.readiness = clampi(target, int(unit.readiness), 100)
 
 ## Restore readiness for a unit. Returns cost.
 func readiness_cost(uid: String, target: int = 100) -> Dictionary:

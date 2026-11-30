@@ -24,6 +24,8 @@ var status: String = "idle"   ## idle | running | won | lost | retreated
 var attacker: Array = []  ## [{id,slot,type,hp,max_hp,attack,attack_ticks,armor,cooldown,...}]
 var defender: Array = []
 
+var orders_enabled := true
+var result_reason := ""
 var cp: int = 2
 var cp_cooldown: int = 0
 var order_q: Dictionary = {}  ## {target_id, ticks_left}
@@ -48,6 +50,8 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 	battle_id = bid
 	tick = 0
 	status = "running"
+	result_reason = ""
+	orders_enabled = bool(node_def.get("enable_orders", true))
 	cp = 2
 	cp_cooldown = 0
 	order_q = {}
@@ -69,7 +73,7 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 			continue
 		var def: Dictionary = unit_defs.get(u.type, {})
 		var base_hp: int = int(def.get("hp", 500))
-		var entry_hp: int = int(roundf(base_hp * float(u.get("readiness", 100)) / 100.0))
+		var entry_hp: int = floori(base_hp * float(u.get("readiness", 100)) / 100.0)
 		## Hero passive: entry_hp bonus
 		entry_hp = int(roundf(entry_hp * (1.0 + float(hero_modifiers.get("entry_hp_pct", 0.0)))))
 		var armor: int = int(def.get("armor", 10))
@@ -83,6 +87,7 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 			"attack_ticks": int(def.get("attack_ticks", 20)),
 			"armor": armor,
 			"cooldown": 0,
+			"ready_at": _approach_ticks(u.type, s),
 			"type_bonus": def.get("type_bonus", {}),
 			"special": def.get("special", ""),
 			"gate_bonus": float(def.get("gate_bonus", 1.0)),
@@ -103,8 +108,9 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 			"attack_ticks": int(enemy_def.get("attack_ticks", 20)),
 			"armor": int(enemy_def.get("armor", 10)),
 			"cooldown": 0,
-			"type_bonus": {},
-			"special": "",
+			"ready_at": _approach_ticks(enemy_def.get("type", "infantry"), enemy_def.slot),
+			"type_bonus": unit_defs.get(enemy_def.get("type"), {}).get("type_bonus", {}),
+			"special": unit_defs.get(enemy_def.get("type"), {}).get("special", ""),
 			"gate_bonus": 1.0,
 			"vs_normal": 1.0,
 			"side": "defender"
@@ -115,10 +121,13 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 				defender[-1].armor + int(advisor_scheme.get("value", 0)))
 
 	## Gate setup
-	if node_def.get("has_gate", false):
-		has_gate = true
-		gate_hp = int(node_def.get("gate_hp", 1200))
-		gate_max_hp = gate_hp
+	has_gate = bool(node_def.get("has_gate", false))
+	gate_hp = int(node_def.get("gate_hp", 1200)) if has_gate else 0
+	gate_max_hp = gate_hp
+
+func _approach_ticks(type: String, slot: String) -> int:
+	var front_time: int = {"archer": 0, "cavalry": 12, "infantry": 20, "siege": 25}.get(type, 20)
+	return front_time * (2 if slot in BACK else 1)
 
 ## ── Commands ───────────────────────────────────────────────────────────────
 
@@ -126,14 +135,15 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 func issue_order(order: String, target_id: String = "") -> Dictionary:
 	if status != "running":
 		return {"ok": false, "reason": "战斗未进行"}
+	if not orders_enabled:
+		return {"ok": false, "reason": "前哨战后开放军令"}
 	if cp < 1:
 		return {"ok": false, "reason": "指挥点不足"}
 	if order == "Q":
 		if target_id.is_empty():
 			return {"ok": false, "reason": "集火需指定目标"}
-		## Verify target is alive
-		if not _unit_alive(target_id, "defender") and not (has_gate and target_id == "gate"):
-			return {"ok": false, "reason": "目标已不存在"}
+		if not can_focus(target_id):
+			return {"ok": false, "reason": "没有部队能攻击此目标"}
 		## Duplicate target → reject, don't cost point
 		if order_q.get("target_id", "") == target_id:
 			return {"ok": false, "reason": "已经在集火该目标"}
@@ -145,7 +155,7 @@ func issue_order(order: String, target_id: String = "") -> Dictionary:
 		if not order_e.is_empty():
 			return {"ok": false, "reason": "坚守已生效，不叠加"}
 		cp -= 1
-		order_e = {"ticks_left": ORDER_E_TICKS}
+		order_e = {"ticks_left": ORDER_E_TICKS + int(hero_modifiers.get("hold_bonus_ticks", 0))}
 		command_seq += 1
 		return {"ok": true}
 	return {"ok": false, "reason": "未知命令"}
@@ -175,7 +185,7 @@ func advance_tick() -> Array:
 	## 3. Collect attack intentions (simultaneous)
 	var attacks: Array = []
 	for u in attacker:
-		if u.hp <= 0: continue
+		if u.hp <= 0 or tick < int(u.get("ready_at", 0)): continue
 		u.cooldown += 1
 		if u.cooldown >= u.attack_ticks:
 			u.cooldown = 0
@@ -184,7 +194,7 @@ func advance_tick() -> Array:
 				attacks.append({"attacker": u, "target": tgt})
 
 	for u in defender:
-		if u.hp <= 0: continue
+		if u.hp <= 0 or tick < int(u.get("ready_at", 0)): continue
 		u.cooldown += 1
 		if u.cooldown >= u.attack_ticks:
 			u.cooldown = 0
@@ -195,7 +205,10 @@ func advance_tick() -> Array:
 	## 4. Apply all damage simultaneously
 	for a in attacks:
 		var dmg := _calc_damage(a.attacker, a.target)
-		a.target.hp = maxi(0, a.target.hp - dmg)
+		if a.target.id == "gate":
+			gate_hp = maxi(0, gate_hp - dmg)
+		else:
+			a.target.hp = maxi(0, int(a.target.hp) - dmg)
 		events.append({"type": "attack", "from": a.attacker.id,
 		               "to": a.target.id, "damage": dmg})
 
@@ -206,13 +219,15 @@ func advance_tick() -> Array:
 
 	if not atk_alive:
 		status = "lost"
-		events.append({"type": "result", "status": "lost", "reason": "全军覆没"})
+		result_reason = "全军覆没"
+		events.append({"type": "result", "status": "lost", "reason": result_reason})
 	elif not def_alive and gate_ok:
 		status = "won"
 		events.append({"type": "result", "status": "won"})
 	elif tick >= MAX_TICKS:
 		status = "lost"
-		events.append({"type": "result", "status": "lost", "reason": "超时"})
+		result_reason = "超过180秒，目标仍未完成"
+		events.append({"type": "result", "status": "lost", "reason": result_reason})
 
 	return events
 
@@ -223,7 +238,8 @@ func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionar
 	var is_front: bool = unit.slot.left(1) == "F"
 
 	## Siege: gate first
-	if unit.type == "siege" and has_gate and gate_hp > 0:
+	if unit.side == "attacker" and has_gate and gate_hp > 0 and (
+		unit.type == "siege" or not enemies.any(func(enemy): return enemy.hp > 0)):
 		return {"id": "gate", "type": "gate", "hp": gate_hp,
 		        "armor": 0, "slot": "gate", "side": "gate"}
 
@@ -236,10 +252,8 @@ func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionar
 	if unit.side == "attacker" and not order_q.is_empty():
 		var focus_id: String = order_q.get("target_id", "")
 		for e in alive:
-			if e.id == focus_id:
+			if e.id == focus_id and _in_reach(unit, e, alive):
 				return e
-		## Target died – clear order
-		order_q = {}
 
 	## Cavalry flank: if own front col is empty and enemy back exists
 	if unit.type == "cavalry" and unit.special == "flank":
@@ -308,11 +322,13 @@ func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
 	var defend_mult: float = 1.0
 	if not order_e.is_empty() and target.side == "attacker":
 		defend_mult = 0.75
-		## Hero bonus for E on infantry
-		if hero_modifiers.has("infantry_armor_bonus") and target.type == "infantry":
-			pass  ## already baked into armor
 
-	var armor: int = target.get("armor", 0)
+	var armor: int = int(target.get("armor", 0))
+	# A bow company in the front rank loses its light protection under close attack.
+	if target.type == "archer" and target.slot in FRONT and attacker_u.type in ["infantry", "cavalry"]:
+		armor = maxi(0, armor - 10)
+	if not order_e.is_empty() and target.side == "attacker" and target.type == "infantry":
+		armor += int(hero_modifiers.get("hold_infantry_armor", 0))
 	var dmg: float = base * type_b * terrain_mult * defend_mult * 100.0 / (100.0 + armor)
 	return maxi(1, int(floorf(dmg)))
 
@@ -325,10 +341,27 @@ func _unit_alive(uid: String, side: String) -> bool:
 			return true
 	return false
 
+func _in_reach(unit: Dictionary, target: Dictionary, opponents: Array) -> bool:
+	if target.slot in FRONT or not opponents.any(func(enemy): return enemy.hp > 0 and enemy.slot in FRONT):
+		return true
+	return unit.type == "cavalry" and unit.slot.right(1) == target.slot.right(1) and not opponents.any(
+		func(enemy): return enemy.hp > 0 and enemy.slot == "F" + target.slot.right(1))
+
+func can_focus(target_id: String) -> bool:
+	if target_id == "gate":
+		return gate_hp > 0 and attacker.any(func(unit): return unit.hp > 0 and tick >= int(unit.get("ready_at", 0)) and unit.type == "siege")
+	for unit in attacker:
+		if unit.hp <= 0 or tick < int(unit.get("ready_at", 0)):
+			continue
+		for target in defender:
+			if target.id == target_id and target.hp > 0 and _in_reach(unit, target, defender):
+				return true
+	return false
+
 func _tick_orders(events: Array) -> void:
 	if not order_q.is_empty():
 		order_q.ticks_left -= 1
-		if order_q.ticks_left <= 0:
+		if order_q.ticks_left <= 0 or (order_q.target_id != "gate" and not _unit_alive(order_q.target_id, "defender")) or (order_q.target_id == "gate" and gate_hp <= 0):
 			order_q = {}
 	if not order_e.is_empty():
 		order_e.ticks_left -= 1
@@ -353,7 +386,7 @@ func loss_ratios() -> Array:
 func snapshot() -> Dictionary:
 	return {
 		"battle_id": battle_id, "tick": tick, "status": status,
-		"cp": cp, "cp_max": CP_MAX,
+		"cp": cp, "cp_max": CP_MAX, "orders_enabled": orders_enabled,
 		"order_q": order_q.duplicate(),
 		"order_e": order_e.duplicate(),
 		"attacker": attacker.map(func(u): return u.duplicate()),
@@ -367,7 +400,8 @@ func snapshot() -> Dictionary:
 func export_save() -> Dictionary:
 	return {
 		"battle_id": battle_id, "tick": tick, "status": status,
-		"cp": cp, "cp_cooldown": cp_cooldown,
+		"cp": cp, "cp_cooldown": cp_cooldown, "orders_enabled": orders_enabled,
+		"result_reason": result_reason,
 		"order_q": order_q.duplicate(),
 		"order_e": order_e.duplicate(),
 		"attacker": attacker.duplicate(true),
@@ -383,6 +417,8 @@ func restore_save(d: Dictionary) -> void:
 	battle_id = d.get("battle_id", "")
 	tick = int(d.get("tick", 0))
 	status = d.get("status", "idle")
+	orders_enabled = bool(d.get("orders_enabled", true))
+	result_reason = d.get("result_reason", "")
 	cp = int(d.get("cp", 2))
 	cp_cooldown = int(d.get("cp_cooldown", 0))
 	order_q = d.get("order_q", {}).duplicate()

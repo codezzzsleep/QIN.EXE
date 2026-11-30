@@ -7,6 +7,7 @@ signal state_changed(snapshot: Dictionary)
 signal battle_event(events: Array)
 signal battle_tick_signal(attacker: Array, defender: Array)
 signal camp_tick_signal()
+signal save_problem(reason: String)
 
 const SCHEMA_VERSION := 1
 const RULES_VERSION := "v1.0"
@@ -35,11 +36,17 @@ const HAN_MAX_PROTECTION := 2
 ## Training job
 var train_job: Dictionary = {}  ## The shared barracks action.
 var _shipment_seq := 0
+var _battle_seq := 0
+var _settled: Dictionary = {}
+var _receipts: Dictionary = {}
+var _revision := 0
+var _order_attempt: Dictionary = {}
+var _auto_save_count := 0
 var _prebattle_was_paused := false
 
 const CAMP_COMMANDS := ["manual_collect", "collect_from", "build", "upgrade", "cancel_construction",
 	"assign_workers", "start_production", "cancel_production", "base_gather", "emergency",
-	"train", "restore_readiness", "fill_order", "toggle_auto_collect", "toggle_auto_produce"]
+	"train", "restore_readiness", "basic_drill", "cancel_barracks", "fill_order", "toggle_auto_collect", "toggle_auto_produce"]
 
 ## Open slots (expand as campaign progresses)
 var _open_slots: Array = ["FL", "FC", "BC"]
@@ -63,7 +70,8 @@ func _process(delta: float) -> void:
 		clock.advance(delta)
 
 func load_data(data: Dictionary) -> void:
-	_data = data
+	_data = _normalize_save(data.duplicate(true))
+	data = _data
 	economy.setup(data.get("initial_state", {}), data.get("facility_defs", {}))
 	logistics.setup(data.get("transport", {}))
 	army.setup(
@@ -85,6 +93,12 @@ func start_new_game() -> Dictionary:
 	train_job = {}
 	_open_slots = ["FL", "FC", "BC"]
 	_shipment_seq = 0
+	_battle_seq = 0
+	_settled.clear()
+	_receipts.clear()
+	_revision = 0
+	_order_attempt.clear()
+	_auto_save_count = 0
 	_prebattle_was_paused = false
 	clock.restore({})
 	clock.resume()
@@ -93,8 +107,19 @@ func start_new_game() -> Dictionary:
 ## ── Main command dispatcher ─────────────────────────────────────────────────
 
 func command(cmd: String, payload: Dictionary = {}) -> Dictionary:
-	var result: Dictionary = _dispatch(cmd, payload)
+	var id := str(payload.get("command_id", ""))
+	if not id.is_empty() and _receipts.has(id):
+		return _receipts[id].duplicate(true)
+	if payload.has("expected_revision") and int(payload.expected_revision) != _revision:
+		return {"ok": false, "reason": "状态已更新，请查看最新情况"}
+	var result := _dispatch(cmd, payload)
 	if result.get("ok", false):
+		if cmd not in ["save", "load"]:
+			_revision += 1
+		if not id.is_empty():
+			_receipts[id] = result.duplicate(true)
+		if cmd in ["start_battle", "retreat", "acknowledge_result", "integrate"]:
+			_auto_save()
 		_emit()
 	return result
 
@@ -103,7 +128,17 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "请回营处理这项事务"}
 	match cmd:
 		"start_new_game":
+			if phase != "title":
+				return {"ok": false, "reason": "先返回主菜单"}
 			return start_new_game()
+		"return_to_title":
+			if phase != "title":
+				var saved := _save()
+				if not saved.ok:
+					return saved
+			phase = "title"
+			clock.pause()
+			return {"ok": true}
 		"set_speed":
 			clock.set_speed(int(payload.get("speed", 1)))
 			return {"ok": true}
@@ -144,15 +179,23 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"train":
 			return _cmd_train(payload.get("type", ""), payload.get("unit_id", ""))
 		"place_unit":
+			if phase not in ["camp", "prebattle"]:
+				return {"ok": false, "reason": "当前无法调整编队"}
 			return army.place_unit(
 				payload.get("unit_id", ""), payload.get("slot", ""), _open_slots)
 		"clear_slot":
+			if phase not in ["camp", "prebattle"]:
+				return {"ok": false, "reason": "当前无法调整编队"}
 			army.clear_slot(payload.get("slot", ""))
 			return {"ok": true}
 		"assign_hero":
+			if phase not in ["camp", "prebattle"]:
+				return {"ok": false, "reason": "仅营地和战前可任命"}
 			return army.assign_hero(payload.get("hero_id", ""),
 			                        economy._unlocks)
 		"assign_advisor":
+			if phase not in ["camp", "prebattle"]:
+				return {"ok": false, "reason": "仅营地和战前可任命"}
 			return army.assign_advisor(payload.get("advisor_id", ""),
 			                           economy._unlocks)
 		"select_node":
@@ -167,11 +210,15 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"acknowledge_result":
 			return _cmd_ack_result()
 		"integrate":
-			return map.integrate(
-				payload.get("node_id", ""), payload.get("method", "direct"))
+			if phase != "world":
+				return {"ok": false, "reason": "请在天下界面选择领地"}
+			return map.integrate(payload.get("node_id", ""), payload.get("method", "direct"), economy)
 		"restore_readiness":
-			return army.restore_readiness(
-				payload.get("unit_id", ""), economy, 100)
+			return _cmd_recover(payload.get("unit_id", ""))
+		"basic_drill":
+			return _cmd_basic_drill()
+		"cancel_barracks":
+			return _cmd_cancel_barracks()
 		"fill_order":
 			return _cmd_fill_order(payload.get("order_id", ""))
 		"toggle_auto_collect":
@@ -199,7 +246,7 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 		"save":
 			return _save()
 		"load":
-			return _load()
+			return _load(bool(payload.get("backup", false)))
 	return {"ok": false, "reason": "未知命令: " + cmd}
 
 ## ── Camp economy commands ──────────────────────────────────────────────────
@@ -232,7 +279,8 @@ func _cmd_train(utype: String, uid: String) -> Dictionary:
 	var r := army.start_train(utype, economy, uid)
 	if r.get("ok", false):
 		train_job = {
-			"unit_id": uid, "type": utype,
+			"unit_id": uid, "type": utype, "action": "train",
+			"cost": _data.unit_defs[utype].train_cost.duplicate(),
 			"ticks_left": int(r.get("train_ticks", 50))
 		}
 	return r
@@ -246,7 +294,42 @@ func _cmd_emergency() -> Dictionary:
 	if not economy.pay({"food": 20, "money": 10}):
 		return {"ok": false, "reason": "应急征集需要 20 粮和 10 钱"}
 	barracks.output_reserved = 8
-	train_job = {"action": "emergency", "facility_id": barracks.id, "ticks_left": 200}
+	train_job = {"action": "emergency", "facility_id": barracks.id, "ticks_left": 200,
+		"cost": {"food": 20, "money": 10}}
+	return {"ok": true}
+
+func _cmd_recover(id: String) -> Dictionary:
+	if not train_job.is_empty() or not economy.has_facility("barracks"):
+		return {"ok": false, "reason": "需要空闲的军营"}
+	var cost := army.readiness_cost(id)
+	if cost.is_empty() or int(cost.food) == 0:
+		return {"ok": false, "reason": "请选择需要复整的部队"}
+	if not economy.pay(cost):
+		return {"ok": false, "reason": "复整需要粮和军资，可先使用基础整训或应急征集"}
+	train_job = {"action": "recover", "targets": [id], "target": 100, "cost": cost, "ticks_left": 200}
+	return {"ok": true}
+
+func _cmd_basic_drill() -> Dictionary:
+	if not train_job.is_empty() or not economy.has_facility("barracks"):
+		return {"ok": false, "reason": "需要空闲的军营"}
+	var units := army.units.duplicate()
+	units.sort_custom(func(a, b): return a.readiness < b.readiness if a.readiness != b.readiness else a.id < b.id)
+	if units.size() < 3 or units.filter(func(unit): return unit.readiness >= 60).size() >= 3:
+		return {"ok": false, "reason": "至少拥有三队且当前无法编出三支整备≥60的部队时可整训"}
+	if not economy.pay({"food": 20}):
+		return {"ok": false, "reason": "整训需要20粮"}
+	train_job = {"action": "recover", "targets": [units[0].id, units[1].id, units[2].id],
+		"target": 60, "cost": {"food": 20}, "ticks_left": 200}
+	return {"ok": true}
+
+func _cmd_cancel_barracks() -> Dictionary:
+	if train_job.is_empty():
+		return {"ok": false, "reason": "军营没有作业"}
+	economy.add(train_job.get("cost", {}), "barracks_refund")
+	if train_job.get("action") == "emergency":
+		economy.get_facility(train_job.facility_id).output_reserved = 0
+	army.barracks_busy = false
+	train_job = {}
 	return {"ok": true}
 
 ## ── World/battle commands ──────────────────────────────────────────────────
@@ -272,10 +355,16 @@ func _cmd_select_node(nid: String) -> Dictionary:
 	return {"ok": true, "node": node_def.get("name", nid)}
 
 func _cmd_start_battle(bid: String) -> Dictionary:
+	if not bid.is_empty() and (bid == pending_battle_id or _settled.has(bid)):
+		return {"ok": true, "battle_id": bid, "duplicate": true}
 	if phase != "prebattle":
 		return {"ok": false, "reason": "先在战前界面确认"}
+	if not train_job.is_empty():
+		for unit in army.units_in_formation():
+			if unit.id in train_job.get("targets", []):
+				return {"ok": false, "reason": "编队中有军营正在整备的部队"}
 	if bid.is_empty():
-		bid = "battle_" + current_node + "_" + str(Time.get_unix_time_from_system())
+		bid = "battle_%s_%d" % [current_node, _battle_seq + 1]
 	var node_def: Dictionary = _data.get("nodes", {}).get(current_node, {})
 	var min_u: int = int(node_def.get("min_units", 3))
 	var check := army.can_deploy(min_u)
@@ -286,6 +375,8 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 	if not economy.reserve(cost):
 		return {"ok": false, "reason": "资源不足，无法出征"}
 	economy.commit(cost)
+	_battle_seq += 1
+	_order_attempt.clear()
 	expedition_snapshot = {"node": current_node, "cost": cost.duplicate(),
 	                        "battle_id": bid}
 	pending_battle_id = bid
@@ -300,8 +391,12 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 		var schemes: Dictionary = adv.get("schemes", {})
 		if not schemes.is_empty():
 			advisor_scheme = schemes.values()[0]
+	var modifiers: Dictionary = hero_def.get("passive", {}).duplicate()
+	var hold: Dictionary = hero_def.get("order_bonus", {}).get("E", {})
+	modifiers["hold_bonus_ticks"] = int(hold.get("duration_bonus", 0))
+	modifiers["hold_infantry_armor"] = int(hold.get("infantry_armor_bonus", 0))
 	battle.begin(bid, army.formation.duplicate(), node_def,
-	             hero_def.get("passive", {}), advisor_scheme,
+	             modifiers, advisor_scheme,
 	             _data.get("unit_defs", {}), army)
 	phase = "battle"
 	clock.set_speed(1)
@@ -311,6 +406,13 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 func _cmd_issue_order(order: String, target_id: String) -> Dictionary:
 	if phase != "battle":
 		return {"ok": false, "reason": "战斗未进行"}
+	if not battle.orders_enabled:
+		return {"ok": false, "reason": "前哨战后开放军令"}
+	if clock.paused:
+		if order not in ["Q", "E"]:
+			return {"ok": false, "reason": "未知军令"}
+		_order_attempt = {"order": order, "target": target_id}
+		return {"ok": true, "queued": true}
 	return battle.issue_order(order, target_id)
 
 func _cmd_retreat() -> Dictionary:
@@ -361,6 +463,9 @@ func _on_tick(tick_num: int) -> void:
 				var barracks := economy.get_facility(train_job.facility_id)
 				barracks.local_buffer += 8
 				barracks.output_reserved = 0
+			elif train_job.get("action") == "recover":
+				for id in train_job.targets:
+					army.restore_free(id, int(train_job.target))
 			else:
 				army.finish_train(train_job.unit_id, train_job.type)
 			train_job = {}
@@ -372,6 +477,11 @@ func _on_tick(tick_num: int) -> void:
 	logistics.auto_tick(economy, tick_num)
 	map.tick_income(economy)
 	if phase == "battle":
+		if not _order_attempt.is_empty():
+			var order := battle.issue_order(_order_attempt.order, _order_attempt.target)
+			if not order.ok:
+				save_problem.emit(order.reason)
+			_order_attempt.clear()
 		var events := battle.advance_tick()
 		if not events.is_empty():
 			battle_event.emit(events)
@@ -384,7 +494,10 @@ func _on_tick(tick_num: int) -> void:
 	else:
 		camp_tick_signal.emit()
 	if phase != previous_phase:
+		_auto_save()
 		_emit()
+	elif tick_num % 100 == 0:
+		_auto_save()
 
 func _refresh_camp_unlocks() -> void:
 	if logistics.manual_arrivals >= 2 and economy.has_unlock("first_win_Q01"):
@@ -404,6 +517,8 @@ func _on_facility_built(info: Dictionary) -> void:
 ## ── Battle settlement ──────────────────────────────────────────────────────
 
 func _finish_battle() -> void:
+	if pending_battle_id.is_empty() or _settled.has(pending_battle_id):
+		return
 	var is_win: bool = battle.status == "won"
 	var is_retreat: bool = battle.status == "retreated"
 	var node_id: String = expedition_snapshot.get("node", current_node)
@@ -426,8 +541,7 @@ func _finish_battle() -> void:
 	## Han chapter protection: refund on loss (not retreat)
 	var protected: bool = false
 	var total_han_failures: int = 0
-	for _bid in han_failures:
-		total_han_failures += 1
+	total_han_failures = han_failures.size()
 
 	if not is_win and not is_retreat \
 	   and node_id in HAN_PROTECTION_NODES \
@@ -438,8 +552,8 @@ func _finish_battle() -> void:
 		var cost: Dictionary = expedition_snapshot.get("cost", {})
 		economy.add(cost, "han_refund_" + pending_battle_id)
 		## Restore participating units to readiness 100
-		for u in army.units_in_formation():
-			army.restore_readiness(u.id, economy, 100)
+		for loss in losses:
+			army.restore_free(loss.unit_id, 100)
 		protected = true
 
 	battle_result = {
@@ -448,8 +562,12 @@ func _finish_battle() -> void:
 		"status": battle.status,
 		"rewards": rewards,
 		"han_protected": protected,
+		"reason": battle.result_reason,
 		"losses": losses
 	}
+	if not is_win and not is_retreat and node_id in HAN_PROTECTION_NODES and not protected:
+		battle_result["protection_exhausted"] = true
+	_settled[pending_battle_id] = battle_result.duplicate(true)
 	phase = "result"
 
 ## ── Snapshot ───────────────────────────────────────────────────────────────
@@ -457,6 +575,7 @@ func _finish_battle() -> void:
 func snapshot() -> Dictionary:
 	return {
 		"phase": phase,
+		"revision": _revision,
 		"current_node": current_node,
 		"economy": {
 			"onhand": economy.onhand.duplicate(),
@@ -512,64 +631,138 @@ func _facility_resource(fid: String) -> String:
 
 ## ── Save / Load ────────────────────────────────────────────────────────────
 
-func _save() -> Dictionary:
-	var data: Dictionary = {
+func export_state() -> Dictionary:
+	return {
 		"schema": SCHEMA_VERSION, "rules": RULES_VERSION,
-		"phase": phase, "current_node": current_node,
+		"content_version": str(_data.get("content_version", _data.get("schema", 1))),
+		"revision": _revision, "phase": phase, "current_node": current_node,
 		"pending_battle_id": pending_battle_id,
 		"expedition_snapshot": expedition_snapshot.duplicate(true),
-		"battle_result": battle_result.duplicate(true),
-		"han_failures": han_failures.duplicate(),
-		"train_job": train_job.duplicate(true),
-		"shipment_seq": _shipment_seq,
-		"open_slots": _open_slots.duplicate(),
-		"economy": economy.export_save(),
-		"logistics": logistics.export_save(),
-		"army": army.export_save(),
+		"battle_result": battle_result.duplicate(true), "settled": _settled.duplicate(true),
+		"receipts": _receipts.duplicate(true), "order_attempt": _order_attempt.duplicate(),
+		"han_failures": han_failures.duplicate(), "train_job": train_job.duplicate(true),
+		"shipment_seq": _shipment_seq, "battle_seq": _battle_seq,
+		"prebattle_was_paused": _prebattle_was_paused,
+		"open_slots": _open_slots.duplicate(), "economy": economy.export_save(),
+		"logistics": logistics.export_save(), "army": army.export_save(),
 		"battle": battle.export_save() if phase == "battle" else {},
-		"map": map.export_save(),
-		"clock": clock.export_save()
+		"map": map.export_save(), "clock": clock.export_save()
 	}
-	var json := JSON.stringify(data, "\t")
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not file:
-		return {"ok": false, "reason": "写盘失败"}
-	file.store_string(json)
+
+func _auto_save() -> void:
+	if not is_inside_tree() or phase == "title":
+		return
+	var result := _save()
+	if not result.ok:
+		clock.pause()
+		_auto_save_count += 1
+		if _auto_save_count == 1:
+			save_problem.emit(result.reason)
+	else:
+		_auto_save_count = 0
+
+func _save() -> Dictionary:
+	if phase == "title":
+		return {"ok": false, "reason": "先开始一局再保存"}
+	var payload := JSON.stringify(export_state())
+	var text := JSON.stringify({"sha256": payload.sha256_text(), "payload": payload})
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval(
-			"localStorage.setItem('conquest_v1',%s)" % JSON.stringify(json), true)
+		var success: Variant = JavaScriptBridge.eval(
+			"(()=>{try{localStorage.setItem('conquest_v1',%s);return true}catch(e){return false}})()" %
+			JSON.stringify(text), true)
+		if success != true:
+			return {"ok": false, "reason": "浏览器存储不可写"}
+		return {"ok": true}
+
+	var file := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	if file == null:
+		return {"ok": false, "reason": "写盘失败，已有存档仍可用"}
+	file.store_string(text)
+	file.flush()
+	var failed := file.get_error() != OK
+	file.close()
+	if failed or not _parse_save(FileAccess.get_file_as_string(SAVE_PATH + ".tmp")).ok:
+		return {"ok": false, "reason": "无法验证临时存档"}
+	if FileAccess.file_exists(SAVE_PATH) and _parse_save(FileAccess.get_file_as_string(SAVE_PATH)).ok:
+		if DirAccess.copy_absolute(SAVE_PATH, SAVE_PATH + ".bak") != OK:
+			return {"ok": false, "reason": "无法保留上一份存档"}
+	if DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) != OK:
+		return {"ok": false, "reason": "无法更新存档，旧档仍可用"}
 	return {"ok": true}
 
-func _load() -> Dictionary:
-	var text := ""
-	if OS.has_feature("web"):
-		var raw = JavaScriptBridge.eval(
-			"localStorage.getItem('conquest_v1')||''", true)
-		if raw is String: text = raw
-	if text.is_empty() and FileAccess.file_exists(SAVE_PATH):
-		text = FileAccess.get_file_as_string(SAVE_PATH)
+func _parse_save(text: String) -> Dictionary:
 	if text.is_empty():
 		return {"ok": false, "reason": "没有存档"}
-	var parsed = JSON.parse_string(text)
-	if not parsed is Dictionary:
+	var parser := JSON.new()
+	if parser.parse(text) != OK or not parser.data is Dictionary:
 		return {"ok": false, "reason": "存档损坏"}
-	if int(parsed.get("schema", 0)) != SCHEMA_VERSION:
+	var saved: Dictionary = parser.data
+	if saved.has("payload"):
+		var raw: String = saved.get("payload", "")
+		if raw.sha256_text() != saved.get("sha256", "") or parser.parse(raw) != OK or not parser.data is Dictionary:
+			return {"ok": false, "reason": "存档校验失败"}
+		saved = parser.data
+	if int(saved.get("schema", 0)) != SCHEMA_VERSION or saved.get("rules", "") != RULES_VERSION:
 		return {"ok": false, "reason": "存档版本不兼容"}
-	phase = parsed.get("phase", "camp")
-	current_node = parsed.get("current_node", "")
-	pending_battle_id = parsed.get("pending_battle_id", "")
-	expedition_snapshot = parsed.get("expedition_snapshot", {}).duplicate(true)
-	battle_result = parsed.get("battle_result", {}).duplicate(true)
-	han_failures = parsed.get("han_failures", {}).duplicate()
-	train_job = parsed.get("train_job", {}).duplicate(true)
-	_shipment_seq = int(parsed.get("shipment_seq", 0))
-	_open_slots = parsed.get("open_slots", ["FL", "FC", "BC"]).duplicate()
-	economy.restore(parsed.get("economy", {}))
-	logistics.restore(parsed.get("logistics", {}))
-	army.restore(parsed.get("army", {}))
-	if phase == "battle" and not parsed.get("battle", {}).is_empty():
-		battle.restore_save(parsed.get("battle", {}))
-	map.restore(parsed.get("map", {}))
-	clock.restore(parsed.get("clock", {}))
-	_emit()
-	return {"ok": true}
+	var saved_phase: String = saved.get("phase", "")
+	if saved_phase not in ["camp", "world", "prebattle", "battle", "result"]:
+		return {"ok": false, "reason": "存档阶段无效"}
+	for section in ["economy", "logistics", "army", "map", "clock"]:
+		if not saved.get(section) is Dictionary or saved[section].is_empty():
+			return {"ok": false, "reason": "存档缺少必要数据"}
+	if saved_phase == "battle" and (not saved.get("battle") is Dictionary or saved.battle.is_empty()):
+		return {"ok": false, "reason": "存档缺少当前战斗"}
+	return {"ok": true, "state": _normalize_save(saved)}
+
+func _normalize_save(value: Variant) -> Variant:
+	if value is Dictionary:
+		for key in value:
+			value[key] = _normalize_save(value[key])
+	elif value is Array:
+		for index in range(value.size()):
+			value[index] = _normalize_save(value[index])
+	elif value is float and value == floorf(value):
+		return int(value)
+	return value
+
+func _load(use_backup: bool = false) -> Dictionary:
+	var text := ""
+	if OS.has_feature("web"):
+		var raw: Variant = JavaScriptBridge.eval(
+			"(()=>{try{return localStorage.getItem('conquest_v1')||''}catch(e){return ''}})()", true)
+		if raw is String:
+			text = raw
+	else:
+		var path := SAVE_PATH + ".bak" if use_backup else SAVE_PATH
+		if FileAccess.file_exists(path):
+			text = FileAccess.get_file_as_string(path)
+	var parsed := _parse_save(text)
+	if not parsed.ok:
+		parsed["backup_available"] = not OS.has_feature("web") and FileAccess.file_exists(SAVE_PATH + ".bak")
+		return parsed
+	_apply_save(parsed.state)
+	return {"ok": true, "backup": use_backup}
+
+func _apply_save(data: Dictionary) -> void:
+	phase = data.phase
+	current_node = data.get("current_node", "")
+	pending_battle_id = data.get("pending_battle_id", "")
+	expedition_snapshot = data.get("expedition_snapshot", {}).duplicate(true)
+	battle_result = data.get("battle_result", {}).duplicate(true)
+	han_failures = data.get("han_failures", {}).duplicate()
+	train_job = data.get("train_job", {}).duplicate(true)
+	_shipment_seq = int(data.get("shipment_seq", 0))
+	_battle_seq = int(data.get("battle_seq", 0))
+	_revision = int(data.get("revision", 0))
+	_receipts = data.get("receipts", {}).duplicate(true)
+	_settled = data.get("settled", {}).duplicate(true)
+	_order_attempt = data.get("order_attempt", {}).duplicate()
+	_prebattle_was_paused = bool(data.get("prebattle_was_paused", false))
+	_open_slots = data.get("open_slots", ["FL", "FC", "BC"]).duplicate()
+	economy.restore(data.economy)
+	logistics.restore(data.logistics)
+	army.restore(data.army)
+	map.restore(data.map)
+	if phase == "battle":
+		battle.restore_save(data.battle)
+	clock.restore(data.clock)

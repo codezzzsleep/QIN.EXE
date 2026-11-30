@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Harness = preload("res://tests/conquest_test_harness.gd")
+
 var failures := 0
 var data: Dictionary
 
@@ -10,6 +12,7 @@ func _initialize() -> void:
 	_manual_and_auto()
 	_worker_limits()
 	_han_workshop()
+	_han_protection()
 	quit(failures)
 
 func _fresh() -> ConquestCore:
@@ -124,3 +127,46 @@ func _han_workshop() -> void:
 		and core.economy.available("material") == old_material - 3
 		and int(core.economy.get_facility("workshop").get("local_buffer", 0)) == 4)
 	core.free()
+
+func _han_protection() -> void:
+	var core := Harness.army_ready()
+	for index in range(4):
+		if index > 0:
+			core = _prepare_attempt(core, index)
+		var id := "loss_%d" % index
+		var old_food := core.economy.available("food")
+		var old_supply := core.economy.available("supplies")
+		var launched := Harness.launch(core, "Q01", id)
+		# Settle a controlled loss of every deployed unit at the transaction boundary.
+		for unit in core.battle.attacker:
+			unit.hp = 0
+		if index == 3:
+			core.command("retreat")
+			_check("T-HAN-04 retreat never consumes protection or returns expenses",
+				launched.ok and core.han_failures.size() == 2 and core.economy.available("food") == old_food - 20)
+			break
+		core.battle.status = "lost"
+		core._finish_battle()
+		var protected := index < 2
+		_check("T-HAN-%02d refunds and protection readiness on attempted loss" % (index + 1),
+			launched.ok and core.battle_result.han_protected == protected
+			and core.han_failures.size() == mini(index + 1, 2)
+			and core.economy.available("food") == old_food - (0 if protected else 20)
+			and core.economy.available("supplies") == old_supply - (0 if protected else 8)
+			and (not protected or core.army.units_in_formation().all(func(unit): return unit.readiness == 100)))
+		if index == 0:
+			core._finish_battle()
+			_check("T-HAN-05 same battle cannot refund twice", core.han_failures.size() == 1
+				and core.economy.available("food") == old_food)
+	core.free()
+
+func _prepare_attempt(core: ConquestCore, index: int) -> ConquestCore:
+	core.command("acknowledge_result")
+	if index == 3:
+		for unit in core.army.units:
+			core.command("restore_readiness", {"unit_id": unit.id})
+			Harness.advance(core, 200)
+		core.command("emergency")
+		Harness.advance(core, 200)
+		Harness.collect(core, "test_barracks")
+	return core
