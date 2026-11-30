@@ -33,7 +33,12 @@ def set_conquest_web_entry(path: Path) -> None:
     config['args'] += ['--scene', f'res://{CONQUEST_SCENE}']
     html = html[:match.start(1)] + json.dumps(config, separators=(',', ':')) + html[match.end(1):]
     html = html.replace('<html lang="en">', '<html lang="zh-CN">', 1)
-    html = re.sub(r'<title>[^<]*</title>', '<title>大秦：2076 · 征讨世界</title>', html, count=1)
+    title = '大秦：2076 · 征讨世界'
+    html = re.sub(r'<title>[^<]*</title>', f'<title>{title}</title>', html, count=1)
+    loaded = "setStatusMode('hidden');"
+    if html.count(loaded) != 1:
+        raise SystemExit('Could not find the Godot Web startup completion callback.')
+    html = html.replace(loaded, f'document.title = {json.dumps(title, ensure_ascii=False)};\n\t\t\t{loaded}')
     path.write_text(html, encoding='utf-8')
 
 
