@@ -10,6 +10,16 @@
       "title": "Imperial Decree",
       "path": "res://assets/audio/score/imperial_decree.ogg",
       "volume_db": 0.0
+    },
+    "chronicle": {
+      "title": "天下未安 · 新序曲",
+      "path": "res://assets/audio/score/chronicle_overture.ogg",
+      "volume_db": -1.0
+    },
+    "frontline": {
+      "title": "军令在途 · 前线",
+      "path": "res://assets/audio/score/chronicle_tension.ogg",
+      "volume_db": -1.0
     }
   },
   "crossfade_seconds": 2.0,

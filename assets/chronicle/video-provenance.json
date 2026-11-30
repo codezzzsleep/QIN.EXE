@@ -1,0 +1,58 @@
+{
+  "authorization": "2026-11-30 maximum 8 videos, each at most15 seconds",
+  "submitted_jobs": 4,
+  "clips": [
+    {
+      "id": "unified",
+      "task_id": "468835747623443",
+      "model": "MiniMax-H3",
+      "seconds": 10.125,
+      "reference": "assets/expedition/unified_qin.jpg",
+      "reference_sha256": "2b37e9320fd64e3a8429d7c7bf25d76d5bc808e9969c0a1f9a30373a56d6918c",
+      "prompt": "史诗历史电影，横幅16:9，保持参考画面中秦代玄黑与青铜的美术、人物、建筑和构图。公元前221年，六国归一。低机位缓慢穿过咸阳宫前整齐的玄甲军阵，风吹黑色旌旗和帝王衣袍，带尘的暖金晨光，末段缓慢抬镜见皇帝立于殿阶。真实克制的动作与庄严气势。一镜到底，环境细节稳定，保留真实人物，不要卡通，不要文字字幕水印，不生成音乐或说话。",
+      "source_sha256": "ba983839b7a6967302415f6f64ac7694694cc8d9a2ca2cce77b733b4d33418ba",
+      "native_sha256": "8027fb684dfd11c078b83aaa1c2b4c20064522552b03f1ec5a2717d38592b640",
+      "web_sha256": "5d20140c85e16ddbaa330e67b8e7ed65424f798ea9c9fce3bbdeec0f7e45a2df",
+      "audio": false
+    },
+    {
+      "id": "awakening",
+      "task_id": "468835747623446",
+      "model": "MiniMax-H3",
+      "seconds": 8.0,
+      "reference": "assets/prologue/awakening.jpg",
+      "reference_sha256": "9fadc608aceabaf7b3fc4b5c9311ff5b1755d245e0bea8e5bd80b23f600d656a",
+      "prompt": "横幅16:9电影镜头，沿用首帧的始皇帝与秦宫。深夜，微弱的青色未来光线在竹简与青铜器边缘浮现，皇帝抬眼，薄薄的光纹有规律地汇聚，黑金与冷青对照，镜头从案上简牍慢推到人物侧影，呈现来自2076的未知力量，保持庄严历史悬疑，一镜到底。不要未来都市，不要科幻装甲，不要任何可见文字，不生成语音或音乐。",
+      "source_sha256": "ec508223ed3913a8324171b27cc27403e49984a2713caef9bc05cd7e1690f3f3",
+      "native_sha256": "0c6e111de1a59fc8673242f6b324fbe9552c828bee0e0d542dcf492c5e126d4a",
+      "web_sha256": "ebb93839d3dcf8b75de3637e128f649852a4ee43086a9639cada115f23d76c47",
+      "audio": false
+    },
+    {
+      "id": "broken_road",
+      "task_id": "468835655123480",
+      "model": "MiniMax-H3",
+      "seconds": 10.125,
+      "reference": "assets/expedition/yumen_bridge.jpg",
+      "reference_sha256": "df07bab68380118be7fbd511561f21e4d1074aefbe96502ae7b1c2e9fe81d90a",
+      "prompt": "横幅16:9写实历史短剧，保持首帧玉门关外荒漠山口与断桥环境。镜头从断桥缺失的木板缓慢拉向停在安全岸边的秦军粮车与护卫，黑旗在风中拍动，粮袋压着木车，士卒望向不能通行的道路，一名传令兵从远处奔来停在车旁。用停住的粮队和前方断路形成悬念，没有人坠落、没有战斗或血腥。一镜到底，地形稳定，古代木车，不要现代元素，不要文字，不生成语音或音乐。",
+      "source_sha256": "208a37920750326f517cb35824f6a11dfc17d334c751e47412df03f2175f2e12",
+      "native_sha256": "f640e70dbb98ffef106861c9c39f8a61580ab1c506540d10aff0518f4db0c3a4",
+      "web_sha256": "c1544f1ed85f0be5e6671f169eae6f1a387fea909f2957968d4e44483dff8d66",
+      "audio": false
+    },
+    {
+      "id": "dispatch",
+      "task_id": "468835942486595",
+      "model": "MiniMax-H3",
+      "seconds": 8.0,
+      "reference": "assets/participation/courier_ride.jpg",
+      "reference_sha256": "7b2ddddb2b530f0b411fbf884ef59662dd66d43b8b977028637f2a24d557c663",
+      "prompt": "横幅16:9历史电影，严格延续参考的秦代玄黑金色风格。军令已发，骑马的秦军传令使从关城启程，马匹由慢步自然加速，玄旗与披风在风里展开，镜头跟随人物向通往远方的驿路推进，尘土少量扬起，体现一道决定开始影响真实世界。日光电影摄影，真实马匹动作，没有冲锋战斗，没有字幕水印，不生成音乐或对白。",
+      "source_sha256": "398110957409ee45d2858ec9316ec99d0cf5262e499f772f8969be606a03a096",
+      "native_sha256": "b57e287c41d899aed0655fda7fa99b17f696d5324ae9281c55ad50e83168c729",
+      "web_sha256": "bde36dea31944de226476084a7abf97ddc756f4014b2ca32caf140c31d5b6ff8",
+      "audio": false
+    }
+  ]
+}

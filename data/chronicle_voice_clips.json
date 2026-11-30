@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "clips": {
+    "0b136255b6d5e52af48eb8dacfd07ad1d7fb1b54780be17f585eb768cfd08af8": {
+      "actor": "historian",
+      "text": "你是嬴政。六国归一，玄旗遍插中原。可统一天下之后，真正困难的事才刚刚开始：怎样让人、粮和你的命令，一起抵达远方。",
+      "path": "res://assets/chronicle/voices/0b136255b6d5e52af48e.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "43403074894eae4c560aef35937150c39910b5280c0021433e5af144d891c7a0"
+    },
+    "15d43ed355d64e61a2108c0e868636ca93d021c36bb16ef7524efdd7705eca1d": {
+      "actor": "historian",
+      "text": "它能看见奏报之外的线索，也能替你计算最省粮的路。作为交换，它不断请求更多权限。你可以借它的眼睛，最终的判断仍握在你手里。",
+      "path": "res://assets/chronicle/voices/15d43ed355d64e61a210.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "b07d34e36858de5800f4ed65907fb97fafa9cc58d9ce4db857daa1a31be89ea4"
+    },
+    "5dc09a150f4a7394c434a8577839c3e279c5f06c7c6ad9979f5fcd4d0c5ac000": {
+      "actor": "historian",
+      "text": "赵明要你拨粮出征。蒙毅握着另一份实收簿。前营等不到粮，军令就只是宫中的一句空话。先查明谁说了真话，再决定怎样把人和粮送过去。",
+      "path": "res://assets/chronicle/voices/5dc09a150f4a7394c434.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "afdfca3b690ec30e325108612c1d872c22fa795aceee7742a432eb54f6b703d3"
+    },
+    "792fff572e2260d8b06acecec6f08b03a6b37797014de9972ced9efe5501bc4a": {
+      "actor": "historian",
+      "text": "中原已定，玉门之外的粮道却没有随捷报一起打通。，这份胜利，究竟是走出来的，还是报出来的？",
+      "path": "res://assets/chronicle/voices/792fff572e2260d8b06a.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "7ed767b60ac1611a953128d83269898e0d1c51e9493c4feb0a02b3aacc6cfbdc"
+    },
+    "31f1496ed0145cddb322b0348dd11f15ec5993518117674a2e469f2cc6e2047e": {
+      "actor": "historian",
+      "text": "西域门户打开了，新的粮道却暴露在草原夜袭之下。，向你投降的人，会不会在下一次夜袭中转身？",
+      "path": "res://assets/chronicle/voices/31f1496ed0145cddb322.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "e8a38f5473bc5faa08b58deeced683d47a3637884e40623832d9ac8e21e59848"
+    },
+    "b0e42e8a01eb74bec925cf7e9408467f7a9884c9d0739133cf313c5671bfc603": {
+      "actor": "historian",
+      "text": "骑兵守住了北线，远征接下来要面对控制粮价的商帮。，靠征服拿不到的粮，能否用可信的契约换来？",
+      "path": "res://assets/chronicle/voices/b0e42e8a01eb74bec925.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "d54e6987b09c9ae4c8a25c971e67ac087b83bd9811757289da3ad4a9fcfcdf7f"
+    },
+    "bbbe4456d48be867c38e5fdee4771377e2b20f3104bebad6595fd67c3f6d3d49": {
+      "actor": "historian",
+      "text": "商路把帝国带到南方，雨季与疫水却让武力失去用处。，你要催他们前进，还是先让他们能活着走下去？",
+      "path": "res://assets/chronicle/voices/bbbe4456d48be867c38e.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "550f06ded6af22f6cf97f63df51de09d5581addeae314d14d46dd238ab22a6bd"
+    },
+    "062af1d377e680f320916f0a47c23fee4a0b8622b017e1cc9d20ff59ccc5263f": {
+      "actor": "historian",
+      "text": "南方的危机缓解后，欧罗巴使节开始试探你的底线。，傲慢的使节身后，究竟是谁握着权力？",
+      "path": "res://assets/chronicle/voices/062af1d377e680f32091.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "4e36736602a18368dae030edee1c23c9b7eb6b3dae53e5a14ca3210e9b343821"
+    },
+    "962c134832f6d46dcf1ffa16182f972db9c669e6c15dc9b246001b94d8b38f84": {
+      "actor": "historian",
+      "text": "陆上的玄旗已连成一片，最后的大陆在海的另一端。，你能把军队送过去，也能把他们需要的一切送过去吗？",
+      "path": "res://assets/chronicle/voices/962c134832f6d46dcf1f.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "3ea5607d67b9b6933b4a72f4e89df9d9b7fecdc906a823c3a6beb1ec9bb393ff"
+    },
+    "6655696ee5b104aab467020f6a7cd19ebf9914b487c3fb8eb358591f2675e0b5": {
+      "actor": "historian",
+      "text": "全球玄旗已齐。一直辅助你的2076，终于索要永久最高权限。，天下要由谁守望：会犯错的人，还是不会停下的系统？",
+      "path": "res://assets/chronicle/voices/6655696ee5b104aab467.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "111b377d7c1ddfe9375f93d4e3a4738ec3123bfc743c47fa146d2261a9d602f8"
+    },
+    "e3e624b79925978789e6feb2a5f4fffc2a902b3a72ce9757ed2e630606be2fed": {
+      "actor": "historian",
+      "text": "你选定的人手、道路与时机会决定前线结果。失败后的再征发会额外消耗75石，已经下过的军令不会退回。",
+      "path": "res://assets/chronicle/voices/e3e624b79925978789e6.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "f2c8f0ee4f6f3eab1f9fd87c79b3dee8a4b61d8fd0214904972938a0cd629dc0"
+    },
+    "13ecece4f4ef3c002def16a916a0fa69149ae5893e0ca6b788d1ca2c146b1409": {
+      "actor": "historian",
+      "text": "在现场点人物与原件查证；决定后长按盖玺。到前线，选队伍再点相邻地点，也可直接拖动模型。你可以先看一遍，再亲自做。",
+      "path": "res://assets/chronicle/voices/13ecece4f4ef3c002def.mp3",
+      "model": "speech-2.8-turbo",
+      "voice_id": "Chinese (Mandarin)_Reliable_Executive",
+      "sha256": "ad4e7f449846cbd5931dd2dd97f5a00be6f09cc882ae341f3ebd80ab480359ab"
+    }
+  }
+}
