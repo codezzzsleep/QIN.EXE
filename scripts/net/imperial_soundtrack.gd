@@ -182,7 +182,9 @@ func apply_levels() -> void:
 		return
 	players[active_index].volume_db=level+linear_to_db(maxf(0.0001,sin(blend*PI*0.5)))
 	if outgoing_index>=0:
-		var outgoing_key: String="court" if players[outgoing_index].stream==tracks["court"] else "command"
+		var outgoing_key: String=current
+		for key in tracks:
+			if players[outgoing_index].stream==tracks[key]:outgoing_key=key;break
 		var outgoing_level:=float(manifest["tracks"][outgoing_key]["volume_db"])+user_gain-speech_duck_db*duck_amount
 		players[outgoing_index].volume_db=outgoing_level+linear_to_db(maxf(0.0001,cos(blend*PI*0.5)))
 
