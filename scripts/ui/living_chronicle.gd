@@ -269,10 +269,19 @@ func draw_mission() -> void:
  if not is_instance_valid(play_layer) or mission.state.is_empty():return
  for n in play_layer.get_children():
   if n is Label and n.position==Vector2(45,28):n.text="军令正在执行 · "+core.chapter()["region"]
+  if n is Label and n.text.begins_with("这仍是推演"):n.text="诏令已经生效。亲自复核每条执行通路，把具名复核与撤回落实到线路上。"
  if mission.state["status"]=="playing":
   var info: String="已盖玺 · 国库%d石 · 每道行军令耗1刻" % int(view["grain"])
   if int(mission.state["turn"])==0:info+=" · 先点相邻地点，再选人下令"
   text_at(play_layer,info,Vector2(47,720),Vector2(1020,28),17,JADE)
+
+func pause_mission() -> void:
+ show_modal("mission_pause")
+ panel_at(modal_panel,Vector2(300,210),Vector2(840,420))
+ text_at(modal_panel,"军令已生效，队伍停在刚才那一步。",Vector2(341,246),Vector2(756,80),30,GOLD)
+ button(modal_panel,"close_modal","继续刚才的调度",Vector2(341,366),Vector2(756,60),close_modal,true)
+ button(modal_panel,"mission_title","回御座 · 保留这道军令",Vector2(341,448),Vector2(756,60),func():close_modal();show_title())
+ text_at(modal_panel,"离开会保存当前进度，已经发生的征发与损耗不会撤回。",Vector2(341,540),Vector2(756,57),20,JADE)
 
 func mission_action(kind: String,target: String="") -> void:
  if explicit_pause() or not modal.is_empty():return
