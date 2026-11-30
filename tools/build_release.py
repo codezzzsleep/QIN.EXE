@@ -75,7 +75,9 @@ def build(output: Path, label: str, godot: str) -> dict:
             'native_online_default': False, 'story_source': 'data/seven_campaign.json',
             'outline_commit': json.loads((ROOT / 'data/seven_campaign.json').read_text())['outline_commit'],
             'entry_scene': re.search(r'^run/main_scene="res://([^"]+)"', (ROOT / 'project.godot').read_text(), re.M)[1],
-            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json', 'video_generation': False}
+            'presentation_source': 'data/participation_direction.json', 'gameplay_source': 'data/expedition_play.json',
+            'runtime_video_generation': False,
+            'prerecorded_video_source': 'assets/chronicle/video-provenance.json'}
     for folder in (web, windows):
         (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
