@@ -110,7 +110,7 @@ func show_title() -> void:
  button(shell,"resume","继续朕的天下",Vector2(65,674),Vector2(275,51),resume_game).disabled=saved.is_empty()
  button(shell,"demo","看一次如何改变现场",Vector2(357,674),Vector2(278,51),show_demo)
  paragraph("统一之后：查明局势，组织人手，把未来的知识变成真正的路与制度。",Vector2(65,747),Vector2(620,43),17,JADE)
- button(shell,"conquest","⚔ 征服世界（疯狂水世界风格新模式）",Vector2(65,799),Vector2(570,45),_launch_conquest)
+ button(shell,"conquest","⚔ 征服世界",Vector2(825,669),Vector2(487,66),_launch_conquest,true)
 func new_game() -> void:
  soundtrack.unlock();voice.stop();opening_page=0;(core as TransformationCampaign).start(data);show_opening()
 func _launch_conquest() -> void:

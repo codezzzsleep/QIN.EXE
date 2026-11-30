@@ -25,6 +25,18 @@ var _terrain_kind := ""
 var _facility_names: Dictionary = {}
 var _ceremony: ConquestUnificationScreen
 var _objective_label: Label
+var _score: ImperialSoundtrack
+var _fps_label: Label
+var _fps_elapsed := 0.0
+var _show_fps := false
+var _pan := Vector3.ZERO
+var _zoom := 23.9
+
+class ConquestScore extends ImperialSoundtrack:
+	func settings_path() -> String:
+		return "user://conquest_audio_v1.json"
+	func settings_storage() -> String:
+		return "qin.conquest.audio.v1"
 var _snap: Dictionary = {}  ## latest snapshot
 
 ## Persistent panel references
@@ -62,6 +74,10 @@ func _ready() -> void:
 	core.camp_tick_signal.connect(_on_camp_tick)
 	core.save_problem.connect(func(reason): _notify(reason))
 	add_child(core)
+	_score = ConquestScore.new()
+	_score.name = "ConquestScore"
+	add_child(_score)
+	_show_fps = "--conquest-perf" in OS.get_cmdline_user_args()
 
 	## Build top-level layout
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -115,6 +131,19 @@ func _ready() -> void:
 	_on_state_changed(core.snapshot())
 
 func _process(delta: float) -> void:
+	if _show_fps and is_instance_valid(_fps_label):
+		_fps_elapsed += delta
+		if _fps_elapsed >= 0.3:
+			_fps_elapsed = 0.0
+			_fps_label.text = "FPS %d" % Engine.get_frames_per_second()
+	if is_instance_valid(_field) and _field.is_inside_tree() and is_instance_valid(_terrain):
+		var direction := Vector3(
+			int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)), 0,
+			int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W)))
+		_pan += direction * delta * 7.0
+		_pan.x = clampf(_pan.x, -7.0, 7.0)
+		_pan.z = clampf(_pan.z, -5.0, 5.0)
+		_terrain.camera.position = Vector3(1.8, 18.2, 17.0) + _pan
 	if _terrain_kind == "camp" and _snap.get("phase") == "camp" and is_instance_valid(_convoys):
 		_convoys.sync(core.logistics.shipments, core.economy.facilities)
 	if _notice_timer > 0:
@@ -133,7 +162,22 @@ func _on_state_changed(snap: Dictionary) -> void:
 		_selected_unit = ""
 		_target_id = ""
 	_snap = snap
+	if is_instance_valid(_score):
+		var track := "frontline" if snap.phase == "battle" else ("command" if snap.phase == "result" else "court")
+		_score.set_context(track)
 	_refresh()
+
+func _notification(what: int) -> void:
+	if not is_instance_valid(core) or core.phase == "title":
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not core.clock.paused:
+		_do("pause")
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		core.command("save")
+
+func _exit_tree() -> void:
+	if is_instance_valid(_field) and _field.get_parent() == null:
+		_field.free()
 
 func _on_battle_event(events: Array) -> void:
 	if is_instance_valid(_battle_view) and _terrain_kind == "battle":
@@ -248,8 +292,14 @@ func _show_field(kind: String, height: float) -> void:
 		if is_instance_valid(_field):
 			_field.queue_free()
 		_terrain_kind = kind
+		_pan = Vector3.ZERO
+		_zoom = 23.9
 		_field = SubViewportContainer.new()
 		_field.stretch = true
+		_field.gui_input.connect(func(event):
+			if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+				_zoom = clampf(_zoom + (-1.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.5), 15, 35)
+				_terrain.camera.size = _zoom)
 		var viewport := SubViewport.new()
 		viewport.own_world_3d = true
 		viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -331,8 +381,11 @@ func _update_top_bar() -> void:
 		_numbers[resource] = _add_label(_top_bar, "", Color("#f0d6a1"), 17)
 	_clock_label = _add_label(_top_bar, "", Color("#aabbb0"))
 	_phase_label = _add_label(_top_bar, "", Color("#aabbb0"))
+	if _show_fps:
+		_fps_label = _add_label(_top_bar, "FPS %d" % Engine.get_frames_per_second(), Color("#bbdcb4"))
 	for label in _top_bar.get_children():
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_add_button(_top_bar, "音乐", _music_settings)
 	_update_inventory()
 	_clock_text()
 
@@ -381,6 +434,28 @@ func _show_title() -> void:
 	_add_button(_center, "返回大秦：2076", func():
 		get_tree().change_scene_to_file("res://scenes/imperial_transformation.tscn"))
 
+func _music_settings() -> void:
+	_score.unlock()
+	var menu := PopupPanel.new()
+	var content := VBoxContainer.new()
+	content.custom_minimum_size = Vector2(260, 110)
+	menu.add_child(content)
+	_add_label(content, "音乐音量", Color("#e5d2a4"), 18)
+	var gain := HSlider.new()
+	gain.max_value = 100
+	gain.value = _score.volume_percent
+	gain.value_changed.connect(_score.set_volume)
+	content.add_child(gain)
+	var switch := CheckButton.new()
+	switch.text = "播放音乐"
+	switch.button_pressed = _score.music_enabled
+	switch.toggled.connect(_score.set_music_enabled)
+	content.add_child(switch)
+	_add_button(content, "关闭", menu.hide)
+	add_child(menu)
+	menu.popup_hide.connect(menu.queue_free)
+	menu.popup_centered()
+
 func _new_campaign() -> void:
 	var has_save := FileAccess.file_exists(ConquestCore.SAVE_PATH)
 	if OS.has_feature("web"):
@@ -408,6 +483,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var phase: String = _snap.get("phase", "")
 	match event.keycode:
+		KEY_F11:
+			if not OS.has_feature("web"):
+				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+			if phase == "prebattle":
+				var slot: String = ArmyRoster.SLOTS[event.keycode - KEY_1]
+				if slot in _snap.army.open_slots:
+					_choose_slot(slot, str(_snap.army.formation.get(slot, "")))
 		KEY_SPACE:
 			if phase in ["camp", "world", "battle"]:
 				_do("resume" if _snap.clock.paused else "pause")
@@ -775,7 +859,7 @@ func _show_prebattle() -> void:
 		var open: bool = slot in roster.open_slots
 		var label := "%s\n%s" % [names[slot], _unit_name(unit.type) if not unit.is_empty() else ("空位" if open else "未开放")]
 		var chosen: String = slot
-		var button := _add_button(grid, label, func(): _choose_slot(chosen, id))
+		var button := _formation_button(grid, label, id, chosen, func(): _choose_slot(chosen, id))
 		button.custom_minimum_size = Vector2(100, 62)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = not open
@@ -791,10 +875,10 @@ func _show_prebattle() -> void:
 	for unit in roster.units:
 		var id: String = unit.id
 		var label := "%s · 整备%d%s" % [_unit_name(unit.type), int(unit.readiness), " · 已选" if id == _selected_unit else ""]
-		var button := _add_button(_right, label, func():
+		var button := _formation_button(_right, label, id, "", func():
 			_selected_unit = id
 			_refresh())
-		button.disabled = int(unit.readiness) < 60
+		button.disabled = int(unit.readiness) < 60 or not core.army.is_free(id)
 	_add_label(_right, "将领与谋士", Color("#d8ba75"), 16)
 	for kind in ["hero", "advisor"]:
 		for id in _get_data_dict(kind + "_defs"):
@@ -820,6 +904,18 @@ func _show_prebattle() -> void:
 	_add_label(_center, "出征 · " + _cost_text(core.expedition_plan().cost), Color("#e7ba74"))
 	_add_button(_center, "开战", func(): _do("start_battle"), true)
 	_add_button(_center, "回天下", func(): _do("go_to_world"))
+
+func _formation_button(parent: Node, text_value: String, id: String, slot: String, clicked: Callable) -> ConquestFormationButton:
+	var button := ConquestFormationButton.new()
+	button.text = text_value
+	button.unit_id = id
+	button.slot = slot
+	button.accept_unit = func(unit_id: String, target: String):
+		_selected_unit = ""
+		_do("place_unit", {"unit_id": unit_id, "slot": target})
+	button.pressed.connect(clicked)
+	parent.add_child(button)
+	return button
 
 func _choose_slot(slot: String, current: String) -> void:
 	if not _selected_unit.is_empty():
@@ -953,7 +1049,9 @@ func _show_unification() -> void:
 
 func _do(cmd: String, payload: Dictionary = {}) -> void:
 	var result: Dictionary = core.command(cmd, payload)
-	if not result.get("ok", true if cmd == "resume" else false):
+	if result.get("ok", false) and cmd in ["start_new_game", "load"]:
+		_score.unlock()
+	if not result.get("ok", false):
 		_notify("⚠ " + result.get("reason", "操作失败"))
 	elif result.get("ok", false) and cmd == "save":
 		_notify("✓ 已保存")

@@ -96,6 +96,10 @@ static func fight(core: ConquestCore, node: String, id: String) -> Dictionary:
 	var started := launch(core, node, id)
 	if not started.ok:
 		return started
+	if OS.get_environment("QIN_CONQUEST_TEST_CAPTURE") == node and OS.get_environment("QIN_CONQUEST_TEST_SAVE") == OS.get_user_data_dir():
+		var captured := core.command("save")
+		if not captured.ok:
+			return captured
 	while core.phase == "battle":
 		if core.battle.orders_enabled and core.battle.tick % 20 == 0:
 			if core.battle.cp >= 1 and core.battle.order_e.is_empty() and core.battle.tick >= 40:

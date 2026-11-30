@@ -56,9 +56,15 @@ def build(output: Path, label: str, godot: str) -> dict:
     # This launcher opens the standalone game; the user does not need Godot/Python.
     (windows / 'Start-Game.cmd').write_bytes(
         b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0QIN2076.exe" --rendering-method gl_compatibility\r\n')
+    conquest_data = ROOT / 'data/conquest/conquest_data.json'
+    conquest_notice = (
+        '在标题页选“征服世界”启动前230年的离线战役。先运粮入仓，建军营训练，再进入天下布阵。\n'
+        '点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续。征服存档独立。\n'
+    ) if conquest_data.exists() else ''
     (windows / 'Read-Me.txt').write_text(
         f'大秦 · 2076 / {label}\n\n'
         '解压整个目录后，双击 QIN2076.exe 或 Start-Game.cmd。无需安装 Godot 或 Python。\n'
+        f'{conquest_notice}'
         'F11 切换全屏，Esc 关闭当前面板或暂停。固定剧情、已生成配音与音乐随包提供；少量无配音台词仍有完整字幕。\n'
         '“游玩设置”可开启 AI 人物问答；默认离线，不需要填写任何密钥。联机时问题、当前台词与已查明凭据发到游戏服务，网络不可用仍可按原选项继续。\n'
         '在人物说话时按 / 可以亲自问话；检视诏令后持续按住御玺才正式下令。\n'
@@ -81,8 +87,14 @@ def build(output: Path, label: str, godot: str) -> dict:
             'gameplay_source': ('scripts/core/transformation_operation.gd' if 'imperial_transformation' in (ROOT / 'project.godot').read_text() else 'data/expedition_play.json'),
             'runtime_video_generation': False,
             'prerecorded_video_source': 'assets/chronicle/video-provenance.json'}
-    for folder in (web, windows):
-        (folder / 'build.json').write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
+    if conquest_data.exists():
+        conquest = json.loads(conquest_data.read_text())
+        info.update(rules_version=conquest['rules_version'], content_version=conquest['content_version'],
+                    conquest_scene='scenes/conquest/conquest_main.tscn',
+                    conquest_sources=['data/conquest/conquest_data.json', 'data/conquest/tech_data.json',
+                                      'data/conquest/events_data.json', 'scripts/conquest/conquest_core.gd'])
+    for folder, filename in ((web, 'build.json'), (windows, 'BUILD.json' if conquest_data.exists() else 'build.json')):
+        (folder / filename).write_text(json.dumps(info, ensure_ascii=False, indent=2) + '\n')
     windows_files = {str(p.relative_to(windows)): {'bytes': p.stat().st_size, 'sha256': sha256(p)}
                      for p in sorted(windows.rglob('*')) if p.is_file()}
     (windows / 'SHA256SUMS.txt').write_text(''.join(f"{v['sha256']}  {name}\n" for name, v in windows_files.items()))
