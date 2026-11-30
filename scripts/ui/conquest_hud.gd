@@ -440,10 +440,8 @@ func _show_title() -> void:
 	_add_label(_center, "公元前230年 · 秦王政东出", Color("#cbc09e"), 20)
 	_add_label(_center, "2076能推演新的办法。粮食、军队和道路仍由你组织。", Color("#bac6b7"), 16)
 	_add_spacer(_center, 20)
-	var new_game := _add_button(_center, "新征程", _new_campaign, true)
-	new_game.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	var continue_game := _add_button(_center, "继续游戏", func(): _do("load"))
-	continue_game.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_add_button(_center, "新征程", _new_campaign, true)
+	_add_button(_center, "继续游戏", func(): _do("load"))
 	if FileAccess.file_exists(ConquestCore.SAVE_PATH + ".bak"):
 		_add_button(_center, "恢复上一份备份", func(): _do("load", {"backup": true}))
 	_add_button(_center, "返回大秦：2076", func():
@@ -922,6 +920,8 @@ func _show_prebattle() -> void:
 
 func _formation_button(parent: Node, text_value: String, id: String, slot: String, clicked: Callable) -> ConquestFormationButton:
 	var button := ConquestFormationButton.new()
+	if OS.has_feature("web"):
+		button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	button.text = text_value
 	button.unit_id = id
 	button.slot = slot
@@ -1107,6 +1107,9 @@ func _add_label_to(parent: Node, text: String,
 func _add_button(parent: Node, text: String, action: Callable,
                  primary: bool = false, size: int = 14) -> Button:
 	var b := Button.new()
+	# The browser may cancel the release event after focusing a freshly rebuilt button.
+	if OS.has_feature("web"):
+		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	b.text = text
 	if size != 14:
 		b.add_theme_font_size_override("font_size", size)
