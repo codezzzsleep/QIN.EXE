@@ -35,6 +35,8 @@ var terrain: Array = []       ## [{slot, effect}]
 var has_gate: bool = false
 var gate_hp: int = 0
 var gate_max_hp: int = 0
+var escort: Dictionary = {}
+var escort_raids: Dictionary = {}
 
 var hero_modifiers: Dictionary = {}
 var advisor_scheme: Dictionary = {}
@@ -72,7 +74,7 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 		if u.is_empty():
 			continue
 		var def: Dictionary = unit_defs.get(u.type, {})
-		var base_hp: int = int(def.get("hp", 500))
+		var base_hp: float = float(def.get("hp", 500)) * float(hero_modifiers.get("unit_multiplier", 1.0))
 		var entry_hp: int = floori(base_hp * float(u.get("readiness", 100)) / 100.0)
 		## Hero passive: entry_hp bonus
 		entry_hp = int(roundf(entry_hp * (1.0 + float(hero_modifiers.get("entry_hp_pct", 0.0)))))
@@ -83,14 +85,14 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 		attacker.append({
 			"id": uid, "slot": s, "type": u.type,
 			"hp": entry_hp, "max_hp": entry_hp,
-			"attack": int(def.get("attack", 30)),
+			"attack": float(def.get("attack", 30)) * float(hero_modifiers.get("unit_multiplier", 1.0)),
 			"attack_ticks": int(def.get("attack_ticks", 20)),
 			"armor": armor,
 			"cooldown": 0,
-			"ready_at": _approach_ticks(u.type, s),
+			"ready_at": ceili(_approach_ticks(u.type, s) / (1.0 + float(hero_modifiers.get("cavalry_speed_bonus", 0.0)))) if u.type == "cavalry" else _approach_ticks(u.type, s),
 			"type_bonus": def.get("type_bonus", {}),
 			"special": def.get("special", ""),
-			"gate_bonus": float(def.get("gate_bonus", 1.0)),
+			"gate_bonus": float(def.get("gate_bonus", 0.5)) * (1.0 + (float(hero_modifiers.get("siege_gate_bonus", 0.0)) if u.type == "siege" else 0.0)),
 			"vs_normal": float(def.get("vs_normal", 1.0)),
 			"side": "attacker"
 		})
@@ -115,15 +117,19 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 			"vs_normal": 1.0,
 			"side": "defender"
 		})
-		## Advisor scheme: enemy armor debuff
-		if advisor_scheme.get("effect") == "enemy_armor_debuff":
-			defender[-1].armor = maxi(0,
-				defender[-1].armor + int(advisor_scheme.get("value", 0)))
+	if advisor_scheme.get("effect") == "enemy_armor_debuff" and not defender.is_empty():
+		defender[0]["armor_debuff"] = int(advisor_scheme.get("value", -10))
 
 	## Gate setup
 	has_gate = bool(node_def.get("has_gate", false))
 	gate_hp = int(node_def.get("gate_hp", 1200)) if has_gate else 0
 	gate_max_hp = gate_hp
+	escort = {}
+	escort_raids = node_def.get("escort_raid_ticks", {}).duplicate()
+	if node_def.get("has_escort_target", false):
+		var hp := int(node_def.get("escort_hp", 800))
+		escort = {"id": "escort", "hp": hp, "max_hp": hp, "type": "escort",
+			"side": "attacker", "slot": "escort", "armor": 0, "arrived": false, "progress": 0}
 
 func _approach_ticks(type: String, slot: String) -> int:
 	var front_time: int = {"archer": 0, "cavalry": 12, "infantry": 20, "siege": 25}.get(type, 20)
@@ -212,16 +218,23 @@ func advance_tick() -> Array:
 		events.append({"type": "attack", "from": a.attacker.id,
 		               "to": a.target.id, "damage": dmg})
 
+	if not escort.is_empty() and not escort.arrived and int(escort.hp) > 0:
+		escort.progress = mini(400, tick)
+		escort.arrived = tick >= 400
+	if not order_q.is_empty() and order_q.target_id != "gate" and not _unit_alive(order_q.target_id, "defender"):
+		order_q.clear()
+
 	## 5. Win/lose conditions
 	var atk_alive := attacker.any(func(u): return u.hp > 0)
 	var def_alive := defender.any(func(u): return u.hp > 0)
 	var gate_ok := not has_gate or gate_hp <= 0
 
-	if not atk_alive:
+	var escort_ok := escort.is_empty() or bool(escort.arrived)
+	if not atk_alive or (not escort.is_empty() and int(escort.hp) <= 0):
 		status = "lost"
-		result_reason = "全军覆没"
+		result_reason = "全军覆没" if not atk_alive else "补给车队被截断"
 		events.append({"type": "result", "status": "lost", "reason": result_reason})
-	elif not def_alive and gate_ok:
+	elif not def_alive and gate_ok and escort_ok:
 		status = "won"
 		events.append({"type": "result", "status": "won"})
 	elif tick >= MAX_TICKS:
@@ -236,6 +249,10 @@ func advance_tick() -> Array:
 func _pick_target(unit: Dictionary, enemies: Array, _allies: Array) -> Dictionary:
 	var col: String = unit.slot.right(1)   ## L, C, or R
 	var is_front: bool = unit.slot.left(1) == "F"
+	if unit.side == "defender" and not escort.is_empty() and not escort.arrived and int(escort.hp) > 0:
+		if escort_raids.has(unit.slot) and tick >= int(escort_raids[unit.slot]):
+			if not enemies.any(func(enemy): return enemy.hp > 0 and enemy.slot == "F" + col):
+				return escort
 
 	## Siege: gate first
 	if unit.side == "attacker" and has_gate and gate_hp > 0 and (
@@ -287,7 +304,12 @@ func _sort_targets(alive: Array, col: String, _is_front: bool) -> Array:
 ## ── Damage ─────────────────────────────────────────────────────────────────
 
 func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
-	var base: int = attacker_u.attack
+	var base := float(attacker_u.attack)
+	if attacker_u.side == "attacker" and order_q.get("target_id", "") == target.id:
+		if attacker_u.type == "cavalry":
+			base *= 1.0 + float(hero_modifiers.get("focus_cavalry_bonus", 0.0))
+		if attacker_u.type == "siege" and target.type == "gate":
+			base *= 1.0 + float(hero_modifiers.get("focus_siege_bonus", 0.0))
 	## Type bonus
 	var type_b: float = float(attacker_u.get("type_bonus", {})
 		.get(target.get("type", ""), 1.0))
@@ -314,13 +336,18 @@ func _calc_damage(attacker_u: Dictionary, target: Dictionary) -> int:
 		defend_mult = 0.75
 
 	var armor: int = int(target.get("armor", 0))
+	if tick <= 200:
+		armor = maxi(0, armor + int(target.get("armor_debuff", 0)))
 	if tick < 100 and target.type == "infantry" and _terrain_at(target.slot, "ford"):
 		armor = maxi(0, armor - 10)
 	# A bow company in the front rank loses its light protection under close attack.
 	if target.type == "archer" and target.slot in FRONT and attacker_u.type in ["infantry", "cavalry"]:
 		armor = maxi(0, armor - 10)
-	if not order_e.is_empty() and target.side == "attacker" and target.type == "infantry":
-		armor += int(hero_modifiers.get("hold_infantry_armor", 0))
+	if not order_e.is_empty() and target.side == "attacker":
+		if target.type == "infantry":
+			armor += int(hero_modifiers.get("hold_infantry_armor", 0))
+		if target.type == "cavalry":
+			armor += int(hero_modifiers.get("hold_cavalry_armor", 0))
 	var dmg: float = base * type_b * terrain_mult * defend_mult * 100.0 / (100.0 + armor)
 	return maxi(1, int(floorf(dmg)))
 
@@ -387,7 +414,7 @@ func snapshot() -> Dictionary:
 		"attacker": attacker.map(func(u): return u.duplicate()),
 		"defender": defender.map(func(u): return u.duplicate()),
 		"has_gate": has_gate,
-		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp
+		"gate_hp": gate_hp, "gate_max_hp": gate_max_hp, "escort": escort.duplicate()
 	}
 
 ## ── Persistence ────────────────────────────────────────────────────────────
@@ -424,5 +451,7 @@ func restore_save(d: Dictionary) -> void:
 	gate_hp = int(d.get("gate_hp", 0))
 	gate_max_hp = int(d.get("gate_max_hp", 0))
 	terrain = d.get("terrain", []).duplicate(true)
+	escort = d.get("escort", {}).duplicate()
+	escort_raids = d.get("escort_raids", {}).duplicate()
 	hero_modifiers = d.get("hero_modifiers", {}).duplicate()
 	command_seq = int(d.get("command_seq", 0))

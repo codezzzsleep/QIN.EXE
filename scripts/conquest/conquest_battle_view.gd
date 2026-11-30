@@ -6,6 +6,7 @@ const RANK_X := {"L": -5.3, "C": 0.0, "R": 5.3}
 var _board: ConquestTerrainAdapter
 var _groups: Dictionary = {}
 var _id := ""
+var _escort_wagon: MeshInstance3D
 var _bolt_material: StandardMaterial3D
 var _wounded_material: ShaderMaterial
 
@@ -38,6 +39,16 @@ func sync(frame: Dictionary) -> void:
 		group.position = Vector3(x, _board.height_at(x, z * faction), z * faction)
 		group.visible = int(unit.hp) > 0
 		group.material_overlay = _wounded_material if 10 * int(unit.hp) < 3 * int(unit.max_hp) else null
+
+	var convoy: Dictionary = frame.get("escort", {})
+	if not convoy.is_empty() and not convoy.arrived and int(convoy.hp) > 0:
+		if not is_instance_valid(_escort_wagon):
+			_escort_wagon = _board.add_mesh(self, "wagon", Vector3.ZERO, 1.1)
+		_escort_wagon.visible = true
+		_escort_wagon.position = Vector3(lerpf(-9.0, 9.0, float(convoy.progress) / 400.0), 0.12, 6.7)
+		_escort_wagon.rotation.y = PI / 2.0
+	elif is_instance_valid(_escort_wagon):
+		_escort_wagon.visible = false
 
 func hit(events: Array) -> void:
 	for event in events:

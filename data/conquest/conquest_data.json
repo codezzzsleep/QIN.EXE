@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "rules_version": "v1.0-prototype",
+  "rules_version": "v1.0",
+  "content_version": "six-nations-v1",
   "initial_state": {
     "food": 120, "material": 90, "money": 60, "supplies": 30,
     "worker_total": 6,
@@ -87,7 +88,7 @@
       "name": "工学馆", "max_level": 1,
       "build_cost": [{"material": 50, "money": 50}],
       "build_ticks": [150],
-      "unlock_after": "node_Q06"
+      "unlock_after": "node_Q06_start"
     }
   },
   "unit_defs": {
@@ -112,7 +113,7 @@
     },
     "siege": {
       "name": "攻城队", "hp": 440, "attack": 60, "attack_ticks": 40,
-      "armor": 15, "unlock": "node_Q06",
+      "armor": 15, "unlock": "node_Q06_start",
       "train_cost": {"food": 20, "supplies": 12}, "train_ticks": 100,
       "gate_bonus": 2.0, "vs_normal": 0.5
     }
@@ -133,6 +134,7 @@
       "passive": {"cavalry_speed_bonus": 0.2},
       "order_bonus": {"Q": {"cavalry_attack_bonus": 0.1}}
     },
+    "mengtian": {"name": "蒙恬", "unlock": "first_win_Q10", "type": "hero", "passive": {"expedition_food_pct": -0.10}, "order_bonus": {"E": {"cavalry_armor_bonus": 5}}},
     "wangben": {
       "name": "王贲", "unlock": "node_Q06_start", "type": "hero",
       "passive": {"siege_gate_bonus": 0.15},
@@ -414,6 +416,462 @@
       "unlock_on_win": [
         "node_Q06_start",
         "M3"
+      ],
+      "region_income": {
+        "resource": "money",
+        "amount": 12
+      }
+    },
+    "Q06": {
+      "name": "大梁外营",
+      "chapter": "魏",
+      "year": "前225",
+      "prereqs": [
+        "Q05"
+      ],
+      "expedition_cost": {
+        "food": 45,
+        "supplies": 18
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 485,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 23
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 510,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 23
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 330,
+          "attack": 41,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 20,
+        "material": 40,
+        "money": 50,
+        "supplies": 10
+      },
+      "scenario": "先击退守军，再攻取城门。攻城队会优先攻击工事。",
+      "has_gate": true,
+      "gate_hp": 1200
+    },
+    "Q07": {
+      "name": "大梁攻坚",
+      "chapter": "魏",
+      "year": "前225",
+      "prereqs": [
+        "Q06"
+      ],
+      "expedition_cost": {
+        "food": 50,
+        "supplies": 20
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 500,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 23
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 580,
+          "attack": 38,
+          "attack_ticks": 20,
+          "armor": 26
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 490,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 21
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 355,
+          "attack": 42,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 30,
+        "material": 60,
+        "money": 80,
+        "supplies": 15
+      },
+      "scenario": "前排掩护攻城队。也可以先做工程准备，降低城门耐久。",
+      "has_gate": true,
+      "gate_hp": 1200,
+      "open_slots_after_win": [
+        "BR"
+      ],
+      "region_income": {
+        "resource": "material",
+        "amount": 12
+      }
+    },
+    "Q08": {
+      "name": "楚地前锋",
+      "chapter": "楚",
+      "year": "前224–223",
+      "prereqs": [
+        "Q07"
+      ],
+      "expedition_cost": {
+        "food": 55,
+        "supplies": 22
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 480,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 15
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 520,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 24
+        },
+        {
+          "slot": "FR",
+          "type": "infantry",
+          "hp": 490,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 21
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 365,
+          "attack": 45,
+          "attack_ticks": 30,
+          "armor": 11
+        }
+      ],
+      "first_win_reward": {
+        "food": 25,
+        "material": 45,
+        "money": 60,
+        "supplies": 12
+      },
+      "scenario": "选择林道直进或绕高地行军。林道会削弱骑兵，绕道则增加粮草开支。",
+      "terrain": [
+        {
+          "slot": "FC",
+          "effect": "forest"
+        }
+      ],
+      "routes": {
+        "forest": {
+          "name": "林道直进",
+          "food_delta": 0
+        },
+        "ridge": {
+          "name": "绕高地 · 额外8粮",
+          "food_delta": 8,
+          "terrain": [
+            {
+              "slot": "BC",
+              "effect": "high_ground"
+            }
+          ]
+        }
+      }
+    },
+    "Q09": {
+      "name": "补给线保卫",
+      "chapter": "楚",
+      "year": "前224–223",
+      "prereqs": [
+        "Q08"
+      ],
+      "expedition_cost": {
+        "food": 50,
+        "supplies": 20
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 420,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 15
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 510,
+          "attack": 37,
+          "attack_ticks": 20,
+          "armor": 24
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 420,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 15
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 355,
+          "attack": 43,
+          "attack_ticks": 30,
+          "armor": 10
+        }
+      ],
+      "first_win_reward": {
+        "food": 25,
+        "material": 45,
+        "money": 60,
+        "supplies": 12
+      },
+      "scenario": "运输车队需走完四段道路。守住左、右前排，阻止两翼骑兵袭击补给。",
+      "has_escort_target": true,
+      "escort_hp": 800,
+      "escort_raid_ticks": {
+        "FL": 100,
+        "FR": 250
+      }
+    },
+    "Q10": {
+      "name": "楚都决战",
+      "chapter": "楚",
+      "year": "前224–223",
+      "prereqs": [
+        "Q09"
+      ],
+      "expedition_cost": {
+        "food": 60,
+        "supplies": 24
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 565,
+          "attack": 39,
+          "attack_ticks": 20,
+          "armor": 25
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 620,
+          "attack": 40,
+          "attack_ticks": 20,
+          "armor": 27
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 480,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 17
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 365,
+          "attack": 47,
+          "attack_ticks": 30,
+          "armor": 11
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 380,
+          "attack": 47,
+          "attack_ticks": 30,
+          "armor": 11
+        },
+        {
+          "slot": "BR",
+          "type": "infantry",
+          "hp": 460,
+          "attack": 35,
+          "attack_ticks": 20,
+          "armor": 20
+        }
+      ],
+      "first_win_reward": {
+        "food": 40,
+        "material": 70,
+        "money": 100,
+        "supplies": 20
+      },
+      "scenario": "王翦与蒙武分线进军。让前排承担楚阵最重的火力，再打穿侧翼。",
+      "has_gate": true,
+      "gate_hp": 1200,
+      "region_income": {
+        "resource": "food",
+        "amount": 12
+      }
+    },
+    "Q11": {
+      "name": "辽东收束",
+      "chapter": "燕与代",
+      "year": "前222",
+      "prereqs": [
+        "Q10"
+      ],
+      "expedition_cost": {
+        "food": 65,
+        "supplies": 26
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "cavalry",
+          "hp": 505,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 16
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 580,
+          "attack": 38,
+          "attack_ticks": 20,
+          "armor": 25
+        },
+        {
+          "slot": "FR",
+          "type": "cavalry",
+          "hp": 510,
+          "attack": 36,
+          "attack_ticks": 20,
+          "armor": 16
+        },
+        {
+          "slot": "BL",
+          "type": "archer",
+          "hp": 365,
+          "attack": 44,
+          "attack_ticks": 30,
+          "armor": 12
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 365,
+          "attack": 44,
+          "attack_ticks": 30,
+          "armor": 12
+        }
+      ],
+      "first_win_reward": {
+        "food": 30,
+        "material": 60,
+        "money": 90,
+        "supplies": 16
+      },
+      "scenario": "辽东远征耗粮较多，可通过补给谋略降低出征粮耗。",
+      "terrain": [
+        {
+          "slot": "FL",
+          "effect": "ford"
+        }
+      ],
+      "region_income": {
+        "resource": "supplies",
+        "amount": 12
+      }
+    },
+    "Q12": {
+      "name": "入齐清障",
+      "chapter": "齐",
+      "year": "前221",
+      "prereqs": [
+        "Q11"
+      ],
+      "expedition_cost": {
+        "food": 40,
+        "supplies": 16
+      },
+      "min_units": 3,
+      "enable_orders": true,
+      "enemy": [
+        {
+          "slot": "FL",
+          "type": "infantry",
+          "hp": 435,
+          "attack": 33,
+          "attack_ticks": 20,
+          "armor": 19
+        },
+        {
+          "slot": "FC",
+          "type": "infantry",
+          "hp": 410,
+          "attack": 32,
+          "attack_ticks": 20,
+          "armor": 18
+        },
+        {
+          "slot": "BC",
+          "type": "archer",
+          "hp": 300,
+          "attack": 38,
+          "attack_ticks": 30,
+          "armor": 9
+        }
+      ],
+      "first_win_reward": {
+        "food": 60,
+        "material": 100,
+        "money": 150,
+        "supplies": 30
+      },
+      "scenario": "齐国主线以接收为重。清除挡住道路的有限武装，六国战役即告完成。",
+      "unlock_on_win": [
+        "G3",
+        "empire"
       ],
       "region_income": {
         "resource": "money",

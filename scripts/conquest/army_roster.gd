@@ -119,6 +119,11 @@ func finish_train(uid: String, utype: String) -> void:
 	units.append({"id": uid, "type": utype, "readiness": 100})
 	barracks_busy = false
 
+func refit_unit(id: String, type: String) -> void:
+	var unit := get_unit(id)
+	if not unit.is_empty():
+		unit.type = type
+
 ## ── Readiness recovery ─────────────────────────────────────────────────────
 
 ## Apply battle losses to readiness.
