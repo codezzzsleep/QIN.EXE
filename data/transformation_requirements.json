@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "plan": "docs/IMPERIAL_TRANSFORMATION_PLAN.md",
+  "requirements": [
+    {
+      "id": "W01",
+      "requirement": "古代人物与秦帝国已有能力可信",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "W02",
+      "requirement": "AI输入来源与未知可见",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "W03",
+      "requirement": "知识必须经人手/资源/时间变成实物",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "W04",
+      "requirement": "局部扫描不直接判罪或结算",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "W05",
+      "requirement": "大纲保留且架空/历史区分",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "W06",
+      "requirement": "委托便利与控制权均实际发生",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P01",
+      "requirement": "身份/危机/当前目标在首次操作前明确",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P02",
+      "requirement": "提示问题不代给答案",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P03",
+      "requirement": "操作直接改变同一现场",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P04",
+      "requirement": "每关真实失败与恢复",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P05",
+      "requirement": "不同可行策略有不同结果",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P06",
+      "requirement": "已建能力跨关继承",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P07",
+      "requirement": "七关规则不同且可实际操作",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P08",
+      "requirement": "自由输入/质询/金令仍可达",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P09",
+      "requirement": "五名臣/三插曲/五终局仍可达",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "P10",
+      "requirement": "只有实际行动能完成关卡",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "S01",
+      "requirement": "费用/奖励/权限一次结算",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "S02",
+      "requirement": "刷新重放恢复实际世界",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "S03",
+      "requirement": "旧存档/V1保留",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "S04",
+      "requirement": "模型回复不能改世界状态",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "V01",
+      "requirement": "嬴政及臣子表情符合场景目的",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "V02",
+      "requirement": "服饰/光线/人物一致，无清宫混搭",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "V03",
+      "requirement": "完整镜头构图，无抠图+示意桌拼贴",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "V04",
+      "requirement": "可操作3D设施/路线/资源可见",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "V05",
+      "requirement": "影片布局适配DPR与窗口",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "A01",
+      "requirement": "人物配音/配乐实际输出且读书连续",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "A02",
+      "requirement": "暂停/跳过/设置无状态副作用",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "D01",
+      "requirement": "实际Web逐关成功/失败/替代策略",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "D02",
+      "requirement": "同源Windows实际EXE输入/保存/音画",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "D03",
+      "requirement": "实际截图/片段逐场审看",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    },
+    {
+      "id": "D04",
+      "requirement": "计划差距保持真实未完成",
+      "status": "planned",
+      "implementation": [],
+      "verification": [],
+      "remaining": ""
+    }
+  ]
+}
