@@ -45,7 +45,10 @@ func _ready() -> void:
  show_title()
 
 func button(parent: Node,id: String,text: String,pos: Vector2,dimensions: Vector2,action: Callable,primary: bool=false) -> Button:
- var value:=super.button(parent,id,text,pos,dimensions,action,primary)
+ var guarded:=func():
+  if paused and modal.is_empty() and id not in ["home","pause","music","preferences","settings"]:return
+  action.call()
+ var value:=super.button(parent,id,text,pos,dimensions,guarded,primary)
  if dimensions.y<51:
   value.add_theme_font_size_override("font_size",16)
   for kind in ["normal","hover","pressed","focus","disabled"]:
@@ -370,8 +373,9 @@ func draw_tools(op: TransformationOperation) -> void:
   var id: String=available[i];var width:=minf(310,970.0/available.size())
   var b:=button(shell,"tool:"+id,op.tool_name(id)+" · 拖动部署",Vector2(31+i*width,171),Vector2(width-11,39),func():selected_tool=id;show_operation(),id==selected_tool)
   b.add_theme_font_size_override("font_size",15)
-  b.button_down.connect(func():selected_tool=id;dragging_tool=true)
+  b.button_down.connect(func():if not paused:selected_tool=id;dragging_tool=true)
 func deploy_tool(tool: String,site: String) -> void:
+ if paused or not modal.is_empty():return
  selected_site=site
  var result: Dictionary=(core as TransformationCampaign).act("deploy",tool+"@"+site)
  if result.get("ok",false):selected_tool="";dragging_tool=false;show_operation()
@@ -506,6 +510,9 @@ func room_is_paused() -> bool:return muted or paused and modal.is_empty() or mod
 func automatic_scene_enabled() -> bool:return false
 func _process(delta: float) -> void:
  super._process(delta)
+ if is_instance_valid(shell):
+  var pause_button:=shell.get_node_or_null("pause")as Button
+  if pause_button!=null:pause_button.text="继续"if paused and modal.is_empty()else"暂停"
  update_targets()
  if is_instance_valid(court_movie):
   court_movie.visible=mode=="court";court_movie.is_paused=paused or preference_panel.reduced_motion;court_movie.suspended=not modal.is_empty()

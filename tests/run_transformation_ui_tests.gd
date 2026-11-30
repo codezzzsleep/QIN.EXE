@@ -33,6 +33,9 @@ func run() -> void:
  check(button("configure:route:ridge")!=null and not game.score_is_paused(),"deployment modal is readable without pausing the score")
  game.close_modal();game.core.act("launch");game.core.act("advance");await process_frame
  check(game.board.items["bridge_deck0"].visible and not game.board.items["bridge_deck1"].visible,"first construction turn visibly repairs only the first bridge span")
+ var paused_turn: int=game.core.operation().state["turn"];game.paused=true;button("advance").pressed.emit()
+ check(game.core.operation().state["turn"]==paused_turn,"paused shell blocks real time-advance inputs")
+ game.paused=false
  var before:=game.core.export_save();game.show_demo();await process_frame;button("demo_back").pressed.emit();await process_frame
  check(game.core.export_save()==before and game.mode=="operation" and game.board.current.state["bridge"]==1,"replaying the demo returns to the exact in-progress real bridge")
  game.show_title();game.resume_game();await process_frame
