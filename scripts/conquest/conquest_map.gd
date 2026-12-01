@@ -85,7 +85,11 @@ func toggle_route(node_id: String) -> Dictionary:
 	region.route_open = not bool(region.get("route_open", true))
 	return {"ok": true, "open": region.route_open}
 
-func tick_income(economy: CampEconomy, logistics: Logistics) -> void:
+static func income_amount(region: Dictionary, percent: int) -> int:
+	var amount := int(region.amount) + int(region.get("port_bonus", 0))
+	return maxi(1, roundi(amount * percent / 100.0))
+
+func tick_income(economy: CampEconomy, logistics: Logistics, percent := 100) -> void:
 	income_tick += 1
 	for node_id in integrated:
 		var region: Dictionary = integrated[node_id]
@@ -100,7 +104,7 @@ func tick_income(economy: CampEconomy, logistics: Logistics) -> void:
 		region.ticks_left -= 1
 		if int(region.ticks_left) == 0:
 			region.ticks_left = INCOME_PERIOD_TICKS
-			var amount := int(region.amount) + int(region.get("port_bonus", 0))
+			var amount := income_amount(region, percent)
 			if region.resource == "money":
 				economy.add({"money": amount}, "income_%s_%d" % [node_id, income_tick])
 			else:

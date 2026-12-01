@@ -50,6 +50,7 @@ func _initialize() -> void:
 	var after := orders._calc_damage(orders.defender[0], orders.attacker[0])
 	_check("T-BTL-07 hold reduces incoming damage to 75%", hold.ok and absf(after - before * 0.75) <= 1)
 	_cavalry(core)
+	_dense_formations()
 	core.free()
 	quit(failures)
 
@@ -78,3 +79,50 @@ func _cavalry(core: ConquestCore) -> void:
 	var forest := sim._pick_target(cavalry, sim.defender, [])
 	_check("T-BTL-08 forest disables charge and reduces damage to 80%",
 		forest.id != archers.id and absf(forest_damage - plain * 0.8) <= 1.0)
+
+func _dense_formations() -> void:
+	var board := ConquestTerrainAdapter.new()
+	board.camp_view = false
+	var view := ConquestBattleView.new()
+	board.add_child(view)
+	view.setup(board)
+	var attacker := []
+	var defender := []
+	for side in ["attacker", "defender"]:
+		var lineup: Array = attacker if side == "attacker" else defender
+		for index in range(BattleSim.SLOTS.size()):
+			lineup.append({"id": side + str(index), "slot": BattleSim.SLOTS[index],
+				"type": "cavalry" if index % 2 == 0 else "siege", "side": side,
+				"hp": 100, "max_hp": 100, "ready_at": 12})
+	for compact in [false, true]:
+		view.sync({"battle_id": "preview:" + str(compact), "attacker": attacker,
+			"defender": defender, "compact": compact})
+		_check("dense 6v6 fits between neighboring models and ranks in preview (%s)" % compact,
+			view._groups.size() == 12 and _unobstructed(view, compact))
+		view.sync({"battle_id": "clash:" + str(compact), "attacker": attacker, "defender": defender,
+			"tick": 22, "escort": {"hp": 600, "arrived": false, "progress": 160}, "compact": compact})
+		_check("dense 6v6 leaves room for the forward move and escort (%s)" % compact,
+			_unobstructed(view, compact, true))
+	view.sync({"battle_id": "victory:dense", "attacker": attacker})
+	_check("six surviving cavalry and siege companies fit in the parade", _unobstructed(view, false))
+	board.free()
+
+func _unobstructed(view: ConquestBattleView, compact: bool, include_escort := false) -> bool:
+	var bounds: Array[AABB] = []
+	for group in view._groups.values():
+		var pieces: MultiMeshInstance3D = group.pieces
+		var mesh: MultiMesh = pieces.multimesh
+		var model_bounds := mesh.mesh.get_aabb()
+		var transforms := ConquestBattleView.company_transforms(model_bounds, group.kind, compact, group.friendly)
+		for index in mesh.instance_count:
+			var instance := transforms[index] if DisplayServer.get_name() == "headless" else mesh.get_instance_transform(index)
+			bounds.append(group.root.transform * pieces.transform * instance * model_bounds)
+	if include_escort:
+		var wagon: MeshInstance3D = view._escort_wagon
+		bounds.append(wagon.transform * wagon.mesh.get_aabb())
+	for index in bounds.size():
+		for other in range(index + 1, bounds.size()):
+			if bounds[index].intersects(bounds[other]):
+				print("Intersecting render bounds: ", bounds[index], " with ", bounds[other])
+				return false
+	return true

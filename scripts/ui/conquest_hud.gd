@@ -10,6 +10,12 @@ const RoyalMap = preload("res://scripts/conquest/conquest_realm.gd")
 const PAPER := Color("#f4e8d1")
 const GOLD := Color("#e8c688")
 const STONE := Color("#c1bba5")
+const COURT_PEOPLE := {
+	"clerk": {"name": "仓吏", "report": "仓里有多少粮，路上还有多少，我都记在这里。"},
+	"clan": {"name": "宗室长者", "report": "百姓要种田，也得服役。眼下要赈济还是加征，请大王拿主意。"},
+	"marshal": {"name": "司马", "report": "各队还能打几仗，谁立了功，我这里都有账。"},
+	"artisan": {"name": "工官", "report": "我来调人开工。要建什么，大王定夺。"}
+}
 const SLOT_NAMES := {"FL": "前左", "FC": "前中", "FR": "前右", "BL": "后左", "BC": "后中", "BR": "后右"}
 var _data_cache: Dictionary = {}
 var _battle_labels: Dictionary = {}
@@ -18,7 +24,9 @@ var _battle_summary: Label
 var _defender_panel: VBoxContainer
 var _numbers: Dictionary = {}
 var _progress: Dictionary = {}
+var _domestic_buttons: Dictionary = {}
 var _clock_label: Label
+var _realm_stats: Label
 var _selected_unit := ""
 var _target_id := ""
 var _q_label: Label
@@ -53,6 +61,7 @@ var _heading_font: FontVariation
 var _shipment_markers: Dictionary = {}
 var _camp_tab := ""
 var _camp_plot := ""
+var _court_person := ""
 var _formation_tab := "编队"
 var _field_scenario := ""
 var _world_plot := ""
@@ -133,7 +142,7 @@ func _ready() -> void:
 	_pins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_pins)
-	_pins.draw.connect(_draw_formation_links)
+	_pins.draw.connect(_draw_scene_links)
 
 	var vroot := VBoxContainer.new()
 	vroot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -241,6 +250,7 @@ func _on_state_changed(snap: Dictionary) -> void:
 		elif snap.phase == "camp":
 			_camp_tab = ""
 			_camp_plot = ""
+			_court_person = ""
 	_snap = snap
 	if is_instance_valid(_score):
 		var track := "frontline" if snap.phase == "battle" else ("command" if snap.phase == "result" else "court")
@@ -317,7 +327,7 @@ func _column(parent: Container, width: float) -> VBoxContainer:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size.x = width
 	scroll.follow_focus = true
-	scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -517,21 +527,43 @@ func _position_pins() -> void:
 	var bounds := Rect2(Vector2(10, 61), _stage.size - Vector2(20, 121))
 	var brief := _left.get_child(0) as Control if _left.get_child_count() > 0 else null
 	var cover := brief.get_global_rect() if is_instance_valid(brief) else Rect2()
-	for id in _pin_buttons:
-		var pin: Button = _pin_buttons[id]
-		var point := _screen_at(_pin_locations[id])
-		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y)
-		pin.visible = bounds.has_point(point) and not cover.intersects(pin.get_global_rect())
+	var occupied: Array[Rect2] = []
+	if cover.has_area():
+		occupied.append(cover)
+	for primary in [true, false]:
+		for id in _pin_buttons:
+			var pin: Button = _pin_buttons[id]
+			if bool(pin.get_meta("primary")) != primary:
+				continue
+			var point := _screen_at(_pin_locations[id])
+			if id.begins_with("@person:"):
+				var seat: Vector3 = ConquestTerrainAdapter.COURT_SEATS[id.trim_prefix("@person:")]
+				pin.position = point + Vector2(-pin.size.x - 39.0 if seat.x < 0 else 39.0, -pin.size.y / 2.0)
+			else:
+				pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y)
+			var box := pin.get_global_rect()
+			pin.visible = bounds.encloses(box) and not occupied.any(func(existing): return existing.grow(4).intersects(box))
+			if pin.visible:
+				occupied.append(box)
 	for slot in _formation_pins:
 		var pin: Button = _formation_pins[slot]
 		var at := _battle_view.slot_point(slot, true) + Vector3(-2.29, 0.12, 0.18)
 		var point := _screen_at(_terrain.to_global(at))
 		pin.position = point - Vector2(pin.size.x / 2.0, pin.size.y * 0.56)
 		pin.visible = bounds.has_point(point) and not cover.intersects(pin.get_global_rect())
-	if not _formation_pins.is_empty():
-		_pins.queue_redraw()
+	_pins.queue_redraw()
 
-func _draw_formation_links() -> void:
+func _draw_scene_links() -> void:
+	for id in COURT_PEOPLE:
+		var key: String = "@person:" + id
+		var pin: Button = _pin_buttons.get(key)
+		if pin == null or not pin.visible:
+			continue
+		var seat: Vector3 = ConquestTerrainAdapter.COURT_SEATS[id]
+		var to := _screen_at(_pin_locations[key])
+		var edge := pin.position + Vector2(pin.size.x if seat.x < 0 else 0.0, pin.size.y / 2.0)
+		_pins.draw_line(edge, to, Color("#ead7abb5"), 1.3, true)
+		_pins.draw_circle(to, 2.0, Color("#ead7abe0"))
 	for slot in _formation_pins:
 		var button: Button = _formation_pins[slot]
 		if button.visible and not button.disabled:
@@ -562,6 +594,8 @@ func _camp_pin(id: String, name: String, point: Vector3, primary: bool) -> void:
 	normal.content_margin_right = 15
 	button.add_theme_stylebox_override("normal", normal)
 	button.size = button.get_combined_minimum_size()
+	button.set_meta("primary", primary)
+	button.hide()
 	_pin_buttons[id] = button
 	_pin_locations[id] = point
 
@@ -573,6 +607,8 @@ func _open_map_marker(id: String) -> void:
 			_select_site(id)
 	elif id == "@court":
 		_select_camp_tab("朝议")
+	elif id.begins_with("@person:"):
+		_select_court_person(id.trim_prefix("@person:"))
 	else:
 		_select_plot(id)
 
@@ -582,6 +618,7 @@ func _select_plot(id: String) -> void:
 	var is_guided_plot: bool = order.get("plot", "") == id
 	_camp_tab = "" if is_guided_plot else "plot"
 	_camp_plot = "" if is_guided_plot else id
+	_court_person = ""
 	_refresh()
 
 func _configure_field_battle(node: Dictionary, gate_alive: bool) -> void:
@@ -635,6 +672,7 @@ func _phase_chinese(p: String) -> String:
 
 func _clear_panels() -> void:
 	_progress.clear()
+	_domestic_buttons.clear()
 	_objective_label = null
 	_desk_notice = null
 	_pin_buttons.clear()
@@ -653,6 +691,7 @@ func _update_top_bar() -> void:
 		_top_bar.remove_child(child)
 		child.queue_free()
 	_numbers.clear()
+	_realm_stats = null
 	var title: bool = _snap.get("phase") == "title"
 	var emperor: bool = _snap.get("economy", {}).get("unlocks", {}).has("empire")
 	emperor = emperor and (_snap.phase != "result" or _snap.unification_seen)
@@ -664,6 +703,7 @@ func _update_top_bar() -> void:
 			"money": Color("#efdba2"), "supplies": Color("#d6ccc3")}
 		for resource in CampEconomy.RESOURCES:
 			_numbers[resource] = _chip("", resource_colors[resource], 16)
+		_realm_stats = _chip("", Color("#ebd4a7"), 15)
 	var gap := Control.new()
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -707,6 +747,9 @@ func _update_inventory() -> void:
 	for resource in _numbers:
 		var suffix := "/%d" % int(capacity[resource]) if capacity.has(resource) else ""
 		_numbers[resource].text = "%s %d%s" % [_resource_name(resource), int(available.get(resource, 0)), suffix]
+	if is_instance_valid(_realm_stats):
+		_realm_stats.text = "民心 %d   军力 %d" % [int(_snap.public_support), int(_snap.military_power)]
+		_realm_stats.get_parent().tooltip_text = "民心影响招募和领地补给。军力是全国各队战力的总和。"
 
 func _resource_name(resource: String) -> String:
 	return {"food": "粮", "material": "材", "money": "钱", "supplies": "军资"}.get(resource, resource)
@@ -746,13 +789,13 @@ func _show_title() -> void:
 	former.add_child(correction)
 	_opening_text("秦王政", 56, PAPER, true)
 	_add_spacer(_left, 8)
-	_opening_text("你是嬴政。六国仍各守其土。", 20, PAPER)
-	_opening_text("先取韩国，打开东出粮道。你的主线是统一六国，建立一个统一的王朝。", 19, PAPER)
+	_opening_text("你是秦王嬴政，六国尚未统一。", 20, PAPER)
+	_opening_text("先打通通往韩国的粮道，再带领秦国统一六国。", 19, PAPER)
 	_add_spacer(_left, 14)
 	var entries := HBoxContainer.new()
 	entries.add_theme_constant_override("separation", 9)
 	_left.add_child(entries)
-	_add_button(entries, "入朝听奏", _new_campaign, true, 18)
+	_add_button(entries, "进入朝堂", _new_campaign, true, 18)
 	if core.has_saved_progress():
 		_add_button(entries, "继续游戏", func(): _do("load"), false, 18)
 	if core.has_backup():
@@ -787,13 +830,19 @@ func _lesson_context(node_id: String) -> String:
 	var node: Dictionary = _get_data_dict("nodes").get(node_id, {})
 	return "远征  ·  " + str(node.get("chapter", "军令"))
 
-func _desk_tabs(panel: VBoxContainer, tabs: Array[String], selected: String, on_pick: Callable) -> void:
+func _desk_tabs(panel: VBoxContainer, tabs: Array[String], selected: String, on_pick: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	panel.add_child(row)
 	for tab in tabs:
-		var button := _add_button(row, tab, on_pick.bind(tab), tab == selected)
+		var button := _add_button(row, tab, on_pick.bind(tab), tab == selected, 15)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var style := button.get_theme_stylebox(state).duplicate() as StyleBox
+			style.content_margin_left = 6
+			style.content_margin_right = 6
+			button.add_theme_stylebox_override(state, style)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
+	return row
 
 func _music_settings() -> void:
 	_score.unlock()
@@ -885,30 +934,41 @@ func _show_camp() -> void:
 
 	var target := CampaignLessons.next_lesson(_snap.map.first_wins)
 	var order := _camp_order(target, eco, army, deliveries)
-	var tab := "奏报" if _camp_tab.is_empty() or _camp_tab == "plot" else _camp_tab
+	var tab := "任务" if _camp_tab.is_empty() or _camp_tab == "plot" else _camp_tab
 	var focus_plot: String = order.get("plot", "") if _camp_tab.is_empty() else _camp_plot
 	var inspect: Dictionary = core.economy.get_facility(_camp_plot)
-	var heading: String = str(order.title) if tab == "奏报" else tab
+	var heading: String = str(order.title) if tab == "任务" else tab
 	if not inspect.is_empty():
-		heading = "核验官仓" if inspect.type == "warehouse" else ("县田巡察" if inspect.type == "farm" else _facility_name(inspect.type))
+		heading = "查看官仓" if inspect.type == "warehouse" else ("查看农田" if inspect.type == "farm" else _facility_name(inspect.type))
 	var task := _desk(_lesson_context("Q02" if order.get("map_node") == "Q02" else target), heading,
-		str(order.detail) if tab == "奏报" and _camp_plot.is_empty() else "")
+		str(order.detail) if tab == "任务" and _camp_plot.is_empty() else "")
+	var navigation := _desk_tabs(task, ["任务", "朝议", "国政", "军队", "物资"],
+		"" if not inspect.is_empty() else tab, _select_camp_tab)
+	task.move_child(navigation, 1)
 	if _snap.clock.paused:
-		_add_button(task, "继续模拟", func(): _do("resume"), true)
-	_desk_tabs(task, ["奏报", "朝议", "官作", "军府", "仓运"], "" if not inspect.is_empty() else tab, _select_camp_tab)
+		_add_button(task, "继续游戏", func(): _do("resume"), true)
 
 	var court := ConquestTerrainAdapter.COURT
 	var person: String = "秦始皇 · 你" if unlocks.has("empire") else "秦王政 · 你"
-	_camp_pin("@court", person, _realm.camp.ruler.position + Vector3.UP * 2.02, tab == "朝议" or order.has("warrant"))
-	if tab == "朝议" or order.has("warrant") and _camp_plot.is_empty() and _camp_tab.is_empty():
-		_focus_scene("home:court", court, 11.3)
+	var in_court: bool = tab in ["朝议", "国政", "封赏"] or (order.has("warrant") and _camp_plot.is_empty() and _camp_tab.is_empty())
+	_realm.camp.focus_official(_court_person)
+	if in_court:
+		_camp_pin("@court", person, _realm.camp.ruler.position + Vector3.UP * 2.16, true)
+		for id in COURT_PEOPLE:
+			var active_role: bool = (tab == "国政" and id == "clan") or (tab == "任务" and id == "clerk") or (tab == "封赏" and id == "marshal")
+			if tab == "朝议" or active_role:
+				var seat: Vector3 = ConquestTerrainAdapter.COURT_SEATS[id]
+				_camp_pin("@person:" + id, COURT_PEOPLE[id].name, court + seat + Vector3.UP * 1.31, _court_person == id)
+		_focus_scene("home:court", court + Vector3(0.15, 0, -0.38), 10.6)
 	elif not focus_plot.is_empty():
 		var at := _terrain.plot_point("barracks") if focus_plot == "@barracks" else _terrain.facility_point(focus_plot)
 		_focus_scene("home:" + focus_plot, at, 11.9 if focus_plot == "warehouse_0" else 16.3)
-	elif tab == "奏报":
+	else:
 		_focus_scene("home:supply", Vector3(0.25, 0.0, 0.05), 16.1)
 
 	for shipment in deliveries.shipments:
+		if in_court:
+			break
 		var marker := PanelContainer.new()
 		marker.add_theme_stylebox_override("panel", _button_style(Color("#293b2eed"), Color("#c2c79c85")))
 		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -917,15 +977,15 @@ func _show_camp() -> void:
 		_pins.add_child(marker)
 		marker.hide()
 		_shipment_markers[shipment.id] = marker
-	for facility in eco.facilities:
+	for facility in ([] if in_court else eco.facilities):
 		var id: String = facility.id
 		var type: String = facility.type
 		var elevation: float = {"farm": 0.79, "warehouse": 1.05 if _camp_plot == id else 3.19, "lumber": 1.86}.get(type, 2.08)
 		var point := _terrain.facility_point(id) + Vector3.UP * elevation
 		var priority: bool = id == focus_plot
-		var place: String = {"farm": "县田", "warehouse": "官仓"}.get(type, _facility_name(type))
+		var place: String = {"farm": "农田", "warehouse": "官仓"}.get(type, _facility_name(type))
 		_camp_pin(id, place, point, priority)
-	if unlocks.has("first_collect") and not unlocks.has("barracks_built"):
+	if not in_court and unlocks.has("first_collect") and not unlocks.has("barracks_built"):
 		var building: bool = eco.construction.get("type", "") == "barracks"
 		_camp_pin("@barracks", "军营施工中" if building else "军营空地",
 			_terrain.plot_point("barracks") + Vector3.UP * 0.9, true)
@@ -933,13 +993,16 @@ func _show_camp() -> void:
 
 	match tab:
 		"朝议":
-			_show_court_case(task, target, order)
+			_show_court(task, target, order)
+		"国政":
+			_show_domestic_orders(task)
+		"封赏":
 			_show_merit(task)
-		"官作": _show_build_menu(task, eco)
-		"军府": _show_camp_army(task, eco, army)
-		"仓运":
-			_add_button(task, "核验官仓", _select_plot.bind("warehouse_0"))
+		"军队": _show_camp_army(task, eco, army)
+		"物资":
+			_add_button(task, "查看官仓", _select_plot.bind("warehouse_0"))
 			_show_camp_supply(task, eco, deliveries)
+			_show_build_menu(task, eco)
 			_show_detachments(task)
 		_:
 			if order.has("warrant") and _camp_plot.is_empty():
@@ -948,7 +1011,7 @@ func _show_camp() -> void:
 				_show_camp_plot(task, eco, army, focus_plot, _camp_tab.is_empty())
 			elif order.has("build"):
 				if eco.construction.is_empty():
-					_build_button(task, order.build, true, "准工官设军需坊")
+					_build_button(task, order.build, true, "建军需坊")
 				else:
 					_show_construction(task)
 			elif order.has("shipment"):
@@ -963,48 +1026,108 @@ func _show_camp() -> void:
 func _camp_order(target: String, eco: Dictionary, army: Dictionary, deliveries: Dictionary) -> Dictionary:
 	var unlocks: Dictionary = eco.unlocks
 	if target.is_empty():
-		return {"title": "远征营地", "detail": "军粮、部队、粮道都由你安排。准备好后，选一条远征路线。"}
+		return {"title": "自选远征路线", "detail": "备好粮和兵，打开地图选下一站。"}
 	if target == "Q01":
 		if not unlocks.has("first_collect"):
 			for shipment in deliveries.shipments:
 				if shipment.resource == "food":
-					return {"title": "仓吏回奏", "detail": "车已出县。抵达官仓后，军中才可支取这批粮。", "shipment": shipment.id}
-			return {"title": "请王发仓符", "detail": "仓吏奏｜县仓有粮可发。韩军据守东出前哨，司马手下只有两队。臣请调第一车粮，供前军增募一队。", "warrant": true}
+					return {"title": "等粮车到仓", "detail": "仓吏已发车。粮到官仓后，就能建军营、招募第三队。", "shipment": shipment.id}
+			return {"title": "调第一车粮", "detail": "韩军守着东边的粮道。下令调粮，备好招募第三队的物资。", "warrant": true}
 		if not unlocks.has("barracks_built"):
-			return {"title": "准司马建营", "detail": "粮车已交仓。司马请派工役建军营，营立便可增募。", "plot": "@barracks"}
+			return {"title": "下令建军营", "detail": "第一车粮已入仓。建好军营，就能招募新兵。", "plot": "@barracks"}
 		if army.units.size() < 3:
 			for facility in eco.facilities:
 				if facility.type == "barracks":
-					return {"title": "令司马募兵", "detail": "军营已立。再募一队步阵，与旧部一道护住后列弩队。", "plot": facility.id}
+					return {"title": "招募一队步阵", "detail": "军营建好了。再招一队步阵上前排，为后排的弩队挡住敌军。", "plot": facility.id}
 	if target == "Q02":
 		if not core.economy.has_facility("workshop"):
-			return {"title": "以战所得资新征", "detail": "工官奏｜前哨战利品已到账。请用其中的材设军需坊，为取新郑备军械。", "build": "workshop"}
+			return {"title": "用战利品建军需坊", "detail": "前哨缴获了一批木材。用它建军需坊，给打新郑的部队备军资。", "build": "workshop"}
 		if not unlocks.has("workshop_supplies_delivered"):
 			for facility in eco.facilities:
 				if facility.type != "workshop":
 					continue
 				for shipment in deliveries.shipments:
 					if shipment.facility_id == facility.id:
-						return {"title": "军资已装车", "detail": "车到仓后，这批军资就能带去新郑。", "shipment": shipment.id}
+						return {"title": "等军资入仓", "detail": "这车军资到了官仓，就能用来打新郑。", "shipment": shipment.id}
 				if int(facility.local_buffer) > 0 and core.economy.dispatch_space("supplies") > 0:
-					return {"title": "将军资运回仓库", "detail": "这批成品还在军需坊，派车运回就能用于出征。", "plot": facility.id}
+					return {"title": "把军资运回官仓", "detail": "军资已做好。下令派车，把它运回官仓。", "plot": facility.id}
 				if not unlocks.has("supplies_batch"):
-					return {"title": "备好新郑军资", "detail": "先派一个工组，再用材和钱加工军资。", "plot": facility.id}
+					return {"title": "给新郑一战备军资", "detail": "先派一个工组，再花木材和钱做一批军资。", "plot": facility.id}
 	if target == "Q03" and not _snap.map.integrated.has("Q02"):
-		return {"title": "把韩地接入粮道", "detail": "新郑已归秦。接入韩地后，每分钟会送来一批粮。", "map_node": "Q02", "action": "接入韩地"}
+		return {"title": "让韩地开始送粮", "detail": "新郑已归秦。定下治理方式后，韩地就会定期送粮。", "map_node": "Q02", "action": "治理韩地"}
 	var lesson: Dictionary = CampaignLessons.LESSONS[target]
 	var node_name: String = _get_data_dict("nodes")[target].name
-	return {"title": "备战" + node_name, "detail": lesson.brief, "action": "巡视" + node_name}
+	return {"title": "备战" + node_name, "detail": lesson.brief, "action": "前往" + node_name}
 
 func _show_grain_warrant(panel: VBoxContainer) -> void:
 	var amount := int(core.economy.get_facility("farm_0").get("local_buffer", 0))
 	var max_load := int(_get_data_dict("transport").get("base_capacity", 20))
-	_add_label(panel, "首车 %d粮   %d秒入仓" % [
-		mini(amount, max_load), int(_get_data_dict("transport").get("base_round_trip_ticks", 40)) / 10], GOLD, 14)
-	_add_button(panel, "发仓符 · 常程", func(): _do("issue_grain_warrant", {"order": "routine"}), true, 17)
-	_add_button(panel, "急运 · %d钱 · %.1f秒" % [ConquestCore.EXPRESS_GRAIN_COST, ConquestCore.EXPRESS_GRAIN_TICKS / 10.0],
+	_add_label(panel, "这一车可运 %d 粮。" % mini(amount, max_load), GOLD, 14)
+	_add_button(panel, "照常发车 · %d秒" % roundi(float(_get_data_dict("transport").get("base_round_trip_ticks", 40)) / 10.0),
+		func(): _do("issue_grain_warrant", {"order": "routine"}), true, 17)
+	_add_button(panel, "加急发车 · %d钱 · %.1f秒" % [ConquestCore.EXPRESS_GRAIN_COST, ConquestCore.EXPRESS_GRAIN_TICKS / 10.0],
 		func(): _do("issue_grain_warrant", {"order": "express"}))
-	_add_button(panel, "核验官仓", _select_plot.bind("warehouse_0"))
+	_add_button(panel, "查看官仓", _select_plot.bind("warehouse_0"))
+
+func _show_court(panel: VBoxContainer, target: String, order: Dictionary) -> void:
+	for pair in [["clerk", "clan"], ["marshal", "artisan"]]:
+		var row := HBoxContainer.new()
+		panel.add_child(row)
+		for id in pair:
+			var role := _add_button(row, COURT_PEOPLE[id].name, _select_court_person.bind(id), _court_person == id)
+			role.size_flags_horizontal = SIZE_EXPAND_FILL
+	if _court_person.is_empty():
+		_show_court_case(panel, target, order)
+		return
+	_add_label(panel, COURT_PEOPLE[_court_person].report, PAPER, 15)
+	match _court_person:
+		"clerk":
+			_add_button(panel, "查看官仓", _select_plot.bind("warehouse_0"), true)
+			if order.has("warrant"):
+				_add_button(panel, "去调第一车粮", _select_camp_tab.bind("任务"))
+		"clan":
+			_add_button(panel, "决定国政", _select_camp_tab.bind("国政"), true)
+		"marshal":
+			_add_button(panel, "查看军队", _select_camp_tab.bind("军队"), true)
+			_add_button(panel, "查看军功与封赏", _select_camp_tab.bind("封赏"))
+		"artisan":
+			_show_build_menu(panel, _snap.economy)
+	_add_button(panel, "回到朝议", _select_camp_tab.bind("朝议"))
+
+func _select_court_person(id: String) -> void:
+	_camp_tab = "朝议"
+	_camp_plot = ""
+	_court_person = id
+	_refresh()
+	_realm.camp.focus_official(id, true)
+
+func _show_domestic_orders(panel: VBoxContainer) -> void:
+	_progress["support_effect"] = _add_label(panel, "", GOLD, 15)
+	_add_label(panel, "民心满 75 时，募兵用时少两成，地方补给多两成。低于 45 时则相反。", PAPER, 14)
+	_progress["domestic_order"] = _add_label(panel, "", STONE, 14)
+	for id in ConquestCore.DOMESTIC_ORDERS:
+		_domestic_buttons[id] = _add_button(panel, "", func(): _do("domestic_order", {"order": id}), false, 15)
+		_progress["domestic:" + id] = _add_label(panel, "", STONE, 13)
+
+func _update_domestic_progress() -> void:
+	var income := core.support_income_percent()
+	var last: String = _snap.last_domestic_order
+	var ticks := int(_snap.next_domestic_order_tick) - core.clock.tick
+	_progress.support_effect.text = "民心 %d/100\n募兵用时 %d%% · 地方补给 %d%%" % [int(_snap.public_support), 200 - income, income]
+	_progress.domestic_order.text = "可以下令" if ticks <= 0 else "「%s」之后还需等 %d 秒" % [
+		ConquestCore.DOMESTIC_ORDERS.get(last, {}).get("name", "上道政令"), ceili(ticks / 10.0)]
+	for id in _domestic_buttons:
+		var order: Dictionary = ConquestCore.DOMESTIC_ORDERS[id]
+		var button: Button = _domestic_buttons[id]
+		var delta := core.support_delta(int(order.support))
+		var goods := "花 " + _cost_text(order.cost) if order.has("cost") else "得 " + _cost_text(order.gain)
+		button.text = "%s · %s" % [order.name, goods]
+		var check := core.domestic_order_status(id)
+		button.disabled = not check.ok
+		var detail: Label = _progress["domestic:" + id]
+		detail.text = "民心 %+d" % delta
+		if not check.ok and ticks <= 0:
+			detail.text += " · " + str(check.reason)
 
 func _show_court_case(panel: VBoxContainer, target: String, order: Dictionary) -> void:
 	if order.has("warrant"):
@@ -1013,12 +1136,11 @@ func _show_court_case(panel: VBoxContainer, target: String, order: Dictionary) -
 		return
 	var hearing: Dictionary = CampaignLessons.COURT.get(target, {})
 	if hearing.is_empty():
-		_add_label(panel, "廷议等候各地回报。你的诏令从这里发往官仓、军府和关市。", PAPER, 15)
 		return
-	_add_label(panel, "%s奏｜%s" % [hearing.official, hearing.report], PAPER, 15)
+	_add_label(panel, "%s：%s" % [hearing.official, hearing.report], PAPER, 15)
 	var choice: String = _snap.royal_orders.get(target, "")
 	if not choice.is_empty():
-		_add_label(panel, "议定 · %s" % (hearing.edict if choice == "fund" else "沿旧策"), GOLD, 15)
+		_add_label(panel, "已决定 · %s" % (hearing.edict if choice == "fund" else "照原计划出兵"), GOLD, 15)
 		return
 	var effect := ""
 	if hearing.has("gate_damage"):
@@ -1026,18 +1148,18 @@ func _show_court_case(panel: VBoxContainer, target: String, order: Dictionary) -
 	elif hearing.has("escort_bonus"):
 		effect = "车队耐久加%d" % hearing.escort_bonus
 	else:
-		effect = "此役少支" + _cost_text(hearing.offset)
-	_add_label(panel, "今用 %s   %s" % [_cost_text(hearing.cost), effect], GOLD, 14)
+		effect = "出征少花 " + _cost_text(hearing.offset)
+	_add_label(panel, "花 %s · %s" % [_cost_text(hearing.cost), effect], GOLD, 14)
 	if target == "Q03" and not _snap.map.integrated.has("Q02"):
-		_add_button(panel, "先接入韩地", _open_map.bind("Q02"), true)
+		_add_button(panel, "先治理韩地", _open_map.bind("Q02"), true)
 	else:
 		_add_button(panel, hearing.edict, func(): _do("ratify_policy", {"node_id": target, "order": "fund"}), true)
-	_add_button(panel, "准沿旧策", func(): _do("ratify_policy", {"node_id": target, "order": "retain"}))
+	_add_button(panel, "照原计划出兵", func(): _do("ratify_policy", {"node_id": target, "order": "retain"}))
 
 func _show_merit(panel: VBoxContainer) -> void:
 	if _snap.merit_roll.is_empty():
+		_add_label(panel, "还没有记下军功。打赢前哨一战后，再来论功行赏。", PAPER, 15)
 		return
-	_add_label(panel, "军功名籍", GOLD, 18)
 	for index in range(_snap.army.units.size()):
 		var unit: Dictionary = _snap.army.units[index]
 		var id: String = unit.id
@@ -1046,11 +1168,11 @@ func _show_merit(panel: VBoxContainer) -> void:
 			continue
 		var rank := int(record.get("rank", 0))
 		var title: String = "未授爵" if rank <= 0 else ConquestCore.MERIT_RANKS[rank - 1]
-		_add_label(panel, "第%d队率 · %s · %s · 待叙%d" % [
+		_add_label(panel, "第%d队 · %s · %s · 可用军功 %d" % [
 			index + 1, _unit_name(unit.type), title, int(record.pending)], PAPER, 14)
 		var offer := core.merit_offer(id)
 		if not offer.is_empty():
-			var mark := "第%d队率授%s · %d钱" % [index + 1, offer.name, offer.money]
+			var mark := "给第%d队首领授%s · %d钱" % [index + 1, offer.name, offer.money]
 			_add_button(panel, mark, func(): _do("invest_merit", {"unit_id": id}))
 
 func _show_lesson_preparation(panel: VBoxContainer, target: String, eco: Dictionary) -> void:
@@ -1059,13 +1181,14 @@ func _show_lesson_preparation(panel: VBoxContainer, target: String, eco: Diction
 			if not core.economy.has_facility("waystation") and eco.construction.is_empty():
 				_build_button(panel, "waystation", false)
 		"Q05", "Q06":
-			_add_button(panel, "查看整备" if target == "Q05" else "军营换装攻城队", _select_camp_tab.bind("军府"))
+			_add_button(panel, "查看部队整备" if target == "Q05" else "换装攻城队", _select_camp_tab.bind("军队"))
 	if CampaignLessons.COURT.has(target) and not _snap.royal_orders.has(target):
 		_add_button(panel, "先听廷议", _select_camp_tab.bind("朝议"))
 
 func _select_camp_tab(tab: String) -> void:
-	_camp_tab = "" if tab == "奏报" else tab
+	_camp_tab = "" if tab == "任务" else tab
 	_camp_plot = ""
+	_court_person = ""
 	_refresh()
 
 func _open_map(node_id: String) -> void:
@@ -1085,7 +1208,7 @@ func _show_camp_plot(panel: VBoxContainer, eco: Dictionary, army: Dictionary, pl
 		if not eco.construction.is_empty():
 			_show_construction(panel)
 		else:
-			_build_button(panel, "barracks", true, "准建军营")
+			_build_button(panel, "barracks", true, "建军营")
 		return
 
 	var facility := core.economy.get_facility(plot_id)
@@ -1098,13 +1221,13 @@ func _show_camp_plot(panel: VBoxContainer, eco: Dictionary, army: Dictionary, pl
 		_show_stock(panel, eco)
 		return
 	if type == "farm":
-		_add_label(panel, "田户在县田耕作。官仓按籍收纳和转运。", PAPER, 15)
+		_add_label(panel, "这里的粮收上来后，要用车送进官仓。", PAPER, 15)
 		if eco.unlocks.has("first_collect") and int(facility.local_buffer) > 0:
-			_add_button(panel, "命仓吏续运", func(): _do("manual_collect", {"facility_id": id}))
+			_add_button(panel, "再运一车粮", func(): _do("manual_collect", {"facility_id": id}))
 		_progress[id] = _add_label(panel, "", STONE, 15)
 		return
 	if int(facility.local_buffer) > 0:
-		_add_button(panel, "命仓吏收运", func(): _do("manual_collect", {"facility_id": id}), true)
+		_add_button(panel, "派车运回官仓", func(): _do("manual_collect", {"facility_id": id}), true)
 	var limits: Array = definition.get("worker_slots", [])
 	if not limits.is_empty() and (not guided or (type == "workshop" and int(facility.workers) == 0)):
 		var row := HBoxContainer.new()
@@ -1112,11 +1235,11 @@ func _show_camp_plot(panel: VBoxContainer, eco: Dictionary, army: Dictionary, pl
 		var count := int(facility.workers)
 		if not guided:
 			_add_button(row, "减少工组", func(): _do("assign_workers", {"facility_id": id, "count": count - 1})).disabled = count == 0
-		_add_button(row, "拨工役", func(): _do("assign_workers", {"facility_id": id, "count": count + 1}), guided).disabled = count >= int(limits[int(facility.level) - 1])
+		_add_button(row, "派一个工组", func(): _do("assign_workers", {"facility_id": id, "count": count + 1}), guided).disabled = count >= int(limits[int(facility.level) - 1])
 	if definition.has("recipe"):
 		var processing: bool = int(facility.get("output_reserved", 0)) > 0
 		if not guided or (int(facility.workers) > 0 and not processing and int(facility.local_buffer) == 0):
-			_add_button(panel, "命官作制军械 · %s" % _cost_text(definition.recipe.input),
+			_add_button(panel, "做一批军资 · %s" % _cost_text(definition.recipe.input),
 				func(): _do("start_production", {"facility_id": id}), guided)
 		if processing:
 			_add_button(panel, "取消加工", func(): _do("cancel_production", {"facility_id": id}))
@@ -1129,15 +1252,15 @@ func _show_camp_plot(panel: VBoxContainer, eco: Dictionary, army: Dictionary, pl
 	_progress[id] = _add_label(panel, "", STONE, 15)
 
 func _show_stock(panel: VBoxContainer, eco: Dictionary) -> void:
-	_add_label(panel, "仓吏奏｜谷粮供行军，木材供营造，铜钱供市易，军械供部伍。", PAPER, 15)
+	_add_label(panel, "粮用来招兵和出征，木材用来建造。钱和军资也从这里支取。", PAPER, 15)
 	for resource in CampEconomy.RESOURCES:
 		var count := _add_label(panel, "", GOLD, 16)
 		_progress["stock:" + resource] = count
 		_stock_line(count, resource, eco)
-	_add_button(panel, "回看奏报", _select_camp_tab.bind("奏报"), true)
+	_add_button(panel, "返回当前任务", _select_camp_tab.bind("任务"), true)
 
 func _stock_line(line: Label, resource: String, eco: Dictionary) -> void:
-	var goods: String = {"food": "谷粮", "material": "木材", "money": "铜钱", "supplies": "军械"}[resource]
+	var goods: String = {"food": "粮食", "material": "木材", "money": "铜钱", "supplies": "军资"}[resource]
 	var capacity := "%d/%d" % [eco.onhand[resource], eco.warehouse_cap[resource]] if eco.warehouse_cap.has(resource) else str(eco.onhand[resource])
 	var on_road := int(eco.incoming.get(resource, 0))
 	line.text = "%s   %s%s" % [goods, capacity, "   在途 %d" % on_road if on_road > 0 else ""]
@@ -1148,15 +1271,16 @@ func _show_construction(panel: VBoxContainer) -> void:
 
 func _build_button(panel: VBoxContainer, type: String, primary := true, order := "") -> void:
 	var definition: Dictionary = _get_data_dict("facility_defs")[type]
-	var name: String = order if not order.is_empty() else "议建" + _facility_name(type)
+	var name: String = order if not order.is_empty() else "建" + _facility_name(type)
 	_add_button(panel, "%s · %s" % [name, _cost_text(definition.build_cost[0])],
 		func(): _do("build", {"type": type}), primary)
 
 func _show_build_menu(panel: VBoxContainer, eco: Dictionary) -> void:
-	_add_label(panel, "营地建设", Color("#fae1aa"), 22)
+	_add_label(panel, "可安排的工程", GOLD, 17)
 	if not eco.construction.is_empty():
 		_show_construction(panel)
 		return
+	var projects := 0
 	for type in _get_data_dict("facility_defs"):
 		var definition: Dictionary = _get_data_dict("facility_defs")[type]
 		var unlock: String = definition.get("unlock_after", "")
@@ -1167,19 +1291,25 @@ func _show_build_menu(panel: VBoxContainer, eco: Dictionary) -> void:
 		if type != "farm" and core.economy.has_facility(type):
 			continue
 		_build_button(panel, type)
+		projects += 1
+	if projects == 0:
+		_add_label(panel, "暂无可建工程。", STONE, 14)
 	if eco.unlocks.has("first_collect") and not eco.unlocks.has("lumber_built"):
 		_add_button(panel, "基础采料 · 20秒", func(): _do("base_gather"))
 	for facility in eco.facilities:
+		if facility.type in ["farm", "warehouse"]:
+			continue
 		var id: String = facility.id
-		_add_button(panel, "查看 " + _facility_name(facility.type), func(): _select_plot(id))
+		_add_button(panel, "查看" + _facility_name(facility.type), func(): _select_plot(id))
 
 func _show_camp_army(panel: VBoxContainer, eco: Dictionary, arm: Dictionary, guided := false) -> void:
 	if not guided:
-		_add_label(panel, "军营与部队", GOLD, 19)
+		_add_label(panel, "%d 支部队 · 全国军力 %d" % [arm.units.size(), int(_snap.military_power)], GOLD, 16)
+		_add_label(panel, "全国军力是各队战力的总和。战前另算上阵的部队和主将加成。", STONE, 14)
 	var unlocks: Dictionary = eco.unlocks
 	if not arm.train_job.is_empty():
 		_progress["barracks_job"] = _add_label(panel, "", Color("#f5d391"), 15)
-		_add_button(panel, "取消军营作业", func(): _do("cancel_barracks"))
+		_add_button(panel, "取消军营任务", func(): _do("cancel_barracks"))
 	elif core.economy.has_facility("barracks"):
 		for type in _get_data_dict("unit_defs"):
 			var definition: Dictionary = _get_data_dict("unit_defs")[type]
@@ -1188,33 +1318,43 @@ func _show_camp_army(panel: VBoxContainer, eco: Dictionary, arm: Dictionary, gui
 			if guided and type != "infantry":
 				continue
 			var chosen: String = type
-			_add_button(panel, "命募%s · %s" % [_unit_name(type), _cost_text(definition.train_cost)],
+			_add_button(panel, "招募%s · %s · %.1f秒" % [_unit_name(type), _cost_text(definition.train_cost),
+				core.recruitment_ticks(chosen) / 10.0],
 				func(): _do("train", {"type": chosen}), chosen == "infantry" and arm.units.size() < 3)
 		if not guided:
 			_add_button(panel, "应急征集 · 20粮 10钱", func(): _do("emergency"))
 		if arm.units.filter(func(unit): return unit.readiness >= 60).size() < 3 and arm.units.size() >= 3:
 			_add_button(panel, "基础整训 · 20粮", func(): _do("basic_drill"))
-	for unit in arm.units:
+	elif not guided:
+		var can_build: bool = unlocks.has("first_collect")
+		_add_button(panel, "查看军营空地" if can_build else "去调第一车粮",
+			_select_plot.bind("@barracks") if can_build else _select_camp_tab.bind("任务"))
+	for index in range(arm.units.size()):
+		var unit: Dictionary = arm.units[index]
 		var id: String = unit.id
-		_add_label(panel, "%s  整备%d%s" % [_unit_name(unit.type), int(unit.readiness),
-			" · 副军" if not core.army.is_free(id) else ""])
+		var free := core.army.is_free(id)
+		_add_label(panel, "第%d队 · %s · 战力 %d\n整备 %d%%%s" % [index + 1, _unit_name(unit.type),
+			core.company_power(unit), int(unit.readiness), "" if free else " · 随副军出征"], PAPER, 14)
 		var module: String = {"archer":"M5", "siege":"M6"}.get(unit.type, "")
-		if not module.is_empty() and unlocks.has(module) and core.army.is_free(id):
+		if not module.is_empty() and unlocks.has(module) and free:
 			var equipped: bool = unit.get("module", "") == module
 			var target_module := "" if equipped else module
 			_add_button(panel, "撤下试制模块" if equipped else ("装配连弩" if module == "M5" else "装配雷炮"),
 				func(): _do("equip_module", {"unit_id": id, "module": target_module}))
-		if int(unit.readiness) < 100:
-			_add_button(panel, "复整 " + _unit_name(unit.type), func(): _do("restore_readiness", {"unit_id": id}))
-		if arm.train_job.is_empty() and unlocks.has("M3") and unit.type != "siege":
-			_add_button(panel, "换装攻城队 · " + _unit_name(unit.type),
+		if int(unit.readiness) < 100 and free and arm.train_job.is_empty():
+			_add_button(panel, "整备第%d队 · %s" % [index + 1, _cost_text(core.army.readiness_cost(id))],
+				func(): _do("restore_readiness", {"unit_id": id}))
+		if free and arm.train_job.is_empty() and unlocks.has("M3") and unit.type != "siege":
+			_add_button(panel, "第%d队换装攻城器械" % (index + 1),
 				func(): _do("refit", {"unit_id": id, "type": "siege"}))
-	if core.economy.has_facility("academy") and _camp_tab == "军府":
+	if core.economy.has_facility("academy") and _camp_tab == "军队":
 		_show_research(panel)
 
 func _show_camp_supply(panel: VBoxContainer, eco: Dictionary, delivery: Dictionary) -> void:
-	_add_label(panel, "运输与订单", Color("#fae1aa"), 22)
 	var unlocks: Dictionary = eco.unlocks
+	if not unlocks.has("L1") and not unlocks.has("E2"):
+		return
+	_add_label(panel, "运输与订单", GOLD, 17)
 	if unlocks.has("L1"):
 		_add_button(panel, "停用自动收储" if delivery.auto_collect else "启用粮官自动收储",
 			func(): _do("toggle_auto_collect"))
@@ -1277,6 +1417,8 @@ func _show_research(panel: VBoxContainer) -> void:
 func _update_camp_progress() -> void:
 	if _snap.get("phase") != "camp":
 		return
+	if _progress.has("support_effect"):
+		_update_domestic_progress()
 	for facility in _snap.economy.facilities:
 		var label: Label = _progress.get(facility.id)
 		if label == null:
@@ -1284,8 +1426,7 @@ func _update_camp_progress() -> void:
 		var detail: String = facility.get("blocked_reason", "")
 		if int(facility.ticks_until_output) > 0:
 			detail = "%.1f秒后产出" % (float(facility.ticks_until_output) / 10.0)
-		label.text = "%s Lv%d　%d工组　现场库存%d" % [
-			_facility_name(facility.type), int(facility.level), int(facility.workers), int(facility.local_buffer)]
+		label.text = "%d 个工组 · 待运物资 %d" % [int(facility.workers), int(facility.local_buffer)]
 		if not detail.is_empty():
 			label.text += "\n" + detail
 	if _progress.has("construction"):
@@ -1293,7 +1434,9 @@ func _update_camp_progress() -> void:
 		_progress.construction.text = "在建 %s · %.1f秒" % [_facility_name(job.type), float(job.ticks_left) / 10.0]
 	if _progress.has("barracks_job"):
 		var job: Dictionary = _snap.army.train_job
-		_progress.barracks_job.text = "作业中 · %.1f秒" % (float(job.ticks_left) / 10.0)
+		var action: String = {"train": "正在招募" + _unit_name(job.get("type", "")), "refit": "正在换装",
+			"recover": "正在整备", "emergency": "正在筹备军资"}.get(job.get("action", ""), "军营忙碌")
+		_progress.barracks_job.text = "%s · 还需 %.1f 秒" % [action, float(job.ticks_left) / 10.0]
 	if _progress.has("research"):
 		var job: Dictionary = _snap.research_queue
 		_progress.research.text = "%s · %.1f秒" % [job.name, float(job.ticks_left) / 10.0]
@@ -1326,7 +1469,7 @@ func _show_world() -> void:
 		_focus_scene("realm:" + _world_plot, target * 0.65 if _world_plot == "Q01" else target, 62.0 if _world_plot == "Q01" else 90.0)
 	else:
 		_focus_scene("realm:overseas", Vector3(-112, 0, -136), 122.0)
-	_camp_pin("@court", "秦廷", ConquestTerrainAdapter.COURT + Vector3.UP * 3.65, false)
+	_camp_pin("@court", "朝廷", ConquestTerrainAdapter.COURT + Vector3.UP * 3.65, false)
 	for id in entries:
 		var node_id: String = id
 		var owned: bool = _snap.map.owned.has(node_id)
@@ -1399,8 +1542,9 @@ func _show_world_site(panel: VBoxContainer, id: String, node: Dictionary) -> voi
 		_add_label(panel, "已攻取", Color("#a6ddae"))
 		if node.has("region_income"):
 			var discount := core.integration_discount(id)
-			_show_integration(panel, id, "direct", "仓驿直辖", discount)
-			_show_integration(panel, id, "local", "地方协作", discount)
+			_add_label(panel, "由谁来管这里的补给？", PAPER, 15)
+			_show_integration(panel, id, "direct", "派秦吏接管", discount)
+			_show_integration(panel, id, "local", "请地方协办", discount)
 		return
 	var blocked := core.node_block_reason(id)
 	if not blocked.is_empty():
@@ -1410,18 +1554,20 @@ func _show_world_site(panel: VBoxContainer, id: String, node: Dictionary) -> voi
 	var briefing: String = lesson.get("brief", node.get("scenario", ""))
 	if not briefing.is_empty():
 		_add_label(panel, briefing, PAPER, 15)
-	_add_label(panel, "守军 %d 队   基础军需 %s" % [node.enemy.size(), _cost_text(node.expedition_cost)], GOLD, 15)
+	_add_label(panel, "守军 %d 队 · 出征约需 %s" % [node.enemy.size(), _cost_text(node.expedition_cost)], GOLD, 15)
 	var missing := _shortfall(node.expedition_cost, _snap.economy.available)
 	if not missing.is_empty():
-		_add_label(panel, "按基础费用还缺 " + _cost_text(missing), Color("#edb591"), 14)
+		_add_label(panel, "按原计划还缺 " + _cost_text(missing), Color("#edb591"), 14)
 	_add_button(panel, "进入布阵", func(): _do("select_node", {"node_id": id}), true)
 
 func _show_integration(panel: VBoxContainer, id: String, method: String, name: String, discount: int) -> void:
 	var offer := core.map.integration_offer(id, method, discount)
 	_add_button(panel, name + " · " + _cost_text(offer.cost),
 		func(): _do("integrate", {"node_id": id, "method": method}))
-	_add_label(panel, "%d%s/分钟   %d秒接入" % [
-		int(offer.amount), _resource_name(offer.resource), int(offer.setup_ticks) / 10], PAPER, 14)
+	var delta := core.support_delta(core.integration_support(method))
+	var income := ConquestMap.income_amount(offer, core.support_income_percent(delta))
+	_add_label(panel, "民心 %+d · %d秒后通路\n每分钟 %d%s" % [delta, roundi(float(offer.setup_ticks) / 10.0),
+		income, _resource_name(offer.resource)], PAPER, 14)
 
 func _shortfall(cost: Dictionary, available: Dictionary) -> Dictionary:
 	var missing := {}
@@ -1439,9 +1585,10 @@ func _update_regions() -> void:
 			continue
 		var region: Dictionary = _snap.map.integrated[id]
 		var ticks := int(region.get("setup_ticks", 0))
-		_progress["region:" + id].text = "回流已暂停" if not region.get("route_open", true) else (
+		_progress["region:" + id].text = "补给已停运" if not region.get("route_open", true) else (
 			"补给线 %.1f秒后开通" % (ticks / 10.0) if ticks > 0 else (
-				"每分钟%d%s" % [int(region.amount) + int(region.get("port_bonus", 0)), _resource_name(region.resource)]))
+				"每分钟送来 %d%s" % [ConquestMap.income_amount(region, core.support_income_percent()),
+					_resource_name(region.resource)]))
 	for id in _snap.event_jobs:
 		if _progress.has("event:" + id):
 			_progress["event:" + id].text = "%s · %.1f秒" % [
@@ -1520,7 +1667,13 @@ func _show_prebattle() -> void:
 	var lesson: Dictionary = CampaignLessons.LESSONS.get(target, {})
 	var desk := _desk(_lesson_context(target), "布阵 · " + str(node.name), lesson.get("brief", ""))
 	var troops := core.army.units_in_formation().size()
-	_add_label(desk, "已上阵 %d 队   军需 %s" % [troops, _cost_text(plan.cost)], GOLD, 15)
+	var enemy_power := 0
+	for enemy in node.enemy:
+		enemy_power += BattleSim.combat_value(enemy)
+	var comparison := _add_label(desk, "我军战力 %d · 守军战力 %d" % [core.formation_power(), enemy_power], GOLD, 16)
+	comparison.mouse_filter = Control.MOUSE_FILTER_PASS
+	comparison.tooltip_text = "按出阵时的兵力、攻击和防护估算。战斗还受地形、阵位和军令影响。"
+	_add_label(desk, "已上阵 %d 队 · 出征花 %s" % [troops, _cost_text(plan.cost)], PAPER, 15)
 	var missing := _shortfall(plan.cost, _snap.economy.available)
 	if not missing.is_empty():
 		_add_label(desk, "还缺 " + _cost_text(missing), Color("#edb591"), 14)
@@ -1572,11 +1725,12 @@ func _show_scouting(panel: VBoxContainer, node: Dictionary) -> void:
 	if node.get("has_escort_target", false):
 		_add_label(panel, "车队耐久 %d" % int(node.escort_hp), GOLD, 15)
 	for enemy in node.enemy:
-		_add_label(panel, "%s · %s   耐久%d" % [SLOT_NAMES[enemy.slot], _unit_name(enemy.type), int(enemy.hp)], Color("#e3d1bf"), 14)
+		_add_label(panel, "%s · %s · 战力 %d" % [
+			SLOT_NAMES[enemy.slot], _unit_name(enemy.type), BattleSim.combat_value(enemy)], Color("#e3d1bf"), 14)
 
 func _show_deployment(panel: VBoxContainer, roster: Dictionary) -> void:
 	if _snap.current_node == "Q01" and core.army.units_in_formation().size() < 3:
-		_add_label(panel, "选待命步阵，到前中阵位报到。", PAPER, 14)
+		_add_label(panel, "选中待命的步阵，再点「前中」让它上阵。", PAPER, 14)
 	var plan := core.expedition_plan()
 	for key in plan.node.get("routes", {}):
 		var id: String = key
@@ -1586,25 +1740,40 @@ func _show_deployment(panel: VBoxContainer, roster: Dictionary) -> void:
 	var placements := {}
 	for slot in roster.formation:
 		placements[roster.formation[slot]] = SLOT_NAMES[slot]
-	for unit in roster.units:
+	for index in range(roster.units.size()):
+		var unit: Dictionary = roster.units[index]
 		var id: String = unit.id
-		var label := "%s · 整备%d · %s" % [_unit_name(unit.type), int(unit.readiness), placements.get(id, "待上阵")]
+		var free := core.army.is_free(id)
+		var position: String = placements.get(id, "待命") if free else "副军"
+		var label := "%d队 %s · 战力 %d · %s" % [index + 1, _unit_name(unit.type), core.company_power(unit, true), position]
 		var button := _formation_button(panel, label, id, "", _select_formation_unit.bind(id))
 		button.size_flags_horizontal = SIZE_FILL
 		button.add_theme_font_size_override("font_size", 15)
-		button.disabled = int(unit.readiness) < 60 or not core.army.is_free(id)
+		button.tooltip_text = "整备 %d%%" % int(unit.readiness)
+		button.disabled = int(unit.readiness) < 60 or not free
 		_roster_buttons[id] = button
 
 func _show_officers(panel: VBoxContainer, roster: Dictionary) -> void:
 	for kind in ["hero", "advisor"]:
+		var position: String = "主将" if kind == "hero" else "谋士"
+		var assigned: String = roster.get(kind + "_slot", "")
+		var title: String = _get_data_dict(kind + "_defs").get(assigned, {}).get("name", "空缺")
+		_add_label(panel, "%s · %s" % [position, title], GOLD, 15)
 		for id in _get_data_dict(kind + "_defs"):
 			var definition: Dictionary = _get_data_dict(kind + "_defs")[id]
 			if not _snap.economy.unlocks.has(definition.unlock):
 				continue
 			var person: String = id
 			var role: String = kind
-			_add_button(panel, "%s · %s" % [definition.name, "已任命" if roster.get(kind + "_slot") == person else "任命"],
+			if person == assigned:
+				continue
+			var busy: bool = kind == "hero" and _snap.detachments.values().any(func(job): return job.hero == person)
+			var button := _add_button(panel, "%s · 正在带副军" % definition.name if busy else "任命" + str(definition.name),
 				func(): _do("assign_" + role, {role + "_id": person}))
+			button.disabled = busy
+		if not assigned.is_empty():
+			var role: String = kind
+			_add_button(panel, "撤下" + title, func(): _do("assign_" + role, {role + "_id": ""}))
 	var adviser: Dictionary = _get_data_dict("advisor_defs").get(roster.advisor_slot, {})
 	for key in adviser.get("schemes", {}):
 		var id: String = key
@@ -1753,10 +1922,10 @@ func _show_result() -> void:
 		_add_button(briefing, "展开远征地图", _result_to_map.bind(""), true)
 	elif can_integrate:
 		var name: String = "韩地" if id == "Q02" else str(node.name)
-		_add_button(briefing, "接入" + name, _result_to_map.bind(id), true)
+		_add_button(briefing, "治理" + name, _result_to_map.bind(id), true)
 	if status == "won" and not _snap.merit_roll.is_empty():
-		_add_button(briefing, "回廷议爵", _return_to_court)
-	var return_label := "回廷筹备新郑" if status == "won" and id == "Q01" else "回营整备"
+		_add_button(briefing, "回朝封赏", _return_to_court)
+	var return_label := "回朝准备打新郑" if status == "won" and id == "Q01" else "回朝整备"
 	_add_button(briefing, return_label, func(): _do("acknowledge_result"), not can_integrate and id != "Q12")
 	_add_label(briefing, "本场损耗", Color("#dfc58f"), 16)
 	for loss in res.get("losses", []):
@@ -1775,7 +1944,7 @@ func _result_to_map(node_id: String) -> void:
 func _return_to_court() -> void:
 	_do("acknowledge_result")
 	if core.phase == "camp":
-		_select_camp_tab("朝议")
+		_select_camp_tab("封赏")
 
 func _show_winning_companies(result: Dictionary) -> void:
 	var survivors: Array = []
@@ -1829,10 +1998,15 @@ func _do(cmd: String, payload: Dictionary = {}) -> void:
 	if result.get("ok", false) and cmd in ["start_new_game", "load"]:
 		_score.unlock()
 	if result.get("ok", false) and cmd in ["issue_grain_warrant", "ratify_policy", "invest_merit"]:
-		_realm.camp.acknowledge_order()
-		var message := {"issue_grain_warrant": "仓吏领符，车队已启程。",
-			"ratify_policy": "官吏领诏。", "invest_merit": "授爵已登记，抚恤已下发。"}
+		var roles := {"issue_grain_warrant": "clerk", "ratify_policy": "marshal", "invest_merit": "marshal"}
+		_realm.camp.focus_official(roles[cmd], true)
+		var message := {"issue_grain_warrant": "仓吏已派车出发。",
+			"ratify_policy": "已按你的决定备战。", "invest_merit": "已授%s，获赏部队的整备也提高了。" % result.get("rank", "")}
 		_notify(message[cmd])
+	if result.get("ok", false) and cmd == "domestic_order":
+		var order: Dictionary = ConquestCore.DOMESTIC_ORDERS[payload.order]
+		_realm.camp.focus_official("clan", true)
+		_notify("已下令%s，民心 %+d。" % [order.name, int(result.support_delta)], 5.0)
 	if not result.get("ok", false):
 		_notify("⚠ " + result.get("reason", "操作失败"))
 	elif result.get("ok", false) and cmd == "save":
@@ -1845,14 +2019,25 @@ func _publish_web_check() -> void:
 		"paused": core.clock.paused, "viewport": [get_viewport_rect().size.x, get_viewport_rect().size.y],
 		"controls": controls, "action": _last_action, "formation": core.army.formation,
 		"units": core.army.units.size(), "node": core.current_node, "wins": core.map.first_wins.keys(),
+		"money": core.economy.available("money"), "supplies": core.economy.available("supplies"),
+		"public_support": core.public_support, "military_power": core.military_power(),
+		"last_domestic_order": core.last_domestic_order, "next_domestic_order_tick": core.next_domestic_order_tick,
+		"court_person": _court_person, "hero": core.army.hero_slot,
 		"drag_distance": _realm.drag_distance, "discovered": _realm.discovered.keys()}
 	JavaScriptBridge.eval("window.qinConquestCheck=" + JSON.stringify(frame), true)
 
 func _visible_controls(root: Node, result: Dictionary) -> void:
 	for child in root.get_children():
 		if child is Button and child.is_visible_in_tree() and not child.disabled:
-			var center: Vector2 = child.get_global_rect().get_center()
-			result[child.text] = [center.x, center.y]
+			var rect: Rect2 = child.get_global_rect()
+			var parent := child.get_parent()
+			while parent != null:
+				if parent is ScrollContainer:
+					rect = rect.intersection(parent.get_global_rect())
+				parent = parent.get_parent()
+			if rect.has_area() and not result.has(child.text):
+				var center := rect.get_center()
+				result[child.text] = [center.x, center.y]
 		if child is Control or child is Window:
 			_visible_controls(child, result)
 

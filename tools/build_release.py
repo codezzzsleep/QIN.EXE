@@ -99,7 +99,7 @@ def build(output: Path, label: str, godot: str, web_conquest: bool = False,
     )
     if windows_conquest:
         conquest_notice = (
-            '本包直接进入秦王政东出的征程。入朝听奏、下诏、任将、议爵，统一后自行选择远征路线。\n'
+            '本包直接进入秦王政的征程。点“进入朝堂”，先调第一车粮。统一六国后，自行选择远征路线。\n'
             '按住地图空白处拖动，滚轮缩放。点击选队后点击格位，也支持拖放。Q 集火，E 坚守，空格暂停或继续，F11 切换全屏。\n'
         )
         story_notice = ''

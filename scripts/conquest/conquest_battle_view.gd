@@ -3,6 +3,11 @@ extends Node3D
 ## Animates companies from the current simulation snapshot and attack events.
 
 const RANK_X := {"L": -4.65, "C": 0.0, "R": 4.65}
+const FRONT_Z := 3.25
+const BACK_Z := 6.80
+const COMPANY_WIDTH := 3.55
+const COMPANY_DEPTH := 2.85
+const SPACING := 0.12
 const NAMES := {"infantry": "步阵", "archer": "弩队", "cavalry": "骑兵", "siege": "攻城队"}
 const CJK = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 const QIN := Color("#91dec9")
@@ -41,7 +46,7 @@ func setup(board: ConquestTerrainAdapter) -> void:
 
 func slot_point(slot: String, friendly: bool) -> Vector3:
 	var x: float = RANK_X.get(slot.right(1), 0.0)
-	var z := (5.85 if slot.begins_with("B") else 2.94) * (1.0 if friendly else -1.0)
+	var z := (BACK_Z if slot.begins_with("B") else FRONT_Z) * (1.0 if friendly else -1.0)
 	return Vector3(x, _board.height_at(x, z), z)
 
 func show_pads(slots: Array, formation: Dictionary, open: Array, selected: String) -> void:
@@ -86,6 +91,7 @@ func sync(frame: Dictionary) -> void:
 	var id := str(frame.get("battle_id", ""))
 	if id != _id:
 		for group in _groups.values():
+			group.root.hide()
 			group.root.queue_free()
 		_groups.clear()
 		_id = id
@@ -100,6 +106,10 @@ func sync(frame: Dictionary) -> void:
 	var parade_index := 0
 	for unit in frame.get("attacker", []) + frame.get("defender", []):
 		active[unit.id] = true
+		if _groups.has(unit.id) and _groups[unit.id].kind != unit.type:
+			_groups[unit.id].root.hide()
+			_groups[unit.id].root.queue_free()
+			_groups.erase(unit.id)
 		var entering := not _groups.has(unit.id)
 		if entering:
 			_groups[unit.id] = _make_company(unit, frame.get("compact", false))
@@ -108,11 +118,11 @@ func sync(frame: Dictionary) -> void:
 		var back: bool = unit.slot.begins_with("B")
 		var ready := int(unit.get("ready_at", 0))
 		var forward := clampf(float(tick) / maxi(1, ready), 0.0, 1.0)
-		var distance := 0.0 if unit.type == "archer" else (0.80 if back else 1.36)
+		var distance := 0.0 if unit.type == "archer" else (0.22 if back else 1.24)
 		if parade:
-			point.x = (float(parade_index % 3) - 0.77) * 2.85 + 1.44
-			point.z = -0.19 + floori(float(parade_index) / 3.0) * 2.83 + sin(point.x * 0.7) * 0.28
-			group.pieces.rotation.y = -2.66
+			point.x = (float(parade_index % 3) - 1.0) * 4.15 + 0.50
+			point.z = 0.42 + floori(float(parade_index) / 3.0) * 3.55
+			group.pieces.rotation.y = PI
 			parade_index += 1
 		else:
 			point.z -= distance * forward * (1.0 if group.friendly else -1.0)
@@ -137,7 +147,7 @@ func sync(frame: Dictionary) -> void:
 		if not is_instance_valid(_escort_wagon):
 			_escort_wagon = _board.add_mesh(self, "wagon", Vector3.ZERO, 1.03)
 		_escort_wagon.show()
-		_escort_wagon.position = Vector3(lerpf(-9.0, 9.0, float(convoy.progress) / 400.0), 0.12, 6.71)
+		_escort_wagon.position = Vector3(lerpf(-9.0, 9.0, float(convoy.progress) / 400.0), 0.12, 10.15)
 		_escort_wagon.rotation.y = -PI / 2.0
 	elif is_instance_valid(_escort_wagon):
 		_escort_wagon.hide()
@@ -151,11 +161,11 @@ func _process(delta: float) -> void:
 			continue
 		group.attack = maxf(0.0, float(group.attack) - delta)
 		group.shock = maxf(0.0, float(group.shock) - delta)
-		var strike := sin(float(group.attack) * PI / 0.27) * 0.30
+		var strike := sin(float(group.attack) * PI / 0.27) * 0.18
 		var target: Vector3 = group.target + group.heading * strike
 		group.root.position = group.root.position.lerp(target, minf(delta * 12.0, 1.0))
 		group.pieces.position.y = absf(sin(_elapsed * 14.5 + float(group.seed))) * (0.100 if group.walking else 0.013)
-		group.pieces.rotation.x = float(group.shock) * (-0.71 if group.friendly else 0.71)
+		group.pieces.rotation.x = float(group.shock) * (-0.27 if group.friendly else 0.27)
 
 func hit(events: Array) -> void:
 	for event in events:
@@ -207,6 +217,25 @@ func _hit_spark(point: Vector3) -> void:
 	fade.tween_property(spark, "position:y", point.y + 0.28, 0.21)
 	fade.chain().tween_callback(spark.queue_free)
 
+static func company_transforms(bounds: AABB, kind: String, compact: bool, friendly: bool) -> Array[Transform3D]:
+	var wide := compact or kind in ["cavalry", "siege"]
+	var instances := 4 if wide else 5
+	var columns := 2 if wide else 3
+	var model_scale := minf(1.0, minf((COMPANY_WIDTH / columns - SPACING) / maxf(0.01, bounds.size.x),
+		(COMPANY_DEPTH / 2.0 - SPACING) / maxf(0.01, bounds.size.z)))
+	var step := Vector2(bounds.size.x, bounds.size.z) * model_scale + Vector2.ONE * SPACING
+	var direction := Basis(Vector3.UP, 0.0 if friendly else PI).scaled(Vector3.ONE * model_scale)
+	var center := bounds.get_center()
+	var offset := direction * Vector3(center.x, 0, center.z)
+	var transforms: Array[Transform3D] = []
+	for index in range(instances):
+		var row := floori(float(index) / columns)
+		var count := mini(columns, instances - row * columns)
+		var x := (index % columns - (count - 1) * 0.5) * step.x
+		var location := Vector3(x, 0, (row - 0.5) * step.y) - offset
+		transforms.append(Transform3D(direction, location))
+	return transforms
+
 func _make_company(unit: Dictionary, compact: bool) -> Dictionary:
 	var friendly: bool = unit.side == "attacker"
 	var root := Node3D.new()
@@ -217,18 +246,14 @@ func _make_company(unit: Dictionary, compact: bool) -> Dictionary:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = ConquestArt.model(unit.type, not friendly, compact)
-	var wide: bool = compact or unit.type in ["cavalry", "siege"]
-	batch.instance_count = 4 if wide else 5
+	var bounds := batch.mesh.get_aabb()
+	var transforms := company_transforms(bounds, unit.type, compact, friendly)
+	batch.instance_count = transforms.size()
 	for index in range(batch.instance_count):
-		var lane := index % 2 if wide else index % 3
-		var row := floori(index / (2.0 if wide else 3.0))
-		var x := (lane - (0.5 if wide else 1.0)) * (1.10 if wide else 0.76) + row * (0.0 if wide else 0.33)
-		var location := Vector3(x, 0, (row - 0.5) * (0.91 if wide else 0.78) + cos(index * 2.17) * 0.069)
-		var direction := Basis(Vector3.UP, (0.0 if friendly else PI) + (index % 3 - 1) * 0.075)
-		batch.set_instance_transform(index, Transform3D(direction, location))
+		batch.set_instance_transform(index, transforms[index])
 	group.multimesh = batch
 	root.add_child(group)
-	var plate_height := 2.64 if unit.type == "cavalry" else 2.01
+	var plate_height := (transforms[0] * bounds.end).y + 0.37
 	var nameplate := Label3D.new()
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.font = CJK

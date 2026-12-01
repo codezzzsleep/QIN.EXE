@@ -9,6 +9,7 @@ func _initialize() -> void:
 		push_error("Run with a disposable XDG_DATA_HOME and matching QIN_CONQUEST_TEST_SAVE directory.")
 		quit(1)
 		return
+	_legacy_v2()
 	var core := Harness.army_ready()
 	core.command("manual_collect", {"facility_id": "farm_0"})
 	Harness.advance(core, 19)
@@ -63,6 +64,25 @@ func _write(text: String) -> void:
 	var file := FileAccess.open(ConquestCore.SAVE_PATH, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+func _legacy_v2() -> void:
+	var core := Harness.fresh()
+	var legacy := core.export_state()
+	legacy.erase("public_support")
+	legacy.erase("next_domestic_order_tick")
+	legacy.erase("last_domestic_order")
+	var path: String = ConquestCore.LEGACY_SAVE_PATHS[0]
+	var payload := JSON.stringify(legacy)
+	var old_file := FileAccess.open(path, FileAccess.WRITE)
+	old_file.store_string(JSON.stringify({"payload": payload, "sha256": payload.sha256_text()}))
+	old_file.close()
+	var original := FileAccess.get_file_as_string(path)
+	var loaded := core.command("load")
+	_check("T-SAV-07 v2 save restores default support and writes future saves separately",
+		loaded.ok and core.public_support == ConquestCore.INITIAL_SUPPORT
+		and core.next_domestic_order_tick == 0 and core.last_domestic_order.is_empty()
+		and core.command("save").ok and FileAccess.get_file_as_string(path) == original)
+	core.free()
 
 func _check(id: String, outcome: bool) -> void:
 	print(("PASS " if outcome else "FAIL ") + id)

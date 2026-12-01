@@ -11,13 +11,20 @@ signal save_problem(reason: String)
 
 const SCHEMA_VERSION := 1
 const RULES_VERSION := "v1.0"
-const SAVE_PATH := "user://conquest_royal_v2.json"
-const WEB_SAVE_KEY := "conquest_royal_v2"
-const LEGACY_SAVE_PATH := "user://conquest_v1.json"
+const SAVE_PATH := "user://conquest_court_v3.json"
+const WEB_SAVE_KEY := "conquest_court_v3"
+const LEGACY_SAVE_PATHS := ["user://conquest_royal_v2.json", "user://conquest_v1.json"]
 const CourtScript = preload("res://scripts/conquest/conquest_lessons.gd")
 const MERIT_RANKS := ["公士", "上造", "簪袅", "不更"]
 const EXPRESS_GRAIN_COST := 6
 const EXPRESS_GRAIN_TICKS := 24
+const INITIAL_SUPPORT := 65
+const GOVERNANCE_DELAY := 600
+const DOMESTIC_ORDERS := {
+	"relief": {"name": "开仓救济", "cost": {"food": 24}, "support": 12},
+	"service": {"name": "减免徭役", "cost": {"money": 18}, "support": 8},
+	"levy": {"name": "紧急征调", "gain": {"food": 12, "supplies": 6}, "support": -14}
+}
 
 ## Sub-modules
 var economy: CampEconomy
@@ -63,6 +70,9 @@ var detachments: Dictionary = {}
 var detachment_receipts: Dictionary = {}
 var royal_orders: Dictionary = {}
 var merit_roll: Dictionary = {}
+var public_support := INITIAL_SUPPORT
+var next_domestic_order_tick := 0
+var last_domestic_order := ""
 
 const ROUTINES := {
 	"patrol": {"name": "粮道巡护", "cost": {"food": 20, "supplies": 5},
@@ -77,7 +87,7 @@ var _prebattle_was_paused := false
 const CAMP_COMMANDS := ["manual_collect", "collect_from", "build", "upgrade", "cancel_construction",
 	"assign_workers", "start_production", "cancel_production", "base_gather", "emergency",
 	"train", "refit", "restore_readiness", "basic_drill", "cancel_barracks", "research", "production_policy", "fill_order", "toggle_auto_collect", "toggle_auto_produce",
-	"issue_grain_warrant", "ratify_policy"]
+	"issue_grain_warrant", "ratify_policy", "domestic_order"]
 
 ## Open slots (expand as campaign progresses)
 var _open_slots: Array = ["FL", "FC", "BC"]
@@ -143,6 +153,9 @@ func start_new_game() -> Dictionary:
 	detachment_receipts.clear()
 	royal_orders.clear()
 	merit_roll.clear()
+	public_support = INITIAL_SUPPORT
+	next_domestic_order_tick = 0
+	last_domestic_order = ""
 	unification_seen = false
 	route_choice = ""
 	scheme_choice = ""
@@ -169,7 +182,7 @@ func command(cmd: String, payload: Dictionary = {}) -> Dictionary:
 		if not id.is_empty():
 			_receipts[id] = result.duplicate(true)
 		if cmd in ["start_battle", "retreat", "acknowledge_result", "integrate", "finish_unification",
-				"issue_grain_warrant", "ratify_policy", "invest_merit"]:
+				"issue_grain_warrant", "ratify_policy", "invest_merit", "domestic_order"]:
 			_auto_save()
 		_emit()
 	return result
@@ -208,6 +221,8 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 			return _issue_grain_warrant(str(payload.get("order", "")))
 		"ratify_policy":
 			return _ratify_policy(str(payload.get("node_id", "")), str(payload.get("order", "")))
+		"domestic_order":
+			return _domestic_order(str(payload.get("order", "")))
 		"invest_merit":
 			return _invest_merit(str(payload.get("unit_id", "")))
 		"build":
@@ -301,7 +316,11 @@ func _dispatch(cmd: String, payload: Dictionary) -> Dictionary:
 			if phase != "world":
 				return {"ok": false, "reason": "请在天下界面选择领地"}
 			var id := str(payload.get("node_id", ""))
-			return map.integrate(id, payload.get("method", "direct"), economy, integration_discount(id))
+			var method := str(payload.get("method", "direct"))
+			var integrated := map.integrate(id, method, economy, integration_discount(id))
+			if integrated.ok:
+				_change_support(integration_support(method))
+			return integrated
 		"toggle_route":
 			if phase != "world" or not economy.has_unlock("G3"):
 				return {"ok": false, "reason": "天下界面的帝国调配开放后可调整"}
@@ -397,6 +416,54 @@ func _ratify_policy(id: String, order: String) -> Dictionary:
 	royal_orders[id] = order
 	return {"ok": true}
 
+func domestic_order_status(id: String) -> Dictionary:
+	var order: Dictionary = DOMESTIC_ORDERS.get(id, {})
+	if order.is_empty():
+		return {"ok": false, "reason": "没有这项政令"}
+	if clock.tick < next_domestic_order_tick:
+		return {"ok": false, "reason": "上道政令还在执行"}
+	if support_delta(int(order.support)) == 0:
+		return {"ok": false, "reason": "民心已满" if int(order.support) > 0 else "民心已降到底"}
+	if not economy.can_spend(order.get("cost", {})):
+		return {"ok": false, "reason": "库存不足"}
+	for resource in order.get("gain", {}):
+		if economy.dispatch_space(resource) < int(order.gain[resource]):
+			return {"ok": false, "reason": "仓库没有足够空位"}
+	return {"ok": true}
+
+func _domestic_order(id: String) -> Dictionary:
+	var check := domestic_order_status(id)
+	if not check.ok:
+		return check
+	var order: Dictionary = DOMESTIC_ORDERS[id]
+	economy.pay(order.get("cost", {}))
+	economy.add(order.get("gain", {}))
+	var delta := _change_support(int(order.support))
+	next_domestic_order_tick = clock.tick + GOVERNANCE_DELAY
+	last_domestic_order = id
+	return {"ok": true, "support_delta": delta}
+
+func _change_support(amount: int) -> int:
+	var delta := support_delta(amount)
+	public_support += delta
+	return delta
+
+func support_delta(amount: int) -> int:
+	return clampi(public_support + amount, 0, 100) - public_support
+
+func integration_support(method: String) -> int:
+	return 4 if method == "local" else -2
+
+func support_income_percent(delta := 0) -> int:
+	var support := public_support + delta
+	if support >= 75:
+		return 120
+	return 80 if support < 45 else 100
+
+func recruitment_ticks(type: String) -> int:
+	var base := int(_data.get("unit_defs", {}).get(type, {}).get("train_ticks", 50))
+	return ceili(base * (200 - support_income_percent()) / 100.0)
+
 func merit_offer(id: String) -> Dictionary:
 	var record: Dictionary = merit_roll.get(id, {})
 	var rank := int(record.get("rank", 0))
@@ -437,8 +504,9 @@ func _cmd_train(utype: String, uid: String) -> Dictionary:
 		train_job = {
 			"unit_id": uid, "type": utype, "action": "train",
 			"cost": _data.unit_defs[utype].train_cost.duplicate(),
-			"ticks_left": int(r.get("train_ticks", 50))
+			"ticks_left": recruitment_ticks(utype)
 		}
+		r.train_ticks = train_job.ticks_left
 	return r
 
 func _cmd_emergency() -> Dictionary:
@@ -539,8 +607,15 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 	expedition_snapshot = {"node": current_node, "cost": cost.duplicate(), "battle_id": bid,
 		"hero": army.hero_slot, "advisor": army.advisor_slot, "scheme": scheme_choice, "route": route_choice}
 	pending_battle_id = bid
-	var hero_def: Dictionary = _data.get("hero_defs", {}).get(army.hero_slot, {})
-	var advisor_scheme: Dictionary = preparation.scheme
+	battle.begin(bid, army.formation.duplicate(), node_def, _battle_modifiers(), preparation.scheme,
+		_data.get("unit_defs", {}), army)
+	phase = "battle"
+	clock.set_speed(1)
+	clock.resume()
+	return {"ok": true, "battle_id": bid}
+
+func _battle_modifiers(include_general := true) -> Dictionary:
+	var hero_def: Dictionary = _data.get("hero_defs", {}).get(army.hero_slot, {}) if include_general else {}
 	var modifiers: Dictionary = hero_def.get("passive", {}).duplicate()
 	var hold: Dictionary = hero_def.get("order_bonus", {}).get("E", {})
 	modifiers["hold_bonus_ticks"] = int(hold.get("duration_bonus", 0))
@@ -549,13 +624,25 @@ func _cmd_start_battle(bid: String) -> Dictionary:
 	modifiers["focus_cavalry_bonus"] = float(hero_def.get("order_bonus", {}).get("Q", {}).get("cavalry_attack_bonus", 0.0))
 	modifiers["focus_siege_bonus"] = float(hero_def.get("order_bonus", {}).get("Q", {}).get("siege_work_bonus", 0.0))
 	modifiers["unit_multiplier"] = 1.45 if economy.has_unlock("MIII") else (1.2 if economy.has_unlock("M4") else 1.0)
-	battle.begin(bid, army.formation.duplicate(), node_def,
-	             modifiers, advisor_scheme,
-	             _data.get("unit_defs", {}), army)
-	phase = "battle"
-	clock.set_speed(1)
-	clock.resume()
-	return {"ok": true, "battle_id": bid}
+	return modifiers
+
+func company_power(unit: Dictionary, include_general := false) -> int:
+	var definition: Dictionary = _data.unit_defs.get(unit.type, {})
+	return BattleSim.combat_value(BattleSim.entry_stats(definition, int(unit.readiness),
+		_battle_modifiers(include_general), unit.type))
+
+func formation_power() -> int:
+	var power := 0
+	for unit in army.units_in_formation():
+		if army.is_free(unit.id) and int(unit.readiness) >= 60:
+			power += company_power(unit, true)
+	return power
+
+func military_power() -> int:
+	var power := 0
+	for unit in army.units:
+		power += company_power(unit)
+	return power
 
 func _cmd_issue_order(order: String, target_id: String) -> Dictionary:
 	if phase != "battle":
@@ -637,7 +724,7 @@ func _on_tick(tick_num: int) -> void:
 	economy.flush_pending()
 	_refresh_camp_unlocks()
 	logistics.auto_tick(economy, tick_num)
-	map.tick_income(economy, logistics)
+	map.tick_income(economy, logistics, support_income_percent())
 	_tick_research()
 	_tick_events()
 	_tick_detachments()
@@ -1109,6 +1196,8 @@ func snapshot() -> Dictionary:
 		"clock": {"tick": clock.tick, "speed": clock.speed, "paused": clock.paused},
 		"han_failures": han_failures.size(),
 		"royal_orders": royal_orders.duplicate(), "merit_roll": merit_roll.duplicate(true),
+		"public_support": public_support, "military_power": military_power(),
+		"next_domestic_order_tick": next_domestic_order_tick, "last_domestic_order": last_domestic_order,
 		"auto_orders_enabled": auto_orders_enabled,
 		"research_queue": research_queue.duplicate(), "researched": researched.duplicate(),
 		"unification_seen": unification_seen, "route_choice": route_choice, "scheme_choice": scheme_choice,
@@ -1147,6 +1236,8 @@ func export_state() -> Dictionary:
 		"production_presets": production_presets.duplicate(true), "port_office": port_office,
 		"detachments": detachments.duplicate(true), "detachment_receipts": detachment_receipts.duplicate(),
 		"royal_orders": royal_orders.duplicate(), "merit_roll": merit_roll.duplicate(true),
+		"public_support": public_support, "next_domestic_order_tick": next_domestic_order_tick,
+		"last_domestic_order": last_domestic_order,
 		"han_failures": han_failures.duplicate(), "train_job": train_job.duplicate(true),
 		"shipment_seq": _shipment_seq, "battle_seq": _battle_seq,
 		"prebattle_was_paused": _prebattle_was_paused,
@@ -1240,7 +1331,7 @@ func has_backup() -> bool:
 
 func _read_save_text(use_backup: bool, include_legacy := true) -> String:
 	if OS.has_feature("web"):
-		var fallback := "||localStorage.getItem('conquest_v1')" if include_legacy else ""
+		var fallback := "||localStorage.getItem('conquest_royal_v2')||localStorage.getItem('conquest_v1')" if include_legacy else ""
 		var raw: Variant = JavaScriptBridge.eval(
 			"(()=>{try{return String(localStorage.getItem('%s')%s||'')}catch(e){return ''}})()" %
 			[WEB_SAVE_KEY, fallback], true)
@@ -1248,7 +1339,9 @@ func _read_save_text(use_backup: bool, include_legacy := true) -> String:
 	var suffix := ".bak" if use_backup else ""
 	var path := SAVE_PATH + suffix
 	if include_legacy and not FileAccess.file_exists(path):
-		path = LEGACY_SAVE_PATH + suffix
+		for legacy in LEGACY_SAVE_PATHS:
+			if FileAccess.file_exists(legacy + suffix):
+				return FileAccess.get_file_as_string(legacy + suffix)
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
 func _load(use_backup: bool = false) -> Dictionary:
@@ -1286,6 +1379,9 @@ func _apply_save(data: Dictionary) -> void:
 	detachment_receipts = data.get("detachment_receipts", {}).duplicate()
 	royal_orders = data.get("royal_orders", {}).duplicate()
 	merit_roll = data.get("merit_roll", {}).duplicate(true)
+	public_support = clampi(int(data.get("public_support", INITIAL_SUPPORT)), 0, 100)
+	next_domestic_order_tick = maxi(0, int(data.get("next_domestic_order_tick", 0)))
+	last_domestic_order = str(data.get("last_domestic_order", ""))
 	unification_seen = bool(data.get("unification_seen", false))
 	route_choice = data.get("route_choice", "")
 	scheme_choice = data.get("scheme_choice", "")

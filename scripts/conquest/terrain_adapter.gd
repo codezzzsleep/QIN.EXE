@@ -9,6 +9,10 @@ const GROUND_SHADER = preload("res://shaders/conquest_ground.gdshader")
 const WATER_SHADER = preload("res://shaders/conquest_water.gdshader")
 const HOME_CAMERA := Vector3(7.2, 20.5, 25.0)
 const COURT := Vector3(0.10, 0.12, 9.68)
+const COURT_SEATS := {
+	"clan": Vector3(-2.42, 0.45, 0.08), "marshal": Vector3(2.42, 0.45, 0.08),
+	"clerk": Vector3(-2.15, 0.45, 1.93), "artisan": Vector3(2.22, 0.45, 1.94)
+}
 const ANCHORS := {
 	"farm": Vector2(-5.9, 1.50), "warehouse": Vector2(5.45, 1.55),
 	"lumber": Vector2(-8.6, -2.75), "barracks": Vector2(0.3, -2.05),
@@ -44,7 +48,8 @@ var _warehouse_roof: Node3D
 var _stock_display: Dictionary = {}
 var _store_models := {}
 var _court_bow := 0.0
-var _court_officials: Array[Node3D] = []
+var court_officials: Dictionary = {}
+var _court_focus := ""
 
 func build_conquest(camp: bool, own_camera := true) -> void:
 	camp_view = camp
@@ -219,7 +224,7 @@ func _camp_landmarks() -> void:
 	var stones: Array[Transform3D] = []
 	var random := RandomNumberGenerator.new()
 	random.seed = 230
-	for i in range(95):
+	for i in range(76):
 		var x := random.randf_range(-20.0, 20.0)
 		var z := _river_center(x) - random.randf_range(3.7, 11.0)
 		if i % 4 == 0:
@@ -234,7 +239,7 @@ func _camp_landmarks() -> void:
 			pines.append(placement)
 		else:
 			trees.append(placement)
-	for i in range(74):
+	for i in range(56):
 		var x := random.randf_range(-17.0, 16.0)
 		var bank := _river_center(x) + (3.35 + random.randf_range(-0.2, 0.64)) * (-1.0 if i % 3 == 0 else 1.0)
 		if absf(x - bridge_x) > 1.45:
@@ -259,13 +264,12 @@ func _camp_landmarks() -> void:
 	add_contact(_site, Vector3.ZERO, Vector2(1.72, 1.12))
 	_art_object(self, "court", COURT)
 	ruler = _art_object(self, "king", COURT + Vector3(0.0, 0.77, -1.27), 1.16)
-	for index in range(2):
-		var side := -1 if index == 0 else 1
-		var official := _art_object(self, "clerk" if index == 0 else "marshal",
-			COURT + Vector3(side * 1.16, 0.45, 0.98), 0.92)
-		official.rotation.y = PI - side * 0.34
-		_court_officials.append(official)
-	_art_object(self, "qin_standard", COURT + Vector3(3.13, 0.45, -0.58), 0.72)
+	for id in COURT_SEATS:
+		var seat: Vector3 = COURT_SEATS[id]
+		var official := _art_object(self, id, COURT + seat, 0.94)
+		official.rotation.y = _court_facing(seat)
+		court_officials[id] = official
+	_art_object(self, "qin_standard", COURT + Vector3(3.20, 0.45, -0.88), 0.69)
 
 func _scatter(x: float, z: float, scale_value: float, yaw: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value),
@@ -379,12 +383,29 @@ func _process(delta: float) -> void:
 		hand.position = base + Vector3(sin(beat * 0.15) * 0.42, 0, sin(beat * 0.23) * 0.21)
 		hand.rotation.x = -0.20 - 0.21 * sin(beat)
 		hand.rotation.z = sin(beat) * 0.095
-	for index in range(_court_officials.size()):
-		var official := _court_officials[index]
-		official.rotation.x = sin(_ambient_time * 1.05 + index) * 0.035 + sin(_court_bow * PI) * 0.32
+	for id in court_officials:
+		var official: Node3D = court_officials[id]
+		var seat: Vector3 = COURT_SEATS[id]
+		var focused: bool = id == _court_focus
+		var at := seat
+		if focused:
+			at.x *= 0.83
+		official.position = official.position.lerp(COURT + at, minf(delta * 7.0, 1.0))
+		official.rotation.y = lerp_angle(official.rotation.y, _court_facing(seat) + (0.23 * signf(seat.x) if focused else 0.0),
+			minf(delta * 6.0, 1.0))
+		official.rotation.x = sin(_ambient_time * 1.05 + seat.x) * 0.026
+		if focused or _court_focus.is_empty() and id == "clerk":
+			official.rotation.x += sin(_court_bow * PI) * 0.32
 
-func acknowledge_order() -> void:
-	_court_bow = 1.0
+func _court_facing(seat: Vector3) -> float:
+	return PI - signf(seat.x) * (0.68 if seat.z < 0.5 else 0.38)
+
+func focus_official(official: String, bow := false) -> void:
+	if _court_focus != official:
+		_court_bow = 0.0
+	_court_focus = official
+	if bow:
+		_court_bow = 1.0
 
 func show_stores(open: bool, inventory: Dictionary, capacity: Dictionary) -> void:
 	if not is_instance_valid(_warehouse_view):

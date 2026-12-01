@@ -46,6 +46,25 @@ var advisor_scheme: Dictionary = {}
 var log: Array = []
 var command_seq: int = 0
 
+static func entry_stats(definition: Dictionary, readiness: int, modifiers: Dictionary, type: String) -> Dictionary:
+	var multiplier := float(modifiers.get("unit_multiplier", 1.0))
+	var health := floori(float(definition.get("hp", 500)) * multiplier * readiness / 100.0)
+	var armor := int(definition.get("armor", 10))
+	if type == "infantry":
+		armor += int(modifiers.get("infantry_armor_bonus", 0))
+	return {
+		"hp": roundi(health * (1.0 + float(modifiers.get("entry_hp_pct", 0.0)))),
+		"attack": float(definition.get("attack", 30)) * multiplier,
+		"attack_ticks": int(definition.get("attack_ticks", 20)), "armor": armor
+	}
+
+static func combat_value(stats: Dictionary) -> int:
+	if int(stats.get("hp", 0)) <= 0:
+		return 0
+	var health := float(stats.hp) * (1.0 + float(stats.get("armor", 0)) / 100.0)
+	var attack_rate := float(stats.get("attack", 0)) * 10.0 / maxi(1, int(stats.get("attack_ticks", 20)))
+	return roundi(health / 10.0 + attack_rate * 2)
+
 ## ── Setup ──────────────────────────────────────────────────────────────────
 
 func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
@@ -79,20 +98,11 @@ func begin(bid: String, player_formation: Dictionary, node_def: Dictionary,
 		if u.is_empty():
 			continue
 		var def: Dictionary = unit_defs.get(u.type, {})
-		var base_hp: float = float(def.get("hp", 500)) * float(hero_modifiers.get("unit_multiplier", 1.0))
-		var entry_hp: int = floori(base_hp * float(u.get("readiness", 100)) / 100.0)
-		## Hero passive: entry_hp bonus
-		entry_hp = int(roundf(entry_hp * (1.0 + float(hero_modifiers.get("entry_hp_pct", 0.0)))))
-		var armor: int = int(def.get("armor", 10))
-		## Hero passive: infantry armor
-		if u.type == "infantry":
-			armor += int(hero_modifiers.get("infantry_armor_bonus", 0))
+		var stats := entry_stats(def, int(u.get("readiness", 100)), hero_modifiers, u.type)
 		attacker.append({
 			"id": uid, "slot": s, "type": u.type,
-			"hp": entry_hp, "max_hp": entry_hp,
-			"attack": float(def.get("attack", 30)) * float(hero_modifiers.get("unit_multiplier", 1.0)),
-			"attack_ticks": int(def.get("attack_ticks", 20)),
-			"armor": armor,
+			"hp": stats.hp, "max_hp": stats.hp, "attack": stats.attack,
+			"attack_ticks": stats.attack_ticks, "armor": stats.armor,
 			"cooldown": 0, "module": str(u.get("module", "")),
 			"ready_at": ceili(_approach_ticks(u.type, s) / (1.0 + float(hero_modifiers.get("cavalry_speed_bonus", 0.0)))) if u.type == "cavalry" else _approach_ticks(u.type, s),
 			"type_bonus": def.get("type_bonus", {}),

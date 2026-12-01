@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rules_version": "v1.0",
-  "content_version": "royal-campaign-v2",
+  "content_version": "royal-statecraft-v3",
   "initial_state": {
     "food": 120, "material": 90, "money": 60, "supplies": 30,
     "worker_total": 6,
